@@ -66,8 +66,9 @@ class MetricsService:
     @staticmethod
     def evaluate_ground_truth(
         prediction_tensor: torch.Tensor,
-        target_tensor: Optional[torch.Tensor]
-    ) -> Optional[Dict[str, Any]]:
+        target_tensor: Optional[torch.Tensor],
+        return_status: bool = False,
+    ) -> Any:
         """
         Calculates WT, TC, ET Dice and HD95 using the existing calculate_brats_metrics.
         Returns None if target_tensor is None.
@@ -88,21 +89,80 @@ class MetricsService:
         elif t.ndim == 4:
             t = t.unsqueeze(0)
 
-        raw_metrics = calculate_brats_metrics(prediction=p, target=t)
+        from monai.metrics import compute_hausdorff_distance
 
-        wt_d = float(raw_metrics["WT"]["dice"])
-        tc_d = float(raw_metrics["TC"]["dice"])
-        et_d = float(raw_metrics["ET"]["dice"])
+        # Ensure [B, 1, H, W, D] shape for binary region masks
+        p_t = p.unsqueeze(0).unsqueeze(0) if p.ndim == 3 else (p.unsqueeze(1) if p.ndim == 4 else p)
+        t_t = t.unsqueeze(0).unsqueeze(0) if t.ndim == 3 else (t.unsqueeze(1) if t.ndim == 4 else t)
+
+        pred_regions = {
+            "WT": (p_t == 1) | (p_t == 2) | (p_t == 3),
+            "TC": (p_t == 1) | (p_t == 3),
+            "ET": (p_t == 3),
+        }
+        target_regions = {
+            "WT": (t_t == 1) | (t_t == 2) | (t_t == 3) | (t_t == 4),
+            "TC": (t_t == 1) | (t_t == 3) | (t_t == 4),
+            "ET": (t_t == 3) | (t_t == 4),
+        }
+
+        region_dice: Dict[str, float] = {}
+        region_hd95: Dict[str, Optional[float]] = {}
+        region_statuses: Dict[str, str] = {}
+
+        for region in ("WT", "TC", "ET"):
+            pm = pred_regions[region]
+            gm = target_regions[region]
+            p_sum = int(pm.sum().item())
+            g_sum = int(gm.sum().item())
+
+            if p_sum == 0 and g_sum == 0:
+                # Both masks empty: clinically absent & correctly omitted -> Dice=1.0, HD95=0.0
+                region_dice[region] = 1.0
+                region_hd95[region] = 0.0
+                region_statuses[region] = "both_empty"
+            elif p_sum == 0:
+                region_dice[region] = 0.0
+                region_hd95[region] = None
+                region_statuses[region] = "missing_prediction"
+            elif g_sum == 0:
+                region_dice[region] = 0.0
+                region_hd95[region] = None
+                region_statuses[region] = "false_positive"
+            else:
+                inter = float((pm & gm).sum().item())
+                region_dice[region] = (2.0 * inter) / float(p_sum + g_sum)
+                try:
+                    hd_tensor = compute_hausdorff_distance(
+                        y_pred=pm.float(),
+                        y=gm.float(),
+                        include_background=True,
+                        percentile=95.0,
+                    )
+                    hd_val = float(hd_tensor.item())
+                    if np.isfinite(hd_val):
+                        region_hd95[region] = hd_val
+                        region_statuses[region] = "valid"
+                    else:
+                        region_hd95[region] = None
+                        region_statuses[region] = "undefined"
+                except Exception:
+                    region_hd95[region] = None
+                    region_statuses[region] = "undefined"
+
+        wt_d = region_dice["WT"]
+        tc_d = region_dice["TC"]
+        et_d = region_dice["ET"]
         mean_d = float(np.mean([wt_d, tc_d, et_d]))
 
-        wt_h = float(raw_metrics["WT"]["hd95"]) if np.isfinite(raw_metrics["WT"]["hd95"]) else None
-        tc_h = float(raw_metrics["TC"]["hd95"]) if np.isfinite(raw_metrics["TC"]["hd95"]) else None
-        et_h = float(raw_metrics["ET"]["hd95"]) if np.isfinite(raw_metrics["ET"]["hd95"]) else None
+        wt_h = region_hd95["WT"]
+        tc_h = region_hd95["TC"]
+        et_h = region_hd95["ET"]
 
         valid_hds = [h for h in [wt_h, tc_h, et_h] if h is not None]
         mean_h = float(np.mean(valid_hds)) if valid_hds else None
 
-        return {
+        metrics_dict = {
             "WT_dice": round(wt_d, 4),
             "TC_dice": round(tc_d, 4),
             "ET_dice": round(et_d, 4),
@@ -112,3 +172,21 @@ class MetricsService:
             "ET_hd95": round(et_h, 4) if et_h is not None else None,
             "mean_hd95": round(mean_h, 4) if mean_h is not None else None,
         }
+        if return_status:
+            return metrics_dict, region_statuses
+        return metrics_dict
+
+    @staticmethod
+    def evaluate_ground_truth_with_status(
+        prediction_tensor: torch.Tensor,
+        target_tensor: Optional[torch.Tensor],
+    ) -> tuple[Optional[Dict[str, Any]], Dict[str, str]]:
+        """Returns (metrics_dict, region_statuses) using the verified empty-mask policy."""
+        if target_tensor is None:
+            return None, {}
+        res = MetricsService.evaluate_ground_truth(
+            prediction_tensor, target_tensor, return_status=True
+        )
+        if res is None:
+            return None, {}
+        return res

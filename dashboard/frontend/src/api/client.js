@@ -3,7 +3,7 @@
  * Uses configurable VITE_API_BASE_URL environment variable.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 
 export async function request(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
@@ -18,14 +18,22 @@ export async function request(endpoint, options = {}) {
     const response = await fetch(url, config);
     if (!response.ok) {
       let errorMessage = `HTTP error ${response.status}`;
+      let errorData = null;
       try {
-        const errorData = await response.json();
-        errorMessage = errorData.detail || errorData.message || errorMessage;
+        errorData = await response.json();
+        if (typeof errorData.detail === 'string') {
+          errorMessage = errorData.detail;
+        } else if (errorData.detail && typeof errorData.detail === 'object') {
+          errorMessage = errorData.detail.message || errorData.detail.error || JSON.stringify(errorData.detail);
+        } else if (errorData.message) {
+          errorMessage = errorData.message;
+        }
       } catch {
         // Response was not JSON
       }
       const error = new Error(errorMessage);
       error.status = response.status;
+      error.data = errorData;
       throw error;
     }
     return await response.json();

@@ -166,7 +166,7 @@ export default function SecurityPrivacyPage({ onNavigate }) {
             <span>•</span>
             <span>Architecture: <strong>Zero External Cloud PHI Storage</strong></span>
             <span>•</span>
-            <span>Protocol: <strong>BraTS 2021 Multi-Parametric MRI</strong></span>
+            <span>Protocol: <strong>Multi-Parametric 3D Structural MRI (FLAIR, T1, T1ce, T2)</strong></span>
           </div>
         </div>
       </header>
@@ -397,12 +397,20 @@ export default function SecurityPrivacyPage({ onNavigate }) {
 
                 <div className="p-3.5 rounded-xl bg-white/35 dark:bg-slate-900/40 border border-[#111111]/15 space-y-1 backdrop-blur-xs">
                   <h4 className="font-bold text-[#103B5C] dark:text-white font-mono text-[11px] uppercase">
-                    Runtime Processing Boundary
+                    Runtime Processing &amp; Storage Boundaries
                   </h4>
                   <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-[#25313D] dark:text-[#94A3B8]">
                     <li><strong>Execution Host:</strong> Processed strictly on the local host instance (<code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">127.0.0.1:8000</code>).</li>
                     <li><strong>Zero 3rd-Party AI Transmission:</strong> Voxel matrices are never transmitted to public LLMs or external cloud vision inference providers.</li>
-                    <li><strong>Scratch Directory:</strong> Stored within localized runtime directory (<code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">dashboard/backend/runtime/sessions/</code>).</li>
+                    <li><strong>Dedicated Runtime Storage (C:):</strong> All operational runtime assets are stored on dedicated storage (<code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">C:\NeuroResonenceAI</code>), completely decoupled from application code (<code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">D:</code>) and read-only verified model weights (<code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">N:</code>). Specific backend directories comprise:
+                      <ul className="list-circle pl-4 mt-1 space-y-0.5">
+                        <li><strong>Uploads:</strong> Ingested scans in <code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">C:\NeuroResonenceAI\uploads</code></li>
+                        <li><strong>Outputs:</strong> Segmentation masks, mesh files, and adaptive review artifacts in <code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">C:\NeuroResonenceAI\outputs</code></li>
+                        <li><strong>Temporary Storage:</strong> Transient slice extractions and processing buffers in <code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">C:\NeuroResonenceAI\temp</code></li>
+                        <li><strong>Logs:</strong> Structured execution and audit logs in <code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">C:\NeuroResonenceAI\logs</code></li>
+                        <li><strong>Backups:</strong> Pre-integration snapshots and verified manifests in <code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">C:\NeuroResonenceAI\backups</code></li>
+                      </ul>
+                    </li>
                   </ul>
                 </div>
               </div>
@@ -410,7 +418,7 @@ export default function SecurityPrivacyPage({ onNavigate }) {
               <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-950 dark:text-amber-200 text-[11px] font-mono flex items-start gap-2.5 backdrop-blur-xs">
                 <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
                 <span>
-                  <strong>Deletion Request:</strong> Operators can immediately delete uploaded MRI sequences, predicted masks, and temporary marching cubes meshes at any time by clearing the session using the "Reset Session" control or clearing the runtime directory.
+                  <strong>Deletion Request:</strong> Operators can immediately delete uploaded MRI sequences, predicted masks, and temporary marching cubes meshes at any time by clearing the session using the &quot;Reset Session&quot; control or clearing active files from the dedicated uploads (<code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">C:\NeuroResonenceAI\uploads</code>) and temporary storage (<code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">C:\NeuroResonenceAI\temp</code>) directories.
                 </span>
               </div>
             </div>
@@ -482,7 +490,7 @@ export default function SecurityPrivacyPage({ onNavigate }) {
                     Anonymized Session Keys &amp; Filename Scrubbing
                   </span>
                   <p className="text-[11px] text-[#25313D] dark:text-[#94A3B8]">
-                    Uploaded volumes are mapped to programmatic pseudo-identifiers (e.g., <code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">BraTS2021_01017</code> or <code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">session_20261122_XXXX</code>). Clinical names and patient identifiers in original file paths are decoupled from analytical reporting.
+                    Uploaded volumes are mapped to programmatic pseudo-identifiers (e.g., <code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">case_anon_01017</code> or <code className="bg-white/40 dark:bg-black/30 px-1 rounded font-mono">session_20261122_XXXX</code>). Clinical names and patient identifiers in original file paths are decoupled from analytical reporting.
                   </p>
                 </div>
               </div>
@@ -661,7 +669,7 @@ export default function SecurityPrivacyPage({ onNavigate }) {
                     <tr className="hover:bg-white/20 transition-colors">
                       <td className="py-2 px-3 font-semibold text-[#103B5C] dark:text-teal-300">Tier 2 · Researcher</td>
                       <td className="py-2 px-3">AI / Imaging Research Fellow</td>
-                      <td className="py-2 px-3">Model Lab Benchmark comparison (UNETR vs Self-Distillation), 10-epoch training dynamics, Dice metric analysis</td>
+                      <td className="py-2 px-3">Model Lab Benchmark comparison (UNETR vs Self-Distillation), Stage 1–3 continual training dynamics, Dice metric analysis</td>
                       <td className="py-2 px-3 text-[#64748B]">Anonymized public benchmarks only</td>
                     </tr>
                     <tr className="hover:bg-white/20 transition-colors">

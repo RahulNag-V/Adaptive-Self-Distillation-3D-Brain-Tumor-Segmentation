@@ -6,11 +6,13 @@
  * It is clearly separated from real inference and MUST NOT be presented as actual runtime results.
  */
 
+import { VERIFIED_STAGE3_MODEL } from './verifiedModelStats';
+
 export const IS_DEMO_DATA = true;
 
 export const DEMO_CASE_METADATA = {
   patientId: "DEMO_PATIENT_01069",
-  cohort: "BraTS 2021 Reference Benchmark (UI Demo Only)",
+  cohort: "UI Preview Fallback (No Live Backend Inference Active)",
   acquisitionDate: "2024-03-15",
   modalities: [
     { name: "FLAIR", filename: "BraTS2021_01069_flair.nii.gz", size: "2.4 MB", status: "Validated" },
@@ -24,26 +26,29 @@ export const DEMO_CASE_METADATA = {
     unit: "mm³"
   },
   modelInfo: {
-    name: "Adaptive Self-Distillation (Adaptive MOD)",
-    architecture: "UNETR (Transformer Encoder + Deconv Decoder)",
-    framework: "PyTorch 2.11 + MONAI 1.6",
-    checkpoint: "checkpoints/adaptive/best.pth (Demo Preview)",
+    name: VERIFIED_STAGE3_MODEL.modelName,
+    architecture: "UNETR (Adaptive Self-Distillation)",
+    framework: "PyTorch 2.11 + MONAI 1.6.1 • Research-Use-Only",
+    checkpoint: `${VERIFIED_STAGE3_MODEL.checkpointFilename} (Stage 3, Epoch 8 • UI Preview Fallback)`,
     inputResolution: "96 × 96 × 96 (Sliding Window, overlap 0.25)",
-    inferenceTime: "2.34s (GPU Accelerated)",
+    inferenceTime: "N/A (Run Live Scan on Upload Tab)",
   },
-  // Ground truth evaluation metrics (available in benchmark mode)
+  // UI Preview fallback metrics (cohort reference; live case metrics appear after running inference)
   benchmarkMetrics: {
     groundTruthProvided: true,
-    meanDice: 0.7714,
-    wtDice: 0.5557,
-    tcDice: 0.8600,
-    etDice: 0.8986,
-    meanHd95: 56.83,
-    wtHd95: 70.09,
-    tcHd95: 49.33,
-    etHd95: 51.06,
+    isCohortReference: true,
+    cohortReferenceNote: "Stage 3 holdout validation cohort (n=100) reference; run live inference for patient-specific metrics",
+    meanDice: 0.8130,
+    wtDice: 0.8807,
+    tcDice: 0.7997,
+    etDice: 0.7587,
+    meanHd95: 20.80,
+    wtHd95: 23.50,
+    tcHd95: 19.85,
+    etHd95: 19.04,
+    hd95Unit: "voxels",
   },
-  // Estimated volumetric analysis
+  // Preview placeholder volumes (replaced automatically by live session burden)
   volumetrics: {
     wholeTumorVolumeCm3: 42.15,
     tumorCoreVolumeCm3: 18.60,
@@ -54,7 +59,7 @@ export const DEMO_CASE_METADATA = {
 
 export const UNLABELED_SCAN_DEMO = {
   patientId: "CLINICAL_UNLABELED_SCAN_001",
-  cohort: "Custom Prospective Ingestion (Unlabeled)",
+  cohort: "Custom Prospective Ingestion (Unlabeled Preview)",
   modalities: [
     { name: "FLAIR", filename: "patient_scan_flair.nii.gz", size: "2.8 MB", status: "Validated" },
     { name: "T1", filename: "patient_scan_t1.nii.gz", size: "2.6 MB", status: "Validated" },
@@ -62,8 +67,8 @@ export const UNLABELED_SCAN_DEMO = {
     { name: "T2", filename: "patient_scan_t2.nii.gz", size: "2.7 MB", status: "Validated" }
   ],
   modelInfo: {
-    name: "Adaptive Self-Distillation (Adaptive MOD)",
-    inferenceTime: "2.41s",
+    name: VERIFIED_STAGE3_MODEL.modelName,
+    inferenceTime: "N/A",
   },
   benchmarkMetrics: {
     groundTruthProvided: false,

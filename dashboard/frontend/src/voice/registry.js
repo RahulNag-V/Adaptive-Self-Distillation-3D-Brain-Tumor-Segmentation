@@ -259,8 +259,8 @@ export const COMMAND_REGISTRY = [
     action: { type: 'NAVIGATE', tab: 'models' },
     targetPage: 'all',
     requiresConfirmation: false,
-    description: 'Navigates to the Benchmark Lab comparing Baseline UNETR vs Proposed Self-Distillation.',
-    constraints: 'Loads BraTS 2021 cohort metrics.',
+    description: 'Navigates to the Benchmark Lab comparing Stage 1–3 progression and self-distillation.',
+    constraints: 'Loads verified Stage 3 & pilot metrics.',
   },
   {
     id: 'nav_analytics',
@@ -271,7 +271,7 @@ export const COMMAND_REGISTRY = [
     action: { type: 'NAVIGATE', tab: 'analytics' },
     targetPage: 'all',
     requiresConfirmation: false,
-    description: 'Navigates to the Multi-Objective Loss Dynamics & Convergence page.',
+    description: 'Navigates to the Continual Training Dynamics & Multi-Objective Loss page.',
     constraints: 'Displays epoch loss curves.',
   },
   {
@@ -295,8 +295,8 @@ export const COMMAND_REGISTRY = [
     action: { type: 'NAVIGATE', tab: 'classify' },
     targetPage: 'all',
     requiresConfirmation: false,
-    description: 'Navigates to the 2D Brain MRI Slice Classification page.',
-    constraints: 'EfficientNet-B0 inference module.',
+    description: 'Navigates to the 2D Brain MRI Slice Classification page (separate from 3D UNETR).',
+    constraints: 'EfficientNet-B0 inference pipeline.',
   },
   {
     id: 'nav_reports',
@@ -332,7 +332,7 @@ export const COMMAND_REGISTRY = [
     targetPage: 'all',
     requiresConfirmation: false,
     description: 'Navigates to Research Methodology & Viva Presentation defense questions.',
-    constraints: 'Examiner FAQ and architecture overview.',
+    constraints: 'Examiner FAQ, 1,251 BraTS cohort and architecture overview.',
   },
   {
     id: 'nav_faq',

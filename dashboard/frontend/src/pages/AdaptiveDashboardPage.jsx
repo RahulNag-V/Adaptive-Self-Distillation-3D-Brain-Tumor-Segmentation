@@ -43,6 +43,7 @@ import {
   submitForReview
 } from '../api/adaptive';
 import { useVoice } from '../voice/VoiceContext';
+import { VERIFIED_STAGE3_MODEL, VERIFIED_STAGE3_PROGRESSION } from '../utils/verifiedModelStats';
 
 export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpenPatientInViewer }) {
   // Top-level stats & datasets
@@ -114,8 +115,13 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
         if (action.type === 'START_TRAINING') {
           handleStartTraining();
         } else if (action.type === 'PROMOTE_CANDIDATE') {
-          const cands = registry?.candidate_models || [];
-          const passedCand = cands.find((c) => c.evaluation_passed);
+          const modelList = Array.isArray(registry?.models) ? registry.models : Object.values(registry?.models || {});
+          const passedCand = modelList.find(
+            (c) =>
+              (c.status === 'Candidate' || c.status === 'Validating') &&
+              !c.is_simulated &&
+              Boolean(c.evaluation_vs_baseline?.can_be_promoted ?? c.evaluation_passed)
+          );
           if (passedCand) {
             handlePromoteCandidate(passedCand.model_id);
           }
@@ -204,7 +210,9 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
     setEvaluatingCandidateId(candidateId);
     try {
       const res = await evaluateCandidate(candidateId);
-      alert(`Candidate Evaluation Finished! Mean WT Dice: ${(res.metrics?.mean_wt_dice || 0).toFixed(3)}, Meets Promotion Criteria: ${res.meets_promotion_criteria ? 'YES' : 'NO'}`);
+      const wt = res.evaluation?.metrics?.WT_dice ?? res.metrics?.mean_wt_dice ?? res.validation_metrics?.WT_dice;
+      const canPromote = res.evaluation?.can_be_promoted ?? res.meets_promotion_criteria;
+      alert(`Candidate Evaluation Finished! WT Dice: ${wt != null ? Number(wt).toFixed(3) : 'N/A'}, Meets Promotion Criteria: ${canPromote ? 'YES' : 'NO'}`);
       await refreshAllData();
     } catch (err) {
       alert('Evaluation failed: ' + (err.message || 'Unknown error'));
@@ -215,6 +223,12 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
 
   // --- Promote Candidate Model ---
   const handlePromoteCandidate = async (candidateId) => {
+    const modelList = Array.isArray(registry?.models) ? registry.models : Object.values(registry?.models || {});
+    const target = modelList.find((m) => m.model_id === candidateId);
+    if (target?.is_simulated) {
+      alert('Blocked: Simulated HITL preview candidates cannot replace the verified Stage 3 production model.');
+      return;
+    }
     if (!window.confirm(`Promote candidate model ${candidateId} to LIVE PRODUCTION? This will update the inference model pointer for all future predictions.`)) return;
     setPromotingCandidateId(candidateId);
     try {
@@ -257,8 +271,18 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
   const pendingReview = annotations.filter(a => a.status === 'Submitted for Review');
   const approvedSamples = annotations.filter(a => a.status === 'Approved for Training');
   const includedInTraining = annotations.filter(a => a.status === 'Included in Training Dataset');
-  const activeModel = registry?.models?.[registry?.active_model_id] || {};
-  const candidateModels = Object.values(registry?.models || {}).filter(m => m.status === 'Candidate' || m.status === 'Validating');
+  const modelList = Array.isArray(registry?.models) ? registry.models : Object.values(registry?.models || {});
+  const activeModel = modelList.find(m => m.model_id === registry?.active_model_id || m.status === 'Active') || {};
+  const candidateModels = modelList.filter(m => m.status === 'Candidate' || m.status === 'Validating');
+  const activeJob = trainingStatus?.active_job || null;
+  const latestJob = trainingStatus?.recent_jobs?.[0] || null;
+  const isTrainingRunning = Boolean(trainingStatus?.is_running || activeJob?.status === 'running');
+  const latestJobLoss = activeJob?.loss_history?.length
+    ? activeJob.loss_history[activeJob.loss_history.length - 1]?.loss
+    : activeJob?.latest_loss;
+  const ingestedCount = datasetStats?.total_ingested_samples ?? datasetStats?.training_samples_ingested ?? includedInTraining.length;
+  const approvedPendingCount = datasetStats?.samples_approved_pending_ingestion ?? approvedSamples.length;
+  const protectedValCount = datasetStats?.protected_validation_count ?? datasetStats?.splits_count?.fixed_validation ?? 100;
 
   // Match active AI Segmentation case if present
   const currentCaseId = currentResult?.session_id;
@@ -557,20 +581,20 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
             <Cpu className="w-4 h-4 text-[#103B5C]" />
           </div>
           <div className="text-2xl font-bold text-[#103B5C] font-mono">
-            {datasetStats?.training_samples_ingested ?? includedInTraining.length}
+            {ingestedCount}
           </div>
-          <span className="text-[11px] text-[#103B5C] font-mono font-medium block">10 Fixed Validation Safe</span>
+          <span className="text-[11px] text-[#103B5C] font-mono font-medium block">{protectedValCount} Validation Samples Protected</span>
         </div>
 
         <div className="card-transparent-interactive p-4 rounded-xl space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-700 font-mono">
-            <span>4. Model Improved</span>
+            <span>4. Active Model</span>
             <Award className="w-4 h-4 text-[#103B5C]" />
           </div>
           <div className="text-2xl font-bold text-[#103B5C] font-mono">
-            {activeModel.version || 'v1.0.0'}
+            {activeModel.version || VERIFIED_STAGE3_MODEL.version}
           </div>
-          <span className="text-[11px] text-slate-600 block">Production Checkpoint Active</span>
+          <span className="text-[11px] text-slate-600 block">{VERIFIED_STAGE3_MODEL.checkpointFilename}</span>
         </div>
       </section>
 
@@ -675,8 +699,8 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
           <div>
             <h2 className="text-base font-bold text-[#103B5C] flex items-center gap-2">
               <Cpu className="w-4 h-4 text-[#103B5C]" />
-              <span>Adaptive Fine-Tuning Pipeline</span>
-              {trainingStatus?.status === 'in_progress' ? (
+              <span>Adaptive Fine-Tuning Pipeline (Simulated HITL Sandbox)</span>
+              {isTrainingRunning ? (
                 <span className="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-white/30 text-[#103B5C] border border-[#111111]/30 animate-pulse">
                   Training in Progress
                 </span>
@@ -687,19 +711,19 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
               )}
             </h2>
             <p className="text-xs text-slate-700 mt-0.5">
-              Asynchronous background worker fine-tunes UNETR weights on approved human corrections without blocking UI.
+              Simulated background HITL fine-tuning preview on approved corrections. Simulated candidates cannot replace the verified Stage 3 model.
             </p>
           </div>
         </div>
 
-        {trainingStatus?.status === 'in_progress' ? (
+        {isTrainingRunning ? (
           <div className="p-4 rounded-xl bg-white/20 border border-[#111111]/30 space-y-3">
             <div className="flex items-center justify-between text-xs font-mono">
               <span className="text-[#103B5C] font-semibold">
-                Epoch {trainingStatus.current_epoch} / {trainingStatus.total_epochs}
+                Epoch {activeJob?.current_epoch ?? 0} / {activeJob?.total_epochs ?? 1}
               </span>
               <span className="text-[#103B5C] font-semibold">
-                Loss: {trainingStatus.latest_loss !== undefined ? trainingStatus.latest_loss.toFixed(4) : 'Computing...'}
+                Loss: {latestJobLoss !== undefined && latestJobLoss !== null ? Number(latestJobLoss).toFixed(4) : 'Computing...'}
               </span>
             </div>
 
@@ -707,28 +731,28 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
             <div className="w-full bg-black/10 rounded-full h-2.5 overflow-hidden border border-[#111111]/20">
               <div 
                 className="bg-[#103B5C] h-2.5 rounded-full transition-all duration-300"
-                style={{ width: `${Math.round((trainingStatus.current_epoch / Math.max(1, trainingStatus.total_epochs)) * 100)}%` }}
+                style={{ width: `${Math.round(((activeJob?.current_epoch ?? 0) / Math.max(1, activeJob?.total_epochs ?? 1)) * 100)}%` }}
               />
             </div>
 
             <div className="text-[11px] font-mono text-slate-700 flex items-center justify-between">
-              <span>Candidate Tag: {trainingStatus.candidate_tag || 'candidate_model'}</span>
-              <span>Optimizer: AdamW (lr={trainingStatus.learning_rate || 0.0001})</span>
+              <span>Candidate Tag: {activeJob?.candidate_version || 'candidate_model'} {activeJob?.is_simulated ? '(Simulated)' : ''}</span>
+              <span>Optimizer: AdamW (lr={activeJob?.learning_rate || 0.0001})</span>
             </div>
           </div>
         ) : (
           <div className="p-4 rounded-xl bg-white/20 border border-[#111111]/30 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="text-[#103B5C] font-semibold flex items-center gap-2">
-                <span>Last Training Run:</span>
+                <span>Last Recorded Job:</span>
                 <span className="text-[#103B5C] font-mono font-bold">
-                  {trainingStatus?.last_completed_run ? 'Completed' : 'Ready for Training'}
+                  {latestJob ? `${latestJob.status?.toUpperCase()} (${latestJob.candidate_version})${latestJob.is_simulated ? ' [Simulated]' : ''}` : 'Ready for HITL Preview'}
                 </span>
               </div>
               <p className="text-slate-700">
-                {trainingStatus?.last_completed_candidate 
-                  ? `Checkpoint saved: ${trainingStatus.last_completed_candidate}. Awaiting validation cohort evaluation.` 
-                  : 'Sufficient approved examples are ready. Trigger fine-tuning to train a candidate checkpoint.'}
+                {latestJob
+                  ? `Archived preview candidate: ${latestJob.candidate_version}. Live Stage 3 model (${VERIFIED_STAGE3_MODEL.version}) remains protected.`
+                  : 'Sufficient approved examples are ready. Trigger a simulated fine-tuning preview without altering the verified Stage 3 weights.'}
               </p>
             </div>
 
@@ -751,7 +775,7 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
               <span>Model Registry &amp; Safe Promotion</span>
             </h2>
             <p className="text-xs text-slate-700 mt-0.5">
-              Candidates are evaluated against fixed 10-patient validation cohort. Promotion occurs only when non-regression criteria are strictly satisfied.
+              Candidates are evaluated against protected validation subjects. Simulated runs are explicitly flagged and cannot replace the verified Stage 3 checkpoint.
             </p>
           </div>
 
@@ -785,59 +809,88 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
               {/* Active Model Row */}
               <tr className="bg-emerald-500/15 border-l-4 border-emerald-600">
                 <td className="py-3 px-3 font-bold text-[#103B5C] flex items-center gap-2">
-                  <span>{activeModel.version || registry?.active_model_id}</span>
+                  <span>{activeModel.version || registry?.active_model_id || VERIFIED_STAGE3_MODEL.version}</span>
                   <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-200/80 text-emerald-900 border border-emerald-300">
-                    LIVE PRODUCTION
+                    VERIFIED STAGE 3
                   </span>
                 </td>
                 <td className="py-3 px-3">
-                  <span className="text-emerald-800 font-semibold">Active</span>
+                  <span className="text-emerald-800 font-semibold">{activeModel.status || 'Active'}</span>
                 </td>
                 <td className="py-3 px-3 font-semibold text-[#103B5C]">
-                  {activeModel.metrics?.mean_wt_dice ? activeModel.metrics.mean_wt_dice.toFixed(3) : '0.912'}
+                  {activeModel.validation_metrics?.WT_dice != null
+                    ? Number(activeModel.validation_metrics.WT_dice).toFixed(3)
+                    : VERIFIED_STAGE3_PROGRESSION.stage3.wtDice.toFixed(3)}
                 </td>
                 <td className="py-3 px-3 font-semibold text-[#103B5C]">
-                  {activeModel.metrics?.mean_tc_dice ? activeModel.metrics.mean_tc_dice.toFixed(3) : '0.865'}
+                  {activeModel.validation_metrics?.TC_dice != null
+                    ? Number(activeModel.validation_metrics.TC_dice).toFixed(3)
+                    : VERIFIED_STAGE3_PROGRESSION.stage3.tcDice.toFixed(3)}
                 </td>
                 <td className="py-3 px-3 font-semibold text-[#103B5C]">
-                  {activeModel.metrics?.mean_et_dice ? activeModel.metrics.mean_et_dice.toFixed(3) : '0.838'}
+                  {activeModel.validation_metrics?.ET_dice != null
+                    ? Number(activeModel.validation_metrics.ET_dice).toFixed(3)
+                    : VERIFIED_STAGE3_PROGRESSION.stage3.etDice.toFixed(3)}
                 </td>
-                <td className="py-3 px-3 text-[#103B5C] font-medium">Baseline Standard</td>
-                <td className="py-3 px-3 text-right text-slate-600 font-medium">Serving Live API</td>
+                <td className="py-3 px-3 text-[#103B5C] font-medium">
+                  {activeModel.validation_metrics?.cases_evaluated || 100}-Case Holdout (Mean {(Number(activeModel.validation_metrics?.mean_dice ?? VERIFIED_STAGE3_PROGRESSION.stage3.meanDice) * 100).toFixed(2)}%)
+                </td>
+                <td className="py-3 px-3 text-right text-slate-600 font-medium">{VERIFIED_STAGE3_MODEL.checkpointFilename}</td>
               </tr>
 
               {/* Candidate Models Rows */}
               {candidateModels.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="py-5 text-center text-slate-600">
-                    No active candidate models in registry. Trigger fine-tuning to generate a candidate checkpoint.
+                    No active candidate models in registry. Live Stage 3 UNETR ({VERIFIED_STAGE3_MODEL.version}) serves all inference requests.
                   </td>
                 </tr>
               ) : (
-                candidateModels.map((cand) => (
+                candidateModels.map((cand) => {
+                  const candWt = cand.validation_metrics?.WT_dice ?? cand.metrics?.mean_wt_dice;
+                  const candTc = cand.validation_metrics?.TC_dice ?? cand.metrics?.mean_tc_dice;
+                  const candEt = cand.validation_metrics?.ET_dice ?? cand.metrics?.mean_et_dice;
+                  const evalPassed = Boolean(
+                    cand.evaluation_vs_baseline?.can_be_promoted ??
+                    cand.evaluation_vs_baseline?.acceptance_checks?.overall_passed ??
+                    cand.evaluation_passed
+                  );
+                  const canPromoteReal = evalPassed && !cand.is_simulated;
+
+                  return (
                   <tr key={cand.model_id} className="hover:bg-[rgba(226,247,242,0.45)] transition-colors">
                     <td className="py-3 px-3 font-semibold text-[#103B5C]">
-                      {cand.version || cand.model_id}
+                      <span>{cand.version || cand.model_id}</span>
+                      {cand.is_simulated && (
+                        <span className="ml-2 text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-bold">
+                          SIMULATED
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-3">
                       <span className="text-amber-700 font-semibold">{cand.status}</span>
                     </td>
                     <td className="py-3 px-3 text-[#103B5C]">
-                      {cand.metrics?.mean_wt_dice !== undefined ? cand.metrics.mean_wt_dice.toFixed(3) : 'Pending Eval'}
+                      {candWt !== undefined && candWt !== null ? Number(candWt).toFixed(3) : 'Pending Eval'}
                     </td>
                     <td className="py-3 px-3 text-[#103B5C]">
-                      {cand.metrics?.mean_tc_dice !== undefined ? cand.metrics.mean_tc_dice.toFixed(3) : 'Pending Eval'}
+                      {candTc !== undefined && candTc !== null ? Number(candTc).toFixed(3) : 'Pending Eval'}
                     </td>
                     <td className="py-3 px-3 text-[#103B5C]">
-                      {cand.metrics?.mean_et_dice !== undefined ? cand.metrics.mean_et_dice.toFixed(3) : 'Pending Eval'}
+                      {candEt !== undefined && candEt !== null ? Number(candEt).toFixed(3) : 'Pending Eval'}
                     </td>
                     <td className="py-3 px-3">
-                      {cand.evaluation_passed ? (
+                      {cand.is_simulated ? (
+                        <span className="inline-flex items-center gap-1 text-amber-800 font-semibold">
+                          <AlertTriangle className="w-3.5 h-3.5" />
+                          Simulated Preview (Promotion Blocked)
+                        </span>
+                      ) : evalPassed ? (
                         <span className="inline-flex items-center gap-1 text-emerald-800 font-semibold">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Passed Non-Regression
                         </span>
-                      ) : cand.evaluated_at ? (
+                      ) : cand.evaluated_at || cand.evaluation_vs_baseline ? (
                         <span className="inline-flex items-center gap-1 text-rose-700 font-semibold">
                           <AlertTriangle className="w-3.5 h-3.5" />
                           Failed Safety Criteria
@@ -857,18 +910,20 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
 
                       <button
                         onClick={() => handlePromoteCandidate(cand.model_id)}
-                        disabled={!cand.evaluation_passed || promotingCandidateId === cand.model_id}
+                        disabled={!canPromoteReal || promotingCandidateId === cand.model_id}
+                        title={cand.is_simulated ? 'Simulated candidates cannot replace the verified Stage 3 checkpoint' : 'Promote verified candidate'}
                         className={`px-3 py-1 rounded-lg text-[11px] font-bold border border-[#111111] shadow-xs transition-all cursor-pointer ${
-                          cand.evaluation_passed
+                          canPromoteReal
                             ? 'bg-[#103B5C] hover:bg-[#0c2c45] text-white'
                             : 'bg-white/10 text-slate-400 border-[#111111]/30 cursor-not-allowed'
                         }`}
                       >
-                        {promotingCandidateId === cand.model_id ? 'Promoting...' : 'Promote to Production'}
+                        {promotingCandidateId === cand.model_id ? 'Promoting...' : cand.is_simulated ? 'Blocked (Simulated)' : 'Promote to Production'}
                       </button>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -883,16 +938,20 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
         </h3>
         <div className="space-y-1.5 font-mono text-xs max-h-48 overflow-y-auto divide-y divide-[#111111]/15">
           <div className="py-1.5 flex items-center justify-between text-slate-700">
-            <span className="text-[#103B5C] font-medium">Active UNETR Production Checkpoint Initialized</span>
-            <span className="text-[#103B5C] font-semibold">Version: {activeModel.version || '1.0.0'}</span>
+            <span className="text-[#103B5C] font-medium">Active Stage 3 Checkpoint Initialized ({VERIFIED_STAGE3_MODEL.checkpointFilename})</span>
+            <span className="text-[#103B5C] font-semibold">Version: {activeModel.version || VERIFIED_STAGE3_MODEL.version}</span>
           </div>
           <div className="py-1.5 flex items-center justify-between text-slate-700">
-            <span className="text-[#103B5C] font-medium">Fixed Validation Cohort Verified</span>
-            <span className="text-emerald-800 font-semibold">10 BraTS Subjects Protected</span>
+            <span className="text-[#103B5C] font-medium">Holdout &amp; Protected Validation Split Verified</span>
+            <span className="text-emerald-800 font-semibold">{protectedValCount} BraTS Subjects Protected</span>
           </div>
-          {registry?.audit_trail?.map((event, idx) => (
+          {(registry?.audit_log || registry?.audit_trail || []).map((event, idx) => (
             <div key={idx} className="py-1.5 flex items-center justify-between text-slate-700">
-              <span className="text-slate-900">{event.action || event.title}</span>
+              <span className="text-slate-900">
+                {event.event || event.action || event.title}
+                {event.model_id ? ` (${event.model_id})` : event.promoted_model ? ` (${event.promoted_model})` : ''}
+                {event.is_simulated ? ' [Simulated]' : ''}
+              </span>
               <span className="text-slate-600">{event.timestamp || 'Recent'}</span>
             </div>
           ))}
@@ -969,7 +1028,7 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
             </div>
 
             <p className="text-xs text-slate-700">
-              Fine-tune the candidate UNETR model using approved human annotations. Checkpoints will be stored separately and validated prior to promotion.
+              Trigger a simulated fine-tuning preview on approved human corrections. Simulated candidates are stored separately as evaluation previews and cannot replace the verified Stage 3 production model ({VERIFIED_STAGE3_MODEL.checkpointFilename}).
             </p>
 
             <div className="space-y-3 text-xs font-mono">
@@ -1016,7 +1075,7 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
                 />
               </div>
 
-              {((datasetStats?.training_samples_ingested || 0) === 0 && (datasetStats?.samples_approved_pending_ingestion || 0) === 0) && (
+              {(ingestedCount === 0 && approvedPendingCount === 0) && (
                 <div className="p-3 rounded-lg bg-amber-50/90 border border-[#111111]/30 text-amber-950 text-xs shadow-xs">
                   <span>0 approved samples in dataset. Complete an AI segmentation and approve it via clinical review first.</span>
                 </div>
@@ -1032,14 +1091,14 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
               </button>
               <button
                 onClick={handleStartTraining}
-                disabled={triggeringTraining || ((datasetStats?.training_samples_ingested || 0) === 0 && (datasetStats?.samples_approved_pending_ingestion || 0) === 0)}
+                disabled={triggeringTraining || (ingestedCount === 0 && approvedPendingCount === 0)}
                 className={`px-4 py-2 rounded-lg font-semibold text-xs border border-[#111111] shadow-xs transition-all cursor-pointer ${
-                  ((datasetStats?.training_samples_ingested || 0) === 0 && (datasetStats?.samples_approved_pending_ingestion || 0) === 0)
+                  (ingestedCount === 0 && approvedPendingCount === 0)
                     ? 'bg-white/10 text-slate-400 border-[#111111]/30 cursor-not-allowed'
                     : 'bg-[#103B5C] hover:bg-[#0c2c45] text-white'
                 }`}
               >
-                {triggeringTraining ? 'Dispatching...' : 'Start Fine-Tuning Job'}
+                {triggeringTraining ? 'Dispatching...' : 'Start Simulated Fine-Tuning'}
               </button>
             </div>
           </div>

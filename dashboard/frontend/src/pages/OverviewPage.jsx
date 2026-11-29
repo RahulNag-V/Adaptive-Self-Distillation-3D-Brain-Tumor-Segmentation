@@ -57,8 +57,8 @@ const NAV_CATEGORIES = [
     title: 'RESEARCH & BENCHMARKS',
     icon: FlaskConical,
     items: [
-      { id: 'models', label: 'Model Lab', icon: Cpu, desc: 'Baseline UNETR vs Proposed Self-Distillation' },
-      { id: 'analytics', label: 'Training Dynamics', icon: Activity, desc: '10 Epoch loss & convergence curves' },
+      { id: 'models', label: 'Model Lab', icon: Cpu, desc: 'Stage 1–3 Progression & Self-Distillation Lab' },
+      { id: 'analytics', label: 'Training Dynamics', icon: Activity, desc: 'Stage 1–3 continual loss & convergence curves' },
       { id: 'adaptive', label: 'Adaptive Learning', icon: RefreshCw, desc: 'Continual distillation & HITL queue' },
     ],
   },
@@ -68,7 +68,7 @@ const NAV_CATEGORIES = [
     icon: Settings,
     items: [
       { id: 'settings', label: 'Workstation Settings', icon: Settings, desc: 'Display preferences & voice controls' },
-      { id: 'about', label: 'Methodology & Viva', icon: Info, desc: 'UNETR ViT, EMA balancing & academic guide' },
+      { id: 'about', label: 'Methodology & Viva', icon: Info, desc: 'UNETR ViT, EMA balancing & 1,251 BraTS guide' },
       { id: 'faq', label: 'Frequently Asked Questions', icon: HelpCircle, desc: 'Architecture, imaging workflow & FAQ' },
       { id: 'security', label: 'Privacy & Clinical Security', icon: ShieldCheck, desc: 'Data protection, de-identification & sandbox policy' },
     ],

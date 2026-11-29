@@ -15,7 +15,7 @@ const PAGE_CONFIG = {
   viewer: {
     title: '3D Workspace',
     description: 'Interactive MRI Visualization & Tumor Segmentation',
-    badge: 'BraTS 2021',
+    badge: 'Stage 3 UNETR',
   },
   upload: {
     title: 'AI Segmentation',
@@ -25,7 +25,7 @@ const PAGE_CONFIG = {
   results: {
     title: 'Analysis Results',
     description: 'Quantitative Dice & HD95 Volumetric Validation Metrics',
-    badge: 'BraTS 2021',
+    badge: 'Stage 3 Cohort',
   },
   classify: {
     title: '2D Pathology',
@@ -39,13 +39,13 @@ const PAGE_CONFIG = {
   },
   models: {
     title: 'Model Lab',
-    description: 'Baseline UNETR vs Proposed Adaptive Self-Distillation',
+    description: 'Stage 1–3 Progression & ViT Self-Distillation Lab',
     badge: 'ViT-B/16',
   },
   analytics: {
     title: 'Training Dynamics',
     description: 'Multi-Objective Loss Curves & Convergence Progress',
-    badge: '10 Epochs',
+    badge: '30 Additional Epochs',
   },
   adaptive: {
     title: 'Adaptive Learning',
@@ -59,7 +59,7 @@ const PAGE_CONFIG = {
   },
   about: {
     title: 'Methodology & Viva',
-    description: 'MONAI UNETR ViT, EMA Loss Balancing & BraTS 2021 Cohort',
+    description: 'MONAI UNETR ViT, EMA Loss Balancing & 1,251 BraTS Cohort',
     badge: 'Research',
   },
   faq: {

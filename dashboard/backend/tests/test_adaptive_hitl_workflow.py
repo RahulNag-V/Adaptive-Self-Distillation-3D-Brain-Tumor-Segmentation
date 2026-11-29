@@ -247,13 +247,15 @@ def test_training_candidate_evaluation_and_promotion():
     """
     # 1. Register candidate in Model Registry
     import uuid
+    from app.config.storage import get_adaptive_checkpoint_path
+
     cand_id = f"test-candidate-v1.2.{uuid.uuid4().hex[:6]}"
     tmp_ckpt = Path(tempfile.gettempdir()) / f"test_candidate_{uuid.uuid4().hex[:6]}.pth"
-    base_ckpt = PROJECT_ROOT / "checkpoints" / "adaptive" / "best.pth"
+    base_ckpt = get_adaptive_checkpoint_path()
     if base_ckpt.exists():
         shutil.copyfile(base_ckpt, tmp_ckpt)
     else:
-        torch.save({"epoch": 2, "model_state_dict": {}}, str(tmp_ckpt))
+        torch.save({"epoch": 2, "student_state_dict": {}}, str(tmp_ckpt))
 
     try:
         reg_res = ModelRegistryService.register_candidate_model(

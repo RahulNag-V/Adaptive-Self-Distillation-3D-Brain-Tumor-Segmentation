@@ -21,8 +21,11 @@ import {
   Database,
   Crosshair
 } from 'lucide-react';
-import { uploadMRI, validateMRI, runSegmentation, loadValidationSubject } from '../api/segmentation';
+import { uploadMRI, validateMRI, runSegmentation, loadValidationSubject, preloadSessionAnalysis } from '../api/segmentation';
 import { getCatalog } from '../api/adaptive';
+import { useServerStatus } from '../hooks/useServerStatus';
+import { VERIFIED_STAGE3_MODEL, isModelUnavailableError } from '../utils/verifiedModelStats';
+import sessionCache from '../utils/sessionCache';
 
 const MRI_MODALITIES = [
   { 
@@ -119,10 +122,19 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
 
   const [sessionId, setSessionId] = useState(null);
 
+  const {
+    status: serverStatus,
+    modelUnavailable,
+    healthData,
+    readyData,
+    refresh: refreshServerStatus,
+  } = useServerStatus();
+
   const [pipelineState, setPipelineState] = useState({
     stage: 'idle', // 'idle' | 'uploading' | 'validating' | 'inference' | 'processing' | 'complete' | 'error'
     message: '',
     error: null,
+    errorStatus: null,
   });
 
   const [validationResult, setValidationResult] = useState(null);
@@ -156,6 +168,7 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
 
   const handleModalitySwitch = (mod) => {
     if (mod === selectedModality) return;
+    sessionCache.clearAll();
     setSelectedModality(mod);
     setSessionId(null);
     setValidationResult(null);
@@ -191,12 +204,14 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
         size: (file.size / (1024 * 1024)).toFixed(2) + ' MB',
       }
     }));
+    sessionCache.clearAll();
     setSessionId(null);
     setValidationResult(null);
     setPipelineState({ stage: 'idle', message: '', error: null });
   };
 
   const handleRemoveMri = (modality) => {
+    sessionCache.clearAll();
     setMriFiles(prev => ({ ...prev, [modality]: null }));
     if (mriInputRefs[modality].current) {
       mriInputRefs[modality].current.value = '';
@@ -234,12 +249,14 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
       size: (file.size / (1024 * 1024)).toFixed(2) + ' MB',
       type: nameLower.endsWith('.zip') || nameLower.endsWith('.dcm') ? 'DICOM' : 'NIfTI'
     });
+    sessionCache.clearAll();
     setSessionId(null);
     setValidationResult(null);
     setPipelineState({ stage: 'idle', message: '', error: null });
   };
 
   const handleRemoveCt = () => {
+    sessionCache.clearAll();
     setCtFile(null);
     if (ctInputRef.current) ctInputRef.current.value = '';
     setSessionId(null);
@@ -250,6 +267,7 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
   // --- Preload MRI Validation Case ---
   const handleLoadValidationCase = async () => {
     try {
+      sessionCache.clearAll();
       setSelectedModality('mri');
       setPipelineState({ stage: 'uploading', message: 'Preloading verified validation subject BraTS2021_01069...', error: null });
       const upRes = await loadValidationSubject('BraTS2021_01069');
@@ -272,10 +290,14 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
         error: null 
       });
     } catch (err) {
+      if (isModelUnavailableError(err, err?.status)) {
+        refreshServerStatus();
+      }
       setPipelineState({ 
         stage: 'error', 
         message: 'Failed to preload validation case.', 
-        error: err.message || 'Backend service unavailable' 
+        error: err.message || 'Backend service unavailable',
+        errorStatus: err?.status || null,
       });
     }
   };
@@ -364,10 +386,14 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
         });
       }
     } catch (err) {
+      if (isModelUnavailableError(err, err?.status)) {
+        refreshServerStatus();
+      }
       setPipelineState({
         stage: 'error',
         message: 'Validation failed.',
-        error: err.message || 'Backend API error during scan validation'
+        error: err.message || 'Backend API error during scan validation',
+        errorStatus: err?.status || null,
       });
     }
   };
@@ -385,36 +411,58 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
     }
 
     try {
+      // Invalidate any previous session in cache to prevent cross-patient data leakage
+      sessionCache.clearSession(sessionId);
+
       setPipelineState({ 
         stage: 'inference', 
-        message: 'Running 96x96x96 sliding-window inference with Adaptive Self-Distillation UNETR model...', 
+        message: 'Validating MRI Geometry & Running AI Segmentation (Stage 3 UNETR)...', 
         error: null 
       });
 
       const result = await runSegmentation(sessionId);
 
+      // Productive background preparation: calculate volumes, coordinates, and 3D meshes concurrently
       setPipelineState({ 
         stage: 'processing', 
-        message: 'Inverting prediction to original coordinate space & calculating regional volumetrics...', 
+        message: 'Calculating Tumor Volumes & Preparing Coordinates...', 
         error: null 
       });
 
+      // Concurrently pre-warm tumor burden, metadata, and 3D surface meshes
+      try {
+        await preloadSessionAnalysis(sessionId, 'prediction', 0.90);
+      } catch (prepErr) {
+        console.warn('Background volumetric preparation non-fatal warning:', prepErr);
+      }
+
+      setPipelineState({ 
+        stage: 'processing', 
+        message: 'Generating 3D Surface Mesh & Initializing 3D Workspace...', 
+        error: null 
+      });
+
+      // Transition to complete and deliver cached results immediately
       setTimeout(() => {
         setPipelineState({ 
           stage: 'complete', 
-          message: `Inference completed in ${result.inference_time_seconds}s! Model: ${result.model || 'Adaptive UNETR'}. Tumor Volume: ${result.tumor_volume_cm3} cm³.`, 
+          message: `Inference & Volumetric Preparation Complete in ${result.inference_time_seconds}s! Model: ${result.model || 'Stage 3 UNETR'}. Tumor Volume: ${result.tumor_volume_cm3} cm³.`, 
           error: null 
         });
         if (onSegmentationComplete) {
           onSegmentationComplete(result);
         }
-      }, 500);
+      }, 350);
 
     } catch (err) {
+      if (isModelUnavailableError(err, err?.status)) {
+        refreshServerStatus();
+      }
       setPipelineState({
         stage: 'error',
-        message: 'Inference failure.',
-        error: err.message || 'Model execution error'
+        message: isModelUnavailableError(err, err?.status) ? 'Model unavailable.' : 'Inference failure.',
+        error: err.message || 'Model execution error',
+        errorStatus: err?.status || null,
       });
     }
   };
@@ -442,7 +490,11 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
   const canValidate = selectedModality === 'mri' ? mriReady : ctReady;
   const isVerified = Boolean(validationResult?.is_valid);
 
-  const activeModelMeta = catalog?.active_model || {};
+  const activeModelMeta =
+    catalog?.active_model ||
+    catalog?.supported_modalities_and_tasks?.brain_mri_multimodal?.model_specification ||
+    {};
+  const isModelDownError = isModelUnavailableError(pipelineState, pipelineState.errorStatus);
 
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6 animate-fadeIn text-[#111827]">
@@ -533,18 +585,36 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
             <div className="flex items-center gap-2">
               <Cpu className="w-4 h-4 text-[#103B5C] shrink-0" />
               <span className="font-bold text-[#103B5C]">
-                {selectedModality === 'mri' ? 'Model: ' + (activeModelMeta.name || 'Adaptive Self-Distillation UNETR') : 'Task: Head CT Anatomical & Contouring Inspection'}
+                {selectedModality === 'mri'
+                  ? 'Model: ' + (activeModelMeta.model_name || activeModelMeta.name || healthData?.model || VERIFIED_STAGE3_MODEL.modelName)
+                  : 'Task: Head CT Anatomical & Contouring Inspection'}
               </span>
               <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-white/40 border border-[#111111]/30 text-[#111827]">
-                {selectedModality === 'mri' ? `Version ${activeModelMeta.version || '1.0.0'}` : 'HITL Annotation Engine'}
+                {selectedModality === 'mri'
+                  ? `Version ${activeModelMeta.version || healthData?.version || VERIFIED_STAGE3_MODEL.version}`
+                  : 'HITL Annotation Engine'}
               </span>
             </div>
             <span className={`text-[11px] font-mono px-2.5 py-1 rounded font-bold ${
-              selectedModality === 'mri' 
-                ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' 
-                : 'bg-amber-100 text-amber-900 border border-amber-300'
+              selectedModality === 'ct'
+                ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                : modelUnavailable
+                  ? 'bg-red-100 text-red-900 border border-red-300'
+                  : serverStatus === 'offline'
+                    ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                    : serverStatus === 'checking'
+                      ? 'bg-white/60 text-[#103B5C] border border-[#111111]/30'
+                      : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
             }`}>
-              {selectedModality === 'mri' ? 'AI Inference Active' : 'AI Prediction Withheld (Clinical Safety)'}
+              {selectedModality === 'ct'
+                ? 'AI Prediction Withheld (Clinical Safety)'
+                : modelUnavailable
+                  ? 'Model Unavailable (USB / Integrity Check)'
+                  : serverStatus === 'offline'
+                    ? 'Backend Offline'
+                    : serverStatus === 'checking'
+                      ? 'Checking Engine...'
+                      : 'AI Inference Active'}
             </span>
           </div>
 
@@ -555,13 +625,25 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
             </div>
             <div className="p-2 rounded bg-white/25 border border-[#111111]/25">
               <span className="text-[#103B5C] font-bold">Architecture: </span>
-              {selectedModality === 'mri' ? 'ROI 96×96×96 sliding window, 1.0mm³' : 'Hounsfield Units scaled [-1000, 3000]'}
+              {selectedModality === 'mri'
+                ? `UNETR 96×96×96 • ${VERIFIED_STAGE3_MODEL.modelSizeMiB.toFixed(2)} MiB`
+                : 'Hounsfield Units scaled [-1000, 3000]'}
             </div>
             <div className="p-2 rounded bg-white/25 border border-[#111111]/25">
               <span className="text-[#103B5C] font-bold">Labels: </span>
-              {selectedModality === 'mri' ? '1: NCR, 2: ED, 3: ET' : 'Custom Radiologist Contouring (0-3)'}
+              {selectedModality === 'mri' ? '1: NCR, 2: ED, 3: ET • Research-Use-Only' : 'Custom Radiologist Contouring (0-3)'}
             </div>
           </div>
+
+          {selectedModality === 'mri' && modelUnavailable && (
+            <div className="pt-2.5 border-t border-red-300 flex items-start gap-2.5 text-[11px] text-red-950">
+              <ShieldAlert className="w-4 h-4 shrink-0 text-red-700 mt-0.5" />
+              <p className="leading-relaxed">
+                <strong className="text-red-900">Verified Model Unavailable:</strong>{' '}
+                {readyData?.error || `Cannot access verified checkpoint (${VERIFIED_STAGE3_MODEL.checkpointFilename}) on drive N:. Reconnect external USB drive and verify SHA-256 integrity. Scan uploads remain on C:.`}
+              </p>
+            </div>
+          )}
 
           {selectedModality === 'ct' && (
             <div className="pt-2.5 border-t border-amber-300 flex items-start gap-2.5 text-[11px] text-amber-950">
@@ -963,16 +1045,18 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
               <div className="flex-1 space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-xs uppercase tracking-wider font-mono text-red-900 bg-red-200/70 px-2 py-0.5 rounded border border-red-300">
-                    Upload Error
+                    {isModelDownError ? 'Model Unavailable' : 'Upload Error'}
                   </span>
                   <span className="text-[11px] font-mono text-red-800 font-bold">
-                    Scan Validation Failed
+                    {isModelDownError ? 'Storage / Integrity Check Required' : 'Scan Validation Failed'}
                   </span>
                 </div>
                 <h3 className="text-sm font-bold text-red-950">
-                  {pipelineState.error?.includes('gzip') || pipelineState.error?.includes('NIFTI') || pipelineState.message?.includes('validation')
-                    ? "We couldn’t read one or more of your MRI scan files."
-                    : pipelineState.message || "We encountered an issue processing your scan files."}
+                  {isModelDownError
+                    ? 'The verified Stage 3 AI model is currently unavailable.'
+                    : pipelineState.error?.includes('gzip') || pipelineState.error?.includes('NIFTI') || pipelineState.message?.includes('validation')
+                      ? "We couldn’t read one or more of your MRI scan files."
+                      : pipelineState.message || "We encountered an issue processing your scan files."}
                 </h3>
               </div>
             </div>
@@ -981,9 +1065,11 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
             <div className="pl-11 space-y-3 text-xs text-red-900 font-medium">
               <p className="leading-relaxed">
                 <strong className="font-bold text-red-950">Possible reason:</strong>{' '}
-                {pipelineState.error?.includes('gzip') || pipelineState.error?.includes('NIFTI')
-                  ? "The uploaded file is not a valid .nii.gz MRI file, or it may be incorrectly compressed, renamed, or damaged."
-                  : pipelineState.message || "The uploaded scan files failed pre-flight geometry checks or format requirements."}
+                {isModelDownError
+                  ? (pipelineState.error || readyData?.error || `The Stage 3 checkpoint (${VERIFIED_STAGE3_MODEL.checkpointFilename}) could not be loaded or failed SHA-256 verification on drive N:.`)
+                  : pipelineState.error?.includes('gzip') || pipelineState.error?.includes('NIFTI')
+                    ? "The uploaded file is not a valid .nii.gz MRI file, or it may be incorrectly compressed, renamed, or damaged."
+                    : pipelineState.message || "The uploaded scan files failed pre-flight geometry checks or format requirements."}
               </p>
 
               {/* Step-by-step guidance card */}
@@ -991,44 +1077,63 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
                 <span className="font-bold text-red-950 block text-[11px] font-mono uppercase tracking-wide">
                   What you should do:
                 </span>
-                <p className="text-[11px] text-red-900 font-medium leading-relaxed">
-                  Please make sure you upload valid MRI files in <code className="px-1.5 py-0.5 rounded bg-red-100/80 border border-red-300/80 font-mono font-bold text-red-950">.nii.gz</code> format for all required sequences:
-                </p>
+                {isModelDownError ? (
+                  <div className="pt-0.5 space-y-1 text-[11px] text-red-900 leading-relaxed">
+                    <div className="flex items-start gap-1.5">
+                      <span className="text-red-700 font-bold">•</span>
+                      <span>Verify that external USB drive <strong className="text-red-950 font-semibold">N:</strong> is connected and mounted.</span>
+                    </div>
+                    <div className="flex items-start gap-1.5">
+                      <span className="text-red-700 font-bold">•</span>
+                      <span>Ensure <span className="font-mono text-red-950 font-semibold">{VERIFIED_STAGE3_MODEL.checkpointFilename}</span> is intact (no fallback/simulated model will be substituted).</span>
+                    </div>
+                    <div className="flex items-start gap-1.5">
+                      <span className="text-red-700 font-bold">•</span>
+                      <span>Confirm the backend service on <span className="font-mono text-red-950 font-semibold">127.0.0.1:8000</span> is running, then retry inference.</span>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-[11px] text-red-900 font-medium leading-relaxed">
+                      Please make sure you upload valid MRI files in <code className="px-1.5 py-0.5 rounded bg-red-100/80 border border-red-300/80 font-mono font-bold text-red-950">.nii.gz</code> format for all required sequences:
+                    </p>
 
-                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  {[
-                    { id: 'FLAIR', name: 'FLAIR' },
-                    { id: 'T1', name: 'T1' },
-                    { id: 'T1ce', name: 'T1ce' },
-                    { id: 'T2', name: 'T2' }
-                  ].map((seq) => (
-                    <span 
-                      key={seq.id} 
-                      className="px-2 py-0.5 rounded-md bg-red-100/90 border border-red-300 font-mono text-[11px] font-bold text-red-950 shadow-2xs"
-                    >
-                      {seq.name}
-                    </span>
-                  ))}
-                </div>
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {[
+                        { id: 'FLAIR', name: 'FLAIR' },
+                        { id: 'T1', name: 'T1' },
+                        { id: 'T1ce', name: 'T1ce' },
+                        { id: 'T2', name: 'T2' }
+                      ].map((seq) => (
+                        <span 
+                          key={seq.id} 
+                          className="px-2 py-0.5 rounded-md bg-red-100/90 border border-red-300 font-mono text-[11px] font-bold text-red-950 shadow-2xs"
+                        >
+                          {seq.name}
+                        </span>
+                      ))}
+                    </div>
 
-                <div className="pt-1.5 space-y-1 text-[11px] text-red-900 leading-relaxed">
-                  <div className="flex items-start gap-1.5">
-                    <span className="text-red-700 font-bold">•</span>
-                    <span>Check that each file is a real <strong className="text-red-950 font-semibold">.nii.gz</strong> MRI file.</span>
-                  </div>
-                  <div className="flex items-start gap-1.5">
-                    <span className="text-red-700 font-bold">•</span>
-                    <span>Re-upload the correct FLAIR, T1, T1ce, and T2 files.</span>
-                  </div>
-                  <div className="flex items-start gap-1.5">
-                    <span className="text-red-700 font-bold">•</span>
-                    <span>Do not rename random files to <span className="font-mono text-red-950 font-semibold">.nii.gz</span> without proper compression.</span>
-                  </div>
-                  <div className="flex items-start gap-1.5">
-                    <span className="text-red-700 font-bold">•</span>
-                    <span>Make sure the files are not damaged, corrupted, or incomplete.</span>
-                  </div>
-                </div>
+                    <div className="pt-1.5 space-y-1 text-[11px] text-red-900 leading-relaxed">
+                      <div className="flex items-start gap-1.5">
+                        <span className="text-red-700 font-bold">•</span>
+                        <span>Check that each file is a real <strong className="text-red-950 font-semibold">.nii.gz</strong> MRI file.</span>
+                      </div>
+                      <div className="flex items-start gap-1.5">
+                        <span className="text-red-700 font-bold">•</span>
+                        <span>Re-upload the correct FLAIR, T1, T1ce, and T2 files.</span>
+                      </div>
+                      <div className="flex items-start gap-1.5">
+                        <span className="text-red-700 font-bold">•</span>
+                        <span>Do not rename random files to <span className="font-mono text-red-950 font-semibold">.nii.gz</span> without proper compression.</span>
+                      </div>
+                      <div className="flex items-start gap-1.5">
+                        <span className="text-red-700 font-bold">•</span>
+                        <span>Make sure the files are not damaged, corrupted, or incomplete.</span>
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -1063,7 +1168,7 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
         <div className="text-xs text-[#25313D] font-mono flex items-center gap-2">
           <span>Active Target:</span>
           <span className="text-[#103B5C] font-bold">
-            {selectedModality === 'mri' ? 'UNETR Brain Tumor Model' : 'CT Inspection & Contouring'}
+            {selectedModality === 'mri' ? `${VERIFIED_STAGE3_MODEL.shortLabel} (${VERIFIED_STAGE3_MODEL.checkpointFilename})` : 'CT Inspection & Contouring'}
           </span>
         </div>
 

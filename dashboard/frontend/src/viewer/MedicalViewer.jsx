@@ -55,144 +55,416 @@ export const BRAIN_APPEARANCE_OPTIONS = [
   {
     id: 'regions',
     name: 'Anatomical Regions',
-    swatchColor: '#E5B19F',
+    swatchColor: '#E8B094',
     badge: 'Multi-Shade Lobes',
     description: 'Distinct realistic shades for Frontal, Parietal, Temporal, Occipital, Cerebellum, and Brainstem',
     textureKey: 'regions',
     color: 0xffffff,
-    roughness: 0.52,
-    metalness: 0.02,
-    clearcoat: 0.16,
-    clearcoatRoughness: 0.35,
-    normalScale: 1.95,
+    roughness: 0.66,
+    metalness: 0.01,
+    clearcoat: 0.04,
+    clearcoatRoughness: 0.65,
+    normalScale: 1.0,
     sheenColor: '#DFC0B8',
-    ambientColor: 0x5a4844,
-    ambientIntensity: 0.68,
-    keyColor: 0xfff4eb,
-    keyIntensity: 1.35,
-    fillColor: 0xd8988e,
-    fillIntensity: 0.65,
-    rimColor: 0xf0e6dc,
-    rimIntensity: 0.85,
-    // High-visibility bottom / inferior illumination
-    bottomFillColor: 0xffede6,
-    bottomFillIntensity: 1.30,
-    bottomRimColor: 0x93c5fd,
-    bottomRimIntensity: 1.05,
-    bottomLateralColor: 0xfed7aa,
-    bottomLateralIntensity: 0.85,
-    bottomAccentColor: 0xfbcfe8,
-    bottomAccentIntensity: 0.70,
-    bottomBounceGround: 0xfdeee7,
-    bottomBounceSky: 0x475569,
-    bottomBounceIntensity: 0.65,
+    ambientColor: 0x6b5854,
+    ambientIntensity: 0.54,
+    keyColor: 0xfff5ec,
+    keyIntensity: 0.88,
+    fillColor: 0xe6c4b8,
+    fillIntensity: 0.50,
+    rimColor: 0xf0dfd6,
+    rimIntensity: 0.48,
+    bottomFillColor: 0xfde8df,
+    bottomFillIntensity: 0.48,
+    bottomRimColor: 0xe2d4cc,
+    bottomRimIntensity: 0.42,
+    bottomLateralColor: 0xf3d5c8,
+    bottomLateralIntensity: 0.34,
+    bottomAccentColor: 0xe8c8bc,
+    bottomAccentIntensity: 0.48,
+    bottomBounceGround: 0xe8d5cc,
+    bottomBounceSky: 0x64748b,
+    bottomBounceIntensity: 0.38,
   },
   {
     id: 'natural',
     name: 'Natural Anatomy',
-    swatchColor: '#D9A69B',
+    swatchColor: '#DDA395',
     badge: 'Unified Cortex',
     description: 'Realistic warm pinkish-beige cerebral cortex with natural sulcal depth and rose-brown shading',
     textureKey: 'natural',
     color: 0xffffff,
-    roughness: 0.52,
-    metalness: 0.02,
-    clearcoat: 0.18,
-    clearcoatRoughness: 0.35,
-    normalScale: 1.85,
+    roughness: 0.70,
+    metalness: 0.01,
+    clearcoat: 0.04,
+    clearcoatRoughness: 0.68,
+    normalScale: 1.0,
     sheenColor: '#D9A69B',
-    ambientColor: 0x5a4642,
-    ambientIntensity: 0.68,
-    keyColor: 0xfff2e6,
-    keyIntensity: 1.35,
-    fillColor: 0xd8988e,
-    fillIntensity: 0.65,
-    rimColor: 0xf0e6dc,
-    rimIntensity: 0.85,
-    // High-visibility bottom / inferior illumination
-    bottomFillColor: 0xffede6,
-    bottomFillIntensity: 1.25,
-    bottomRimColor: 0xbfdbfe,
-    bottomRimIntensity: 0.95,
-    bottomLateralColor: 0xffedd5,
-    bottomLateralIntensity: 0.80,
-    bottomAccentColor: 0xfecdd3,
-    bottomAccentIntensity: 0.65,
-    bottomBounceGround: 0xfdeee7,
-    bottomBounceSky: 0x475569,
-    bottomBounceIntensity: 0.60,
+    ambientColor: 0x66524d,
+    ambientIntensity: 0.52,
+    keyColor: 0xfff3e8,
+    keyIntensity: 0.86,
+    fillColor: 0xe2bfb2,
+    fillIntensity: 0.48,
+    rimColor: 0xeedcd2,
+    rimIntensity: 0.46,
+    bottomFillColor: 0xfbe6dc,
+    bottomFillIntensity: 0.46,
+    bottomRimColor: 0xe0d0c8,
+    bottomRimIntensity: 0.40,
+    bottomLateralColor: 0xf2d3c4,
+    bottomLateralIntensity: 0.32,
+    bottomAccentColor: 0xe6c3b6,
+    bottomAccentIntensity: 0.46,
+    bottomBounceGround: 0xe5d0c7,
+    bottomBounceSky: 0x64748b,
+    bottomBounceIntensity: 0.36,
   },
   {
     id: 'contrast',
     name: 'Anatomical Contrast',
-    swatchColor: '#C88A7D',
+    swatchColor: '#B4685D',
     badge: 'High Relief',
     description: 'Sharpened regional boundaries, deep sulcal shadows, and amplified gyral crests',
     textureKey: 'contrast',
     color: 0xffffff,
-    roughness: 0.48,
-    metalness: 0.03,
-    clearcoat: 0.22,
-    clearcoatRoughness: 0.28,
-    normalScale: 2.65,
+    roughness: 0.58,
+    metalness: 0.02,
+    clearcoat: 0.06,
+    clearcoatRoughness: 0.55,
+    normalScale: 1.0,
     sheenColor: '#C88A7D',
-    ambientColor: 0x483432,
-    ambientIntensity: 0.55,
-    keyColor: 0xffece0,
-    keyIntensity: 1.55,
-    fillColor: 0xc88277,
-    fillIntensity: 0.60,
-    rimColor: 0xfff8f2,
-    rimIntensity: 1.05,
-    // High-visibility bottom / inferior illumination
-    bottomFillColor: 0xfff3ea,
-    bottomFillIntensity: 1.45,
-    bottomRimColor: 0x60a5fa,
-    bottomRimIntensity: 1.20,
-    bottomLateralColor: 0xfcbba1,
-    bottomLateralIntensity: 0.95,
-    bottomAccentColor: 0xf472b6,
-    bottomAccentIntensity: 0.75,
-    bottomBounceGround: 0xffedd5,
-    bottomBounceSky: 0x334155,
-    bottomBounceIntensity: 0.70,
+    ambientColor: 0x523e3b,
+    ambientIntensity: 0.46,
+    keyColor: 0xfff0e4,
+    keyIntensity: 0.94,
+    fillColor: 0xd9b2a6,
+    fillIntensity: 0.46,
+    rimColor: 0xe8d8d0,
+    rimIntensity: 0.48,
+    bottomFillColor: 0xf7dfd4,
+    bottomFillIntensity: 0.48,
+    bottomRimColor: 0xdac8c0,
+    bottomRimIntensity: 0.42,
+    bottomLateralColor: 0xefc8b8,
+    bottomLateralIntensity: 0.34,
+    bottomAccentColor: 0xdfb4a8,
+    bottomAccentIntensity: 0.46,
+    bottomBounceGround: 0xdec4b8,
+    bottomBounceSky: 0x475569,
+    bottomBounceIntensity: 0.36,
   },
   {
     id: 'original',
     name: 'Original Appearance',
-    swatchColor: '#DDE5ED',
+    swatchColor: '#D6E0EB',
     badge: 'Monochrome',
     description: 'Clinical translucent neutral-pale medical visualization',
     textureKey: 'none',
-    color: '#DDE5ED',
-    roughness: 0.40,
-    metalness: 0.10,
-    clearcoat: 0.0,
-    clearcoatRoughness: 0.0,
+    color: '#D6E0EB',
+    roughness: 0.62,
+    metalness: 0.02,
+    clearcoat: 0.02,
+    clearcoatRoughness: 0.65,
     normalScale: 1.0,
-    sheenColor: '#DDE5ED',
-    ambientColor: 0x404856,
-    ambientIntensity: 0.85,
-    keyColor: 0xf0f9ff,
-    keyIntensity: 1.45,
-    fillColor: 0x38bdf8,
-    fillIntensity: 0.50,
-    rimColor: 0x94a3b8,
-    rimIntensity: 0.75,
-    // High-visibility bottom / inferior illumination
-    bottomFillColor: 0xe0f2fe,
-    bottomFillIntensity: 1.35,
-    bottomRimColor: 0x38bdf8,
-    bottomRimIntensity: 1.15,
-    bottomLateralColor: 0xbae6fd,
-    bottomLateralIntensity: 0.85,
-    bottomAccentColor: 0x7dd3fc,
-    bottomAccentIntensity: 0.75,
-    bottomBounceGround: 0xe2e8f0,
-    bottomBounceSky: 0x1e293b,
-    bottomBounceIntensity: 0.65,
+    sheenColor: '#D6E0EB',
+    ambientColor: 0x546270,
+    ambientIntensity: 0.56,
+    keyColor: 0xf4f8fc,
+    keyIntensity: 0.88,
+    fillColor: 0xc2d4e6,
+    fillIntensity: 0.48,
+    rimColor: 0xd0deec,
+    rimIntensity: 0.46,
+    bottomFillColor: 0xd8e6f3,
+    bottomFillIntensity: 0.46,
+    bottomRimColor: 0xc6d6e6,
+    bottomRimIntensity: 0.40,
+    bottomLateralColor: 0xc2d6e8,
+    bottomLateralIntensity: 0.32,
+    bottomAccentColor: 0xc4d6e8,
+    bottomAccentIntensity: 0.46,
+    bottomBounceGround: 0xd0dce8,
+    bottomBounceSky: 0x475569,
+    bottomBounceIntensity: 0.36,
   },
 ];
+
+// Smooth Hermite interpolation for seamless 3D cortical lobe transitions
+function smoothstep(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Generates seamless 256x256 procedural micro-bump & micro-roughness maps
+ * simulating fine biological pia mater / arachnoid tissue texture without UV seams.
+ */
+function createBiologicalTissueMaps() {
+  const size = 256;
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d');
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d');
+
+  const coatCanvas = document.createElement('canvas');
+  coatCanvas.width = size;
+  coatCanvas.height = size;
+  const cCtx = coatCanvas.getContext('2d');
+
+  const bImg = bCtx.createImageData(size, size);
+  const rImg = rCtx.createImageData(size, size);
+  const cImg = cCtx.createImageData(size, size);
+
+  const twoPi = Math.PI * 2;
+  for (let y = 0; y < size; y++) {
+    const ny = (y / size) * twoPi;
+    for (let x = 0; x < size; x++) {
+      const nx = (x / size) * twoPi;
+      // Tileable multi-frequency organic cellular & fine capillary pattern
+      const w1 = Math.sin(nx * 2 + Math.cos(ny * 2)) * 0.4;
+      const w2 = Math.cos(ny * 4 - Math.sin(nx * 3)) * 0.3;
+      const w3 = Math.sin((nx + ny) * 7) * 0.2 + Math.cos((nx - ny) * 11) * 0.1;
+      const val = 0.5 + 0.35 * (w1 + w2 + w3);
+
+      const bumpByte = Math.max(0, Math.min(255, Math.round(val * 255)));
+      // Base tissue roughness ranges softly between 0.52 and 0.84
+      const roughByte = Math.max(132, Math.min(215, Math.round((0.66 + (0.5 - val) * 0.28) * 255)));
+      // Moist CSF / pial film roughness varies organically between 0.20 and 0.46 (soft wet sheen)
+      const coatByte = Math.max(50, Math.min(120, Math.round((0.32 + (0.5 - val) * 0.22) * 255)));
+
+      const idx = (y * size + x) * 4;
+      bImg.data[idx] = bumpByte;
+      bImg.data[idx + 1] = bumpByte;
+      bImg.data[idx + 2] = bumpByte;
+      bImg.data[idx + 3] = 255;
+
+      rImg.data[idx] = roughByte;
+      rImg.data[idx + 1] = roughByte;
+      rImg.data[idx + 2] = roughByte;
+      rImg.data[idx + 3] = 255;
+
+      cImg.data[idx] = coatByte;
+      cImg.data[idx + 1] = coatByte;
+      cImg.data[idx + 2] = coatByte;
+      cImg.data[idx + 3] = 255;
+    }
+  }
+
+  bCtx.putImageData(bImg, 0, 0);
+  rCtx.putImageData(rImg, 0, 0);
+  cCtx.putImageData(cImg, 0, 0);
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(8, 8);
+
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  roughnessMap.wrapS = THREE.RepeatWrapping;
+  roughnessMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.repeat.set(8, 8);
+
+  const clearcoatRoughnessMap = new THREE.CanvasTexture(coatCanvas);
+  clearcoatRoughnessMap.wrapS = THREE.RepeatWrapping;
+  clearcoatRoughnessMap.wrapT = THREE.RepeatWrapping;
+  clearcoatRoughnessMap.repeat.set(6, 6);
+
+  return { bumpMap, roughnessMap, clearcoatRoughnessMap };
+}
+
+/**
+ * Generates a lightweight neutral 360-degree softbox PMREM environment map
+ * so moist pial clearcoat catches smooth, natural reflections without harsh hotspots.
+ */
+function createSoftStudioEnvironment(renderer) {
+  const pmremGenerator = new THREE.PMREMGenerator(renderer);
+  pmremGenerator.compileEquirectangularShader();
+
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x283240);
+
+  const domeGeo = new THREE.SphereGeometry(10, 24, 16);
+  const domePos = domeGeo.attributes.position;
+  const domeColors = new Float32Array(domePos.count * 3);
+  const cTop = new THREE.Color(0xd8cfc8);
+  const cMid = new THREE.Color(0x6e7885);
+  const cBot = new THREE.Color(0x8c7b74);
+  const tmp = new THREE.Color();
+
+  for (let i = 0; i < domePos.count; i++) {
+    const y = domePos.getY(i) / 10.0;
+    if (y >= 0) {
+      tmp.lerpColors(cMid, cTop, Math.pow(y, 0.7));
+    } else {
+      tmp.lerpColors(cMid, cBot, Math.pow(-y, 0.8));
+    }
+    domeColors[i * 3] = tmp.r;
+    domeColors[i * 3 + 1] = tmp.g;
+    domeColors[i * 3 + 2] = tmp.b;
+  }
+  domeGeo.setAttribute('color', new THREE.BufferAttribute(domeColors, 3));
+  const domeMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide });
+  envScene.add(new THREE.Mesh(domeGeo, domeMat));
+
+  const envRT = pmremGenerator.fromScene(envScene, 0.04);
+  domeGeo.dispose();
+  domeMat.dispose();
+  pmremGenerator.dispose();
+  return envRT;
+}
+
+/**
+ * Generates clean, anatomically accurate 3D vertex colors directly on brain.glb
+ * (cortex, cerebellum, brainstem) without relying on mismatched 2D UV textures.
+ * Caches computed Float32Array color buffers per mode on geometry.userData for instant switching.
+ */
+function applyBrainMeshAppearance(mesh, nodeName, preset) {
+  const geo = mesh?.geometry;
+  if (!geo || !geo.attributes?.position) return;
+
+  const mode = preset?.id || 'regions';
+  if (mode === 'original') {
+    if (geo.attributes.color) {
+      geo.deleteAttribute('color');
+    }
+    return;
+  }
+
+  if (!geo.userData.anatomicalColors) {
+    geo.userData.anatomicalColors = {};
+  }
+
+  if (!geo.userData.anatomicalColors[mode]) {
+    const pos = geo.attributes.position;
+    const nrm = geo.attributes.normal;
+    const count = pos.count;
+    const colors = new Float32Array(count * 3);
+
+    const isCerebellum = nodeName.includes('cerebellum');
+    const isBrainstem = nodeName.includes('brainstem');
+
+    // Pre-parse linear RGB colors for clean physically-based shading
+    const cFrontal = new THREE.Color('#EBB391');
+    const cParietal = new THREE.Color('#C9829A');
+    const cTemporal = new THREE.Color('#CC6D62');
+    const cOccipital = new THREE.Color('#9F7BB8');
+    const cNaturalCortex = new THREE.Color('#E2A898');
+    const cContrastCortex = new THREE.Color('#E8B3A8');
+    const cCerebellum = new THREE.Color(
+      mode === 'natural' ? '#BF7268' : mode === 'contrast' ? '#A8564E' : '#B4685D'
+    );
+    const cBrainstem = new THREE.Color(
+      mode === 'natural' ? '#DEC4B8' : mode === 'contrast' ? '#E8D6CA' : '#DEC4B4'
+    );
+    const cSulcusVascular = new THREE.Color(
+      mode === 'contrast' ? '#6B2E30' : '#8A4342'
+    );
+    const cBloodStain = new THREE.Color('#7D1E22');
+    const cArterialRed = new THREE.Color('#A33234');
+    const tempColor = new THREE.Color();
+
+    const sulcusBlendMax = mode === 'contrast' ? 0.58 : mode === 'natural' ? 0.38 : 0.28;
+    const crestBoost = mode === 'contrast' ? 0.08 : 0.04;
+
+    for (let i = 0; i < count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = pos.getZ(i);
+
+      // Compute sulcal/gyral depth factor from local hemisphere radial normal (ambient occlusion)
+      let gyralT = 0.7;
+      if (nrm) {
+        const nx = nrm.getX(i);
+        const ny = nrm.getY(i);
+        const nz = nrm.getZ(i);
+        const hx = isBrainstem ? 0 : (vx >= 0 ? 15.0 : -15.0);
+        const hy = isCerebellum ? -16.0 : isBrainstem ? -20.0 : 10.0;
+        const hz = isCerebellum ? -18.0 : 0.0;
+        const dx = vx - hx;
+        const dy = vy - hy;
+        const dz = vz - hz;
+        const len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1.0;
+        const outDot = (dx * nx + dy * ny + dz * nz) / len;
+        gyralT = Math.max(0, Math.min(1, (outDot + 0.35) / 1.25));
+      }
+
+      if (isCerebellum) {
+        tempColor.copy(cCerebellum);
+      } else if (isBrainstem) {
+        tempColor.copy(cBrainstem);
+      } else if (mode === 'natural') {
+        tempColor.copy(cNaturalCortex);
+      } else if (mode === 'contrast') {
+        tempColor.copy(cContrastCortex);
+      } else {
+        // Anatomical Regions: distinct 3D spatial lobe blending visible from front, side, and top views
+        const wFrontal = smoothstep(4.0, 18.0, vz);
+        const wOccipital = smoothstep(-8.0, -22.0, vz);
+        const wTemporal =
+          smoothstep(13.0, 21.0, Math.abs(vx)) *
+          (1.0 - smoothstep(2.0, 12.0, vy)) *
+          smoothstep(-22.0, -10.0, vz) *
+          (1.0 - smoothstep(12.0, 24.0, vz));
+        const wParietal =
+          (1.0 - smoothstep(4.0, 16.0, vz)) *
+          smoothstep(-22.0, -10.0, vz) *
+          smoothstep(4.0, 16.0, vy);
+
+        const wSum = wFrontal + wOccipital + wTemporal + wParietal + 1e-4;
+        tempColor.setRGB(
+          (cFrontal.r * wFrontal + cOccipital.r * wOccipital + cTemporal.r * wTemporal + cParietal.r * wParietal) / wSum,
+          (cFrontal.g * wFrontal + cOccipital.g * wOccipital + cTemporal.g * wTemporal + cParietal.g * wParietal) / wSum,
+          (cFrontal.b * wFrontal + cOccipital.b * wOccipital + cTemporal.b * wTemporal + cParietal.b * wParietal) / wSum
+        );
+      }
+
+      // Blend deep sulci toward warm vascular reddish-brown for realistic anatomical depth
+      const sulcalWeight = Math.pow(1.0 - gyralT, 1.35) * sulcusBlendMax;
+      tempColor.lerp(cSulcusVascular, sulcalWeight);
+
+      // Anatomically believable vascular blood-stain & hemoglobin discoloration detailing
+      // (Concentrated in deep sulci, interhemispheric/Sylvian fissures, and branching pial vessels)
+      const veinA = 1.0 - Math.min(1.0, Math.abs(Math.sin(vx * 0.25 + Math.cos(vz * 0.21) * 1.4 + vy * 0.13)) * 4.2);
+      const veinB = 1.0 - Math.min(1.0, Math.abs(Math.cos(vz * 0.29 - Math.sin(vx * 0.27) * 1.3 - vy * 0.16)) * 4.5);
+      const pialVessels = Math.max(0, Math.max(veinA, veinB)) * (0.35 + 0.65 * (1.0 - gyralT));
+
+      // Subtle hemoglobin pooling along sulcal valleys, interhemispheric fissure, and inferior base
+      const fissureProximity = Math.exp(-(vx * vx) / 28.0) * (0.4 + 0.6 * (1.0 - gyralT));
+      const sulcalStain = Math.pow(1.0 - gyralT, 1.9);
+      const organicPatch = smoothstep(
+        0.34,
+        0.82,
+        0.5 + 0.5 * Math.sin(vx * 0.11 + vz * 0.09) * Math.cos(vy * 0.13 - vx * 0.08)
+      );
+
+      const stainStrength = mode === 'contrast' ? 0.52 : mode === 'natural' ? 0.44 : 0.30;
+      const bloodMix = Math.min(0.65, (sulcalStain * 0.45 + fissureProximity * 0.32 + organicPatch * 0.28) * stainStrength);
+      const vesselMix = Math.min(0.55, pialVessels * (mode === 'contrast' ? 0.52 : mode === 'natural' ? 0.42 : 0.28));
+
+      tempColor.lerp(cBloodStain, bloodMix);
+      tempColor.lerp(cArterialRed, vesselMix);
+
+      // Subtle organic pigmentation variation + gentle gyral crest highlight
+      const microPigment = 1.0 + 0.036 * Math.sin(vx * 0.37 + vy * 0.19) * Math.cos(vz * 0.41 - vy * 0.23);
+      const shade = microPigment * (1.0 + gyralT * crestBoost);
+
+      colors[i * 3] = Math.min(1.0, tempColor.r * shade);
+      colors[i * 3 + 1] = Math.min(1.0, tempColor.g * shade);
+      colors[i * 3 + 2] = Math.min(1.0, tempColor.b * shade);
+    }
+
+    geo.userData.anatomicalColors[mode] = new THREE.BufferAttribute(colors, 3);
+  }
+
+  geo.setAttribute('color', geo.userData.anatomicalColors[mode]);
+  geo.attributes.color.needsUpdate = true;
+}
 
 export default function MedicalViewer({
   viewMode = '3d', // '3d' | 'axial' | 'coronal' | 'sagittal'
@@ -233,6 +505,7 @@ export default function MedicalViewer({
   isCompactPreviewRef.current = isCompactPreview;
   const isMaximizedRef = useRef(isMaximized);
   isMaximizedRef.current = isMaximized;
+  const lastProcessedCmdIdRef = useRef(null);
 
   // Re-frame camera automatically when switching between compact preview, main viewer, and fullscreen
   useEffect(() => {
@@ -380,7 +653,7 @@ export default function MedicalViewer({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.0;
 
     // Ensure the WebGL canvas fills the entire viewport container
     renderer.domElement.style.position = 'absolute';
@@ -452,36 +725,35 @@ export default function MedicalViewer({
     scene.add(ambientLight);
 
     const keyLight = new THREE.DirectionalLight(initPreset.keyColor, initPreset.keyIntensity);
-    keyLight.position.set(3.5, 4.5, 3.0);
+    keyLight.position.set(2.5, 4.2, 3.8); // Front + Top primary key light
     scene.add(keyLight);
 
     const fillLight = new THREE.DirectionalLight(initPreset.fillColor, initPreset.fillIntensity);
-    fillLight.position.set(-3.5, 1.5, 2.5);
+    fillLight.position.set(-4.2, 1.0, 0.8); // Left lateral fill
     scene.add(fillLight);
 
     const rimLight = new THREE.DirectionalLight(initPreset.rimColor, initPreset.rimIntensity);
-    rimLight.position.set(0, 3.5, -4.0);
+    rimLight.position.set(0, 2.2, -4.4); // Rear + Top occipital illumination
     scene.add(rimLight);
 
-    // High-Visibility Bottom / Inferior Illumination Rig
-    // Direct upward illumination on the ventral surface (temporal poles, optic chiasm, pons)
+    // Balanced Inferior / Bottom Illumination Rig (cerebellum, brainstem, ventral surface)
     const bottomFill = new THREE.DirectionalLight(initPreset.bottomFillColor, initPreset.bottomFillIntensity);
-    bottomFill.position.set(0, -4.2, 1.5);
+    bottomFill.position.set(0, -4.2, 1.4);
     scene.add(bottomFill);
 
-    // Inferior posterior rim light highlighting cerebellum folia & tonsils against dark background
+    // Inferior posterior light illuminating cerebellum folia & posterior brainstem
     const bottomRimLight = new THREE.DirectionalLight(initPreset.bottomRimColor, initPreset.bottomRimIntensity);
-    bottomRimLight.position.set(0, -4.0, -3.2);
+    bottomRimLight.position.set(0, -3.6, -3.4);
     scene.add(bottomRimLight);
 
-    // Left inferior lateral fill revealing deep ventral sulcal clefts
+    // Direct inferior ventral fill for pons, medulla, and temporal base
     const bottomLateralFill = new THREE.DirectionalLight(initPreset.bottomLateralColor, initPreset.bottomLateralIntensity);
-    bottomLateralFill.position.set(-3.2, -3.6, 0.5);
+    bottomLateralFill.position.set(0, -4.0, 0.0);
     scene.add(bottomLateralFill);
 
-    // Right inferior accent light providing symmetric bilateral volumetric radiance
+    // Right lateral fill matching left lateral fill for symmetric 360° illumination
     const bottomAccentLight = new THREE.DirectionalLight(initPreset.bottomAccentColor, initPreset.bottomAccentIntensity);
-    bottomAccentLight.position.set(3.2, -3.6, 0.5);
+    bottomAccentLight.position.set(4.2, 0.8, 0.5);
     scene.add(bottomAccentLight);
 
     // Upward-directed ground bounce ambient eliminating black crevice shadows
@@ -492,7 +764,7 @@ export default function MedicalViewer({
     );
     scene.add(bottomBounceLight);
 
-    const tumorGlowLight = new THREE.PointLight(0xf59e0b, 1.4, 3.5);
+    const tumorGlowLight = new THREE.PointLight(0xf59e0b, 0.65, 3.0);
     tumorGlowLight.position.set(0, 0, 0);
     scene.add(tumorGlowLight);
 
@@ -502,30 +774,19 @@ export default function MedicalViewer({
     tumorGroup.renderOrder = 1; // Render tumor prior to outer brain shell
     scene.add(tumorGroup);
 
-    // 7. Texture Loading: Anatomical Regions, Natural, Contrast, Normal, and Roughness
-    const textureLoader = new THREE.TextureLoader();
-
-    const loadTex = (url, isColor = true) => {
-      const tex = textureLoader.load(url, () => {
-        tex.needsUpdate = true;
-      });
-      if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
-      tex.flipY = false;
-      return tex;
-    };
-
-    const texRegions = loadTex('/models/textures/anatomical_regions.png', true);
-    const texNatural = loadTex('/models/textures/gltf_embedded_0.png', true);
-    const texContrast = loadTex('/models/textures/anatomical_contrast.png', true);
-    const texNormal = loadTex('/models/textures/gltf_embedded_2.png', false);
-    const texRoughness = loadTex('/models/textures/gltf_embedded_1.png', false);
+    // 7. Procedural Biological Tissue Maps & Neutral 360° Studio Environment
+    const {
+      bumpMap: tissueBumpMap,
+      roughnessMap: tissueRoughnessMap,
+      clearcoatRoughnessMap: tissueCoatRoughnessMap,
+    } = createBiologicalTissueMaps();
+    const softStudioEnv = createSoftStudioEnvironment(renderer);
+    scene.environment = softStudioEnv.texture;
 
     texturesRef.current = {
-      regions: texRegions,
-      natural: texNatural,
-      contrast: texContrast,
-      normal: texNormal,
-      roughness: texRoughness,
+      tissueBumpMap,
+      tissueRoughnessMap,
+      tissueCoatRoughnessMap,
     };
 
     const brainGroup = new THREE.Group();
@@ -552,45 +813,232 @@ export default function MedicalViewer({
         model.renderOrder = 10;
 
         const currentPreset = BRAIN_APPEARANCE_OPTIONS.find(o => o.id === activeAppearance) || BRAIN_APPEARANCE_OPTIONS[0];
-        const activeDiffuse = currentPreset.textureKey === 'regions' 
-          ? texRegions 
-          : currentPreset.textureKey === 'contrast' 
-          ? texContrast 
-          : currentPreset.textureKey === 'natural' 
-          ? texNatural 
-          : null;
+        const isTranslucent = opacity < 0.99;
 
-        // Apply multi-shade physical material with regional colors and gyri/sulci relief
-        model.traverse((child) => {
-          if (child.isMesh) {
-            if (child.material && child.material.dispose) {
-              child.material.dispose();
-            }
-
-            const mat = new THREE.MeshPhysicalMaterial({
-              color: new THREE.Color(currentPreset.color),
-              map: activeDiffuse,
-              normalMap: texNormal,
-              normalScale: new THREE.Vector2(currentPreset.normalScale, currentPreset.normalScale),
-              roughness: currentPreset.roughness,
-              roughnessMap: texRoughness,
-              metalness: currentPreset.metalness,
-              clearcoat: currentPreset.clearcoat,
-              clearcoatRoughness: currentPreset.clearcoatRoughness,
-              sheen: 0.25,
-              sheenColor: new THREE.Color(currentPreset.sheenColor),
-              transparent: true,
-              opacity: layers.mri ? opacity : 0.0,
-              depthWrite: false, // Ensures internal tumor mass is never clipped or occluded
-              depthTest: true,
-              side: THREE.FrontSide, // Culls back faces to eliminate concave mesh geometry inversion
-            });
-
-            child.material = mat;
-            child.renderOrder = 10;
-            brainMaterials.push(mat);
-          }
+        const depthPrePassMeshes = [];
+        const depthPrePassMat = new THREE.MeshBasicMaterial({
+          colorWrite: false,
+          depthWrite: true,
+          depthTest: true,
+          transparent: true, // Ensures sorting in transparent pass AFTER tumor (renderOrder 1..4) and BEFORE brain (renderOrder 10)
+          side: THREE.FrontSide,
         });
+
+        const originalMeshes = [];
+        model.traverse((child) => {
+          if (child.isMesh) originalMeshes.push(child);
+        });
+
+        // Apply clean 3D anatomical vertex colors, PBR tissue maps, SSS, & depth pre-pass
+        originalMeshes.forEach((child) => {
+          if (child.material && child.material.dispose) {
+            child.material.dispose();
+          }
+
+          const nodeName = (child.name || child.parent?.name || '').toLowerCase();
+          applyBrainMeshAppearance(child, nodeName, currentPreset);
+
+          const isOriginal = currentPreset.id === 'original';
+          const tissueUniforms = {
+            uEnableTissue: { value: isOriginal ? 0.0 : 1.0 },
+            uVascularIntensity: {
+              value: isOriginal ? 0.0 : currentPreset.id === 'contrast' ? 0.92 : currentPreset.id === 'natural' ? 0.85 : 0.45,
+            },
+            uPigmentVar: {
+              value: isOriginal ? 0.0 : currentPreset.id === 'natural' ? 0.42 : currentPreset.id === 'contrast' ? 0.32 : 0.22,
+            },
+            uSulcusDarken: {
+              value: isOriginal ? 0.0 : currentPreset.id === 'contrast' ? 0.72 : currentPreset.id === 'natural' ? 0.54 : 0.38,
+            },
+            uSssStrength: {
+              value: isOriginal ? 0.0 : currentPreset.id === 'natural' ? 0.22 : 0.16,
+            },
+          };
+
+          const mat = new THREE.MeshPhysicalMaterial({
+            color: new THREE.Color(isOriginal ? currentPreset.color : 0xffffff),
+            vertexColors: !isOriginal,
+            bumpMap: isOriginal ? null : tissueBumpMap,
+            bumpScale: isOriginal ? 0.0 : 0.012,
+            roughness: currentPreset.roughness,
+            roughnessMap: isOriginal ? null : tissueRoughnessMap,
+            metalness: currentPreset.metalness,
+            clearcoat: isOriginal ? 0.02 : currentPreset.id === 'natural' ? 0.08 : 0.06,
+            clearcoatRoughness: isOriginal ? 0.65 : 0.38,
+            clearcoatRoughnessMap: isOriginal ? null : tissueCoatRoughnessMap,
+            envMapIntensity: isOriginal ? 0.18 : 0.28,
+            sheen: isOriginal ? 0.08 : 0.28,
+            sheenRoughness: 0.68,
+            sheenColor: new THREE.Color(currentPreset.sheenColor),
+            transparent: isTranslucent,
+            opacity: layers.mri ? opacity : 0.0,
+            depthWrite: !isTranslucent,
+            depthTest: true,
+            depthFunc: THREE.LessEqualDepth,
+            side: THREE.FrontSide,
+          });
+
+          mat.userData.tissueUniforms = tissueUniforms;
+          mat.onBeforeCompile = (shader) => {
+            Object.assign(shader.uniforms, tissueUniforms);
+
+            shader.vertexShader =
+              'varying vec3 vBrainLocalPos;\nvarying float vGyralAO;\n' +
+              shader.vertexShader.replace(
+                '#include <begin_vertex>',
+                `#include <begin_vertex>
+                vBrainLocalPos = position / 40.0;
+                vec3 hemiCenter = vec3(position.x >= 0.0 ? 15.0 : -15.0, 5.0, -4.0);
+                vec3 outDir = normalize(position - hemiCenter + vec3(0.0001));
+                vGyralAO = clamp((dot(outDir, normal) + 0.35) / 1.25, 0.0, 1.0);`
+              );
+
+            const glslNoiseHelpers = `
+              uniform float uEnableTissue;
+              uniform float uVascularIntensity;
+              uniform float uPigmentVar;
+              uniform float uSulcusDarken;
+              uniform float uSssStrength;
+              varying vec3 vBrainLocalPos;
+              varying float vGyralAO;
+
+              float hash31(vec3 p) {
+                p = fract(p * 0.1031);
+                p += dot(p, p.yzx + 33.33);
+                return fract((p.x + p.y) * p.z);
+              }
+
+              float noise3D(vec3 p) {
+                vec3 i = floor(p);
+                vec3 f = fract(p);
+                f = f * f * (3.0 - 2.0 * f);
+                float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
+                float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
+                float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
+                float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
+                float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
+                float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
+                float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
+                float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
+                float nx00 = mix(n000, n100, f.x);
+                float nx10 = mix(n010, n110, f.x);
+                float nx01 = mix(n001, n101, f.x);
+                float nx11 = mix(n011, n111, f.x);
+                float nxy0 = mix(nx00, nx10, f.y);
+                float nxy1 = mix(nx01, nx11, f.y);
+                return mix(nxy0, nxy1, f.z);
+              }
+
+              float fbm3(vec3 p) {
+                float v = 0.0;
+                float a = 0.5;
+                for (int i = 0; i < 3; i++) {
+                  v += a * noise3D(p);
+                  p *= 2.07;
+                  a *= 0.5;
+                }
+                return v;
+              }
+            `;
+
+            shader.fragmentShader = glslNoiseHelpers + shader.fragmentShader;
+
+            shader.fragmentShader = shader.fragmentShader.replace(
+              '#include <color_fragment>',
+              `#include <color_fragment>
+              float brainMicroGrain = 0.5;
+              float brainMottling = 0.5;
+              float brainVesselMask = 0.0;
+              if (uEnableTissue > 0.5) {
+                brainMottling = fbm3(vBrainLocalPos * 4.6);
+                brainMicroGrain = noise3D(vBrainLocalPos * 28.0);
+
+                // Irregular biological tissue pigmentation (reddish-pink / muted coral / warm peach)
+                vec3 pigmentTint = mix(vec3(0.84, 0.52, 0.50), vec3(1.06, 0.94, 0.89), brainMottling);
+                diffuseColor.rgb *= mix(vec3(1.0), pigmentTint, uPigmentVar);
+                diffuseColor.rgb *= (0.94 + 0.12 * brainMicroGrain);
+
+                // Darker reddish-brown tones inside deep anatomical sulcal grooves
+                float sulcusMask = pow(1.0 - vGyralAO, 1.45);
+                vec3 deepSulcusColor = vec3(0.30, 0.08, 0.09);
+                diffuseColor.rgb = mix(diffuseColor.rgb, deepSulcusColor, sulcusMask * uSulcusDarken);
+
+                // Crisp per-pixel branching pial blood vessels & fine capillary network
+                vec3 vp1 = vBrainLocalPos * 7.8 + vec3(fbm3(vBrainLocalPos * 3.1) * 1.35);
+                float r1 = 1.0 - abs(noise3D(vp1) * 2.0 - 1.0);
+                float mainVessels = smoothstep(0.84, 0.965, r1);
+
+                vec3 vp2 = vBrainLocalPos * 17.5 + vec3(fbm3(vBrainLocalPos * 5.8) * 1.15);
+                float r2 = 1.0 - abs(noise3D(vp2) * 2.0 - 1.0);
+                float fineCapillaries = smoothstep(0.86, 0.975, r2);
+
+                brainVesselMask = clamp((mainVessels * 0.85 + fineCapillaries * 0.55) * (0.40 + 0.60 * (1.0 - vGyralAO)), 0.0, 1.0);
+                vec3 vesselColor = mix(vec3(0.38, 0.06, 0.08), vec3(0.60, 0.12, 0.13), fineCapillaries);
+                diffuseColor.rgb = mix(diffuseColor.rgb, vesselColor, brainVesselMask * uVascularIntensity);
+              }`
+            );
+
+            shader.fragmentShader = shader.fragmentShader.replace(
+              '#include <roughnessmap_fragment>',
+              `#include <roughnessmap_fragment>
+              if (uEnableTissue > 0.5) {
+                float moistNoise = fbm3(vBrainLocalPos * 8.5);
+                float upperWet = smoothstep(0.25, 0.88, vGyralAO) * (0.60 + 0.40 * moistNoise);
+                roughnessFactor = clamp(mix(0.86, 0.46, upperWet) + (brainMicroGrain - 0.5) * 0.12, 0.38, 0.94);
+              }`
+            );
+
+            shader.fragmentShader = shader.fragmentShader.replace(
+              '#include <normal_fragment_maps>',
+              `#include <normal_fragment_maps>
+              if (uEnableTissue > 0.5) {
+                float surfH = brainMicroGrain * 0.40 + brainMottling * 0.25 + brainVesselMask * 0.55;
+                vec3 dPosX = dFdx(vViewPosition);
+                vec3 dPosY = dFdy(vViewPosition);
+                float dHx = dFdx(surfH);
+                float dHy = dFdy(surfH);
+                vec3 surfGrad = cross(dPosY, normal) * dHx + cross(normal, dPosX) * dHy;
+                float gradLen = length(surfGrad);
+                if (gradLen > 1e-5) {
+                  normal = normalize(normal - (surfGrad / gradLen) * min(gradLen, 1.0) * 0.14);
+                }
+              }`
+            );
+
+            shader.fragmentShader = shader.fragmentShader.replace(
+              '#include <lights_fragment_end>',
+              `#include <lights_fragment_end>
+              if (uSssStrength > 0.001) {
+                float viewWrap = pow(clamp(1.0 - abs(dot(geometryNormal, geometryViewDir)), 0.0, 1.0), 1.6);
+                reflectedLight.directDiffuse += vec3(0.28, 0.07, 0.05) * uSssStrength * (0.45 + 0.55 * viewWrap);
+              }`
+            );
+          };
+
+          child.material = mat;
+          child.renderOrder = 10;
+          child.userData.nodeName = nodeName;
+          brainMaterials.push(mat);
+
+          // Paired Depth-Only Pre-Pass mesh at renderOrder = 9:
+          // Culls internal overlapping cortex walls, medial faces, cerebellum, and brainstem
+          // behind the outermost front-facing surface, eliminating cloudy/dusty alpha stacking.
+          const depthMesh = new THREE.Mesh(child.geometry, depthPrePassMat);
+          depthMesh.name = `${child.name || 'brain'}_depth_prepass`;
+          depthMesh.position.copy(child.position);
+          depthMesh.rotation.copy(child.rotation);
+          depthMesh.scale.copy(child.scale);
+          depthMesh.renderOrder = 9;
+          depthMesh.visible = layers.mri && opacity > 0.01 && isTranslucent;
+          if (child.parent) {
+            child.parent.add(depthMesh);
+          }
+          depthPrePassMeshes.push(depthMesh);
+        });
+
+        threeStateRef.current.brainMeshes = originalMeshes;
+        threeStateRef.current.depthPrePassMeshes = depthPrePassMeshes;
+        threeStateRef.current.depthPrePassMat = depthPrePassMat;
 
         brainGroup.add(model);
         setModelLoading(false);
@@ -710,7 +1158,7 @@ export default function MedicalViewer({
 
       // Soft internal luminosity modulation
       if (tumorGlowLight) {
-        tumorGlowLight.intensity = 1.3 + 0.35 * pulseGlow;
+        tumorGlowLight.intensity = 0.55 + 0.15 * pulseGlow;
       }
       // Micro-surface metabolic shimmer
       if (etMesh?.material) {
@@ -756,12 +1204,14 @@ export default function MedicalViewer({
       controls.dispose();
       renderer.dispose();
 
-      // Dispose textures
-      texRegions.dispose();
-      texNatural.dispose();
-      texContrast.dispose();
-      texNormal.dispose();
-      texRoughness.dispose();
+      // Dispose procedural tissue maps, studio environment & depth pre-pass material
+      tissueBumpMap.dispose();
+      tissueRoughnessMap.dispose();
+      tissueCoatRoughnessMap.dispose();
+      softStudioEnv.dispose();
+      if (threeStateRef.current.depthPrePassMat) {
+        threeStateRef.current.depthPrePassMat.dispose();
+      }
 
       // Dispose tumor meshes in group
       if (tumorGroup) {
@@ -994,7 +1444,8 @@ export default function MedicalViewer({
   // Update Brain Appearance Preset in Real-Time Without Reloading Model
   useEffect(() => {
     const { 
-      brainMaterials, 
+      brainMaterials,
+      brainMeshes,
       ambientLight, 
       keyLight, 
       fillLight, 
@@ -1005,18 +1456,8 @@ export default function MedicalViewer({
       bottomAccentLight,
       bottomBounceLight
     } = threeStateRef.current;
-    const { regions, natural, contrast, normal, roughness } = texturesRef.current;
 
     const preset = BRAIN_APPEARANCE_OPTIONS.find(o => o.id === activeAppearance) || BRAIN_APPEARANCE_OPTIONS[0];
-
-    // Select matching multi-shade texture
-    const activeDiffuse = preset.textureKey === 'regions' 
-      ? regions 
-      : preset.textureKey === 'contrast' 
-      ? contrast 
-      : preset.textureKey === 'natural' 
-      ? natural 
-      : null;
 
     // Update superior lighting for current appearance
     if (ambientLight) {
@@ -1059,37 +1500,67 @@ export default function MedicalViewer({
       bottomBounceLight.intensity = preset.bottomBounceIntensity;
     }
 
-    // Update physical material properties in place
+    // Update 3D anatomical vertex colors on each brain mesh
+    if (brainMeshes && brainMeshes.length > 0) {
+      brainMeshes.forEach((mesh) => {
+        applyBrainMeshAppearance(mesh, mesh.userData.nodeName || '', preset);
+      });
+    }
+
+    // Update physical material properties in place (PBR + 3D procedural tissue shader)
+    const { tissueBumpMap, tissueRoughnessMap, tissueCoatRoughnessMap } = texturesRef.current;
+    const isOriginal = preset.id === 'original';
+
     brainMaterials.forEach((mat) => {
-      mat.color.set(preset.color);
-      mat.map = activeDiffuse;
-      mat.normalMap = normal;
-      if (mat.normalScale) {
-        mat.normalScale.set(preset.normalScale, preset.normalScale);
-      }
+      mat.color.set(isOriginal ? preset.color : 0xffffff);
+      mat.vertexColors = !isOriginal;
+      mat.map = null;
+      mat.normalMap = null;
+      mat.bumpMap = isOriginal ? null : tissueBumpMap || null;
+      mat.bumpScale = isOriginal ? 0.0 : 0.012;
+      mat.roughnessMap = isOriginal ? null : tissueRoughnessMap || null;
       mat.roughness = preset.roughness;
-      mat.roughnessMap = roughness;
       mat.metalness = preset.metalness;
-      mat.clearcoat = preset.clearcoat;
-      mat.clearcoatRoughness = preset.clearcoatRoughness;
+      mat.clearcoat = isOriginal ? 0.02 : preset.id === 'natural' ? 0.08 : 0.06;
+      mat.clearcoatRoughness = isOriginal ? 0.65 : 0.38;
+      mat.clearcoatRoughnessMap = isOriginal ? null : tissueCoatRoughnessMap || null;
+      mat.envMapIntensity = isOriginal ? 0.18 : 0.28;
+      mat.sheen = isOriginal ? 0.08 : 0.28;
       if (mat.sheenColor) {
         mat.sheenColor.set(preset.sheenColor);
+      }
+      if (mat.userData?.tissueUniforms) {
+        const u = mat.userData.tissueUniforms;
+        u.uEnableTissue.value = isOriginal ? 0.0 : 1.0;
+        u.uVascularIntensity.value = isOriginal ? 0.0 : preset.id === 'contrast' ? 0.92 : preset.id === 'natural' ? 0.85 : 0.45;
+        u.uPigmentVar.value = isOriginal ? 0.0 : preset.id === 'natural' ? 0.42 : preset.id === 'contrast' ? 0.32 : 0.22;
+        u.uSulcusDarken.value = isOriginal ? 0.0 : preset.id === 'contrast' ? 0.72 : preset.id === 'natural' ? 0.54 : 0.38;
+        u.uSssStrength.value = isOriginal ? 0.0 : preset.id === 'natural' ? 0.22 : 0.16;
       }
       mat.needsUpdate = true;
     });
   }, [activeAppearance]);
 
-  // Update Brain Model Opacity & Visibility
+  // Update Brain Model Opacity & Visibility (paired with Depth Pre-Pass for clean translucency)
   useEffect(() => {
-    const { brainMaterials, brainGroup } = threeStateRef.current;
+    const { brainMaterials, brainGroup, depthPrePassMeshes } = threeStateRef.current;
+    const isVisible = layers.mri && opacity > 0.01;
+    const isTranslucent = opacity < 0.99;
+
     if (brainGroup) {
-      brainGroup.visible = layers.mri;
+      brainGroup.visible = isVisible;
+    }
+    if (depthPrePassMeshes) {
+      depthPrePassMeshes.forEach((dm) => {
+        dm.visible = isVisible && isTranslucent;
+      });
     }
     brainMaterials.forEach((mat) => {
       mat.opacity = layers.mri ? opacity : 0.0;
-      mat.transparent = true;
-      mat.depthWrite = false; // Ensures internal tumor mass is never blocked
+      mat.transparent = isTranslucent;
+      mat.depthWrite = !isTranslucent;
       mat.depthTest = true;
+      mat.depthFunc = THREE.LessEqualDepth;
       mat.side = THREE.FrontSide;
       mat.needsUpdate = true;
     });
@@ -1135,7 +1606,30 @@ export default function MedicalViewer({
     setAutoRotate(false);
     controls.autoRotate = false;
 
-    // 2. Restore camera position, up vector, lookAt target, and zoom via bounding-box framing
+    // 2. Clear all clipping and slicing planes to restore complete unsliced brain model
+    if (renderer) {
+      renderer.clippingPlanes = [];
+      renderer.localClippingEnabled = false;
+    }
+    if (scene) {
+      scene.traverse((child) => {
+        if (child.isMesh && child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => {
+            if (m.clippingPlanes && m.clippingPlanes.length > 0) {
+              m.clippingPlanes = [];
+              m.needsUpdate = true;
+            }
+            if (m.clipIntersection) {
+              m.clipIntersection = false;
+              m.needsUpdate = true;
+            }
+          });
+        }
+      });
+    }
+
+    // 3. Restore camera position, up vector, lookAt target, and zoom via bounding-box framing
     if (typeof fitCamera === 'function') {
       fitCamera();
     } else {
@@ -1148,43 +1642,56 @@ export default function MedicalViewer({
       controls.update();
     }
 
-    // 3. Reset OrbitControls target and internal damping/rotation state
+    // 4. Reset OrbitControls target and internal damping/rotation state
     controls.target.set(0, 0, 0);
     if (typeof controls.reset === 'function') {
       controls.reset();
     }
     controls.target.set(0, 0, 0);
+    camera.zoom = 1.0;
+    camera.updateProjectionMatrix();
     controls.update();
 
-    // 4. Ensure brainGroup and tumorGroup orientation, scale, and positions remain strictly aligned
+    // 5. Ensure complete brain and tumor visibility, original orientation, position, and 1:1 scale
     if (brainGroup) {
       brainGroup.position.set(0, 0, 0);
       brainGroup.rotation.set(0, 0, 0);
       brainGroup.scale.set(1, 1, 1);
+      brainGroup.visible = true;
     }
     if (tumorGroup) {
       tumorGroup.position.set(0, 0, 0);
       tumorGroup.rotation.set(0, 0, 0);
       tumorGroup.scale.set(1, 1, 1);
+      tumorGroup.visible = true;
     }
 
-    // 5. Ensure depthWrite remains false on brain materials so tumor is visible from all angles
+    // 6. Ensure brain physical materials & depth pre-pass are visible with clean translucency
+    const { depthPrePassMeshes } = threeStateRef.current;
+    const targetOpacity = opacity !== undefined ? opacity : 0.58;
+    const isTranslucent = targetOpacity < 0.99;
+    if (depthPrePassMeshes && depthPrePassMeshes.length > 0) {
+      depthPrePassMeshes.forEach((dm) => {
+        dm.visible = targetOpacity > 0.01 && isTranslucent;
+      });
+    }
     if (brainMaterials && brainMaterials.length > 0) {
       brainMaterials.forEach((mat) => {
-        mat.depthWrite = false;
+        mat.opacity = targetOpacity;
+        mat.transparent = isTranslucent;
+        mat.depthWrite = !isTranslucent;
         mat.depthTest = true;
+        mat.depthFunc = THREE.LessEqualDepth;
         mat.side = THREE.FrontSide;
         mat.needsUpdate = true;
       });
     }
 
-    // 6. Force immediate render frame to eliminate any single-frame visual delay
+    // 7. Force immediate render frame to eliminate any single-frame visual delay
     if (renderer && scene) {
       renderer.render(scene, camera);
     }
-
-    if (onResetView) onResetView();
-  }, [onResetView]);
+  }, [opacity]);
 
   const handleRotateCamera = useCallback((direction, degrees = 15) => {
     const { camera, controls } = threeStateRef.current;
@@ -1241,6 +1748,10 @@ export default function MedicalViewer({
   // React to voice commands targeting 3D Viewer
   useEffect(() => {
     if (!viewerCommand) return;
+    if (viewerCommand.id && lastProcessedCmdIdRef.current === viewerCommand.id) return;
+    if (viewerCommand.id) {
+      lastProcessedCmdIdRef.current = viewerCommand.id;
+    }
     const { type } = viewerCommand;
     if (type === 'ROTATE' || type === 'ROTATE_ONCE' || type === 'ROTATE_VERTICAL') {
       // One-shot discrete rotation: rotate once and ensure continuous autoRotate is stopped!
@@ -1665,7 +2176,10 @@ export default function MedicalViewer({
             <ZoomOut className="w-4 h-4" />
           </button>
           <button
-            onClick={handleResetCamera}
+            onClick={() => {
+              handleResetCamera();
+              if (onResetView) onResetView({ skipThreeCommand: true });
+            }}
             className="p-1.5 rounded hover:bg-[#101722] text-[#8496AC] hover:text-white transition-colors cursor-pointer"
             title="Reset Camera View"
             aria-label="Reset Camera"

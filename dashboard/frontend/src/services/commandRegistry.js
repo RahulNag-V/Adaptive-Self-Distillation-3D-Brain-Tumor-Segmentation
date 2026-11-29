@@ -27,7 +27,7 @@ export const ROUTE_MAP = {
     id: 'models',
     title: 'Model Lab',
     aliases: ['model lab', 'models', 'model benchmark', 'architecture lab', 'benchmark lab', 'benchmarks'],
-    description: 'Model architecture comparison, Dice and HD95 metrics for UNETR, SwinUNETR, and Dense Predictor.',
+    description: 'Stage 1–3 progression, Dice and HD95 metrics for UNETR Self-Distillation.',
   },
   analytics: {
     id: 'analytics',
@@ -875,7 +875,7 @@ export const COMMAND_REGISTRY = [
     action: { type: 'SET_MODEL_METRIC_TAB', tab: 'hd95' },
     targetPage: 'models',
     requiresConfirmation: false,
-    description: 'Switches Model Lab benchmark table to 95% Hausdorff Distance (mm).',
+    description: 'Switches Model Lab benchmark table to 95% Hausdorff Distance (voxels / mm).',
     constraints: 'Available on Model Lab page.',
   },
 

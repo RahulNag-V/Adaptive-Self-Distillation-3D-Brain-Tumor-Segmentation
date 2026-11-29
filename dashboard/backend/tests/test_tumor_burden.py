@@ -204,10 +204,10 @@ def test_missing_modality_error_reporting(tmp_path=None):
     import tempfile
     import shutil
     import uuid
+    from app.utils.nifti_utils import get_session_dir, cleanup_session_dir
 
     temp_session_id = str(uuid.uuid4())
-    temp_dir = BACKEND_DIR / "runtime" / "sessions" / temp_session_id
-    temp_dir.mkdir(parents=True, exist_ok=True)
+    temp_dir = get_session_dir(temp_session_id)
     try:
         # Create T1, T1ce, T2 but omit FLAIR
         for m in ["t1", "t1ce", "t2"]:
@@ -217,17 +217,17 @@ def test_missing_modality_error_reporting(tmp_path=None):
         assert res["success"] is False
         assert res["error"] == "Calculation cannot proceed. The following MRI modality is missing: FLAIR."
     finally:
-        shutil.rmtree(temp_dir, ignore_errors=True)
+        cleanup_session_dir(temp_session_id)
 
 
 def test_unreadable_nifti_error_reporting():
     """Test 7: Verify unreadable/corrupted MRI file yields clear validation error without crash."""
     import shutil
     import uuid
+    from app.utils.nifti_utils import get_session_dir, cleanup_session_dir
 
     temp_session_id = str(uuid.uuid4())
-    temp_dir = BACKEND_DIR / "runtime" / "sessions" / temp_session_id
-    temp_dir.mkdir(parents=True, exist_ok=True)
+    temp_dir = get_session_dir(temp_session_id)
     try:
         # Create all 4 files with corrupted content
         for m in ["flair", "t1", "t1ce", "t2"]:
@@ -237,7 +237,7 @@ def test_unreadable_nifti_error_reporting():
         assert res["success"] is False
         assert res["error"] == "The MRI file could not be read. Please verify that the uploaded file is a valid NIfTI volume."
     finally:
-        shutil.rmtree(temp_dir, ignore_errors=True)
+        cleanup_session_dir(temp_session_id)
 
 
 def test_patient_switching_and_data_isolation():

@@ -130,107 +130,101 @@ export default function VolumetricsAnalysisPanel({
               </div>
 
               {/* TAB 1: Volumetrics (Burden Analysis, Compartment Volumetrics, Relative Burden, Category) */}
-              {activeTab === 'burden' && (
-                <div className="space-y-2">
-                  <TumorBurdenPanel
-                    patientId={patientId}
-                    segSource={segSource}
-                    confidenceThreshold={confidenceThreshold}
-                    activeMriModality={activeMriModality}
-                    onSliceSelect={(sliceIdx) => onAxialChange && onAxialChange(sliceIdx)}
-                  />
-                </div>
-              )}
+              <div className={`space-y-2 ${activeTab === 'burden' ? 'block' : 'hidden'}`}>
+                <TumorBurdenPanel
+                  patientId={patientId}
+                  segSource={segSource}
+                  confidenceThreshold={confidenceThreshold}
+                  activeMriModality={activeMriModality}
+                  onSliceSelect={(sliceIdx) => onAxialChange && onAxialChange(sliceIdx)}
+                />
+              </div>
 
               {/* TAB 2: Coords (Spatial Coordinates Stepper & Sliders) */}
-              {activeTab === 'coords' && (
-                <div className="space-y-2">
-                  <SliceCoordinatesPanel
-                    axialSlice={axialSlice}
-                    coronalSlice={coronalSlice}
-                    sagittalSlice={sagittalSlice}
-                    dimensions={dimensions}
-                    onAxialChange={onAxialChange}
-                    onCoronalChange={onCoronalChange}
-                    onSagittalChange={onSagittalChange}
-                  />
-                </div>
-              )}
+              <div className={`space-y-2 ${activeTab === 'coords' ? 'block' : 'hidden'}`}>
+                <SliceCoordinatesPanel
+                  axialSlice={axialSlice}
+                  coronalSlice={coronalSlice}
+                  sagittalSlice={sagittalSlice}
+                  dimensions={dimensions}
+                  onAxialChange={onAxialChange}
+                  onCoronalChange={onCoronalChange}
+                  onSagittalChange={onSagittalChange}
+                />
+              </div>
 
               {/* TAB 3: Layers (Display Layers & 3D Shading) */}
-              {activeTab === 'layers' && (
-                <div className="space-y-3">
-                  {/* Subregion Layers */}
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#103B5C] dark:text-cyan-300 block">
-                      Segmentation Overlays
-                    </span>
-                    {[
-                      { key: 'wt', label: 'Whole Tumor (WT)', color: '#EAB308', desc: 'Edema + Core + Enhancing' },
-                      { key: 'tc', label: 'Tumor Core (TC)', color: '#EF4444', desc: 'Necrotic Core + Enhancing' },
-                      { key: 'et', label: 'Enhancing Tumor (ET)', color: '#06B6D4', desc: 'Active Enhancing Tissue' },
-                    ].map(({ key, label, color, desc }) => (
-                      <label
-                        key={key}
-                        className="flex items-center justify-between p-2 rounded-lg bg-transparent border border-[#111111]/20 dark:border-white/10 hover:border-[#103B5C] text-xs cursor-pointer transition-colors"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-2.5 h-2.5 rounded shrink-0" style={{ backgroundColor: color }} />
-                          <div className="min-w-0">
-                            <span className="text-[#111827] dark:text-slate-100 font-bold block truncate">{label}</span>
-                            <span className="text-[9px] text-[#64748B] dark:text-slate-400 font-mono">{desc}</span>
-                          </div>
-                        </div>
-                        <input
-                          type="checkbox"
-                          checked={subregions[key]}
-                          onChange={() => onToggleSubregion && onToggleSubregion(key)}
-                          className="accent-[#399DBA] rounded cursor-pointer shrink-0"
-                        />
-                      </label>
-                    ))}
-                  </div>
-
-                  {/* MRI Anatomy Background Toggle */}
-                  <div className="space-y-1.5 pt-1 border-t border-[#111111]/15 dark:border-white/10">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#103B5C] dark:text-cyan-300 block">
-                      Anatomy Background
-                    </span>
-                    <label className="flex items-center justify-between p-2 rounded-lg bg-transparent border border-[#111111]/20 dark:border-white/10 hover:border-[#103B5C] text-xs cursor-pointer transition-colors">
-                      <div className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded bg-slate-400 shrink-0" />
-                        <div>
-                          <span className="text-[#111827] dark:text-slate-100 font-bold block">MRI Scan Anatomy</span>
-                          <span className="text-[9px] text-[#64748B] dark:text-slate-400 font-mono">Atlas & Scan Background</span>
+              <div className={`space-y-3 ${activeTab === 'layers' ? 'block' : 'hidden'}`}>
+                {/* Subregion Layers */}
+                <div className="space-y-1.5">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#103B5C] dark:text-cyan-300 block">
+                    Segmentation Overlays
+                  </span>
+                  {[
+                    { key: 'wt', label: 'Whole Tumor (WT)', color: '#EAB308', desc: 'Edema + Core + Enhancing' },
+                    { key: 'tc', label: 'Tumor Core (TC)', color: '#EF4444', desc: 'Necrotic Core + Enhancing' },
+                    { key: 'et', label: 'Enhancing Tumor (ET)', color: '#06B6D4', desc: 'Active Enhancing Tissue' },
+                  ].map(({ key, label, color, desc }) => (
+                    <label
+                      key={key}
+                      className="flex items-center justify-between p-2 rounded-lg bg-transparent border border-[#111111]/20 dark:border-white/10 hover:border-[#103B5C] text-xs cursor-pointer transition-colors"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-2.5 h-2.5 rounded shrink-0" style={{ backgroundColor: color }} />
+                        <div className="min-w-0">
+                          <span className="text-[#111827] dark:text-slate-100 font-bold block truncate">{label}</span>
+                          <span className="text-[9px] text-[#64748B] dark:text-slate-400 font-mono">{desc}</span>
                         </div>
                       </div>
                       <input
                         type="checkbox"
-                        checked={layers.mri}
-                        onChange={() => onToggleLayer && onToggleLayer('mri')}
+                        checked={subregions[key]}
+                        onChange={() => onToggleSubregion && onToggleSubregion(key)}
                         className="accent-[#399DBA] rounded cursor-pointer shrink-0"
                       />
                     </label>
-                  </div>
+                  ))}
+                </div>
 
-                  {/* Opacity */}
-                  <div className="p-2.5 rounded-lg bg-transparent border border-[#111111]/20 dark:border-white/10 space-y-1.5 text-xs">
-                    <div className="flex items-center justify-between text-[#103B5C] dark:text-cyan-300 font-mono">
-                      <span className="font-bold">Segmentation Opacity</span>
-                      <span className="font-bold">{Math.round(opacity * 100)}%</span>
+                {/* MRI Anatomy Background Toggle */}
+                <div className="space-y-1.5 pt-1 border-t border-[#111111]/15 dark:border-white/10">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#103B5C] dark:text-cyan-300 block">
+                    Anatomy Background
+                  </span>
+                  <label className="flex items-center justify-between p-2 rounded-lg bg-transparent border border-[#111111]/20 dark:border-white/10 hover:border-[#103B5C] text-xs cursor-pointer transition-colors">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded bg-slate-400 shrink-0" />
+                      <div>
+                        <span className="text-[#111827] dark:text-slate-100 font-bold block">MRI Scan Anatomy</span>
+                        <span className="text-[9px] text-[#64748B] dark:text-slate-400 font-mono">Atlas & Scan Background</span>
+                      </div>
                     </div>
                     <input
-                      type="range"
-                      min="0.1"
-                      max="1.0"
-                      step="0.05"
-                      value={opacity}
-                      onChange={(e) => onChangeOpacity && onChangeOpacity(parseFloat(e.target.value))}
-                      className="w-full accent-[#399DBA] cursor-pointer h-1.5 bg-black/10 dark:bg-white/10 rounded-lg"
+                      type="checkbox"
+                      checked={layers.mri}
+                      onChange={() => onToggleLayer && onToggleLayer('mri')}
+                      className="accent-[#399DBA] rounded cursor-pointer shrink-0"
                     />
-                  </div>
+                  </label>
                 </div>
-              )}
+
+                {/* Opacity */}
+                <div className="p-2.5 rounded-lg bg-transparent border border-[#111111]/20 dark:border-white/10 space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between text-[#103B5C] dark:text-cyan-300 font-mono">
+                    <span className="font-bold">Segmentation Opacity</span>
+                    <span className="font-bold">{Math.round(opacity * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0.1"
+                    max="1.0"
+                    step="0.05"
+                    value={opacity}
+                    onChange={(e) => onChangeOpacity && onChangeOpacity(parseFloat(e.target.value))}
+                    className="w-full accent-[#399DBA] cursor-pointer h-1.5 bg-black/10 dark:bg-white/10 rounded-lg"
+                  />
+                </div>
+              </div>
             </div>
           </motion.div>
         )}

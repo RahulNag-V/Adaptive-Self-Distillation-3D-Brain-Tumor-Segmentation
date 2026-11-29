@@ -78,7 +78,7 @@ export default function AppLayout({
   // Dedicated Full-Viewport Homepage Experience (Overview Page)
   if (activeTab === 'overview') {
     return (
-      <div className="w-full min-h-screen md:h-screen overflow-y-auto md:overflow-hidden relative bg-[var(--app-background-deep-mint)]">
+      <div className="w-full min-h-screen md:h-screen overflow-y-auto md:overflow-hidden relative bg-[var(--app-background-deep-mint)] hero-page-typography">
         {/* Precision Clinical Grid Lines */}
         <div
           className="fixed inset-0 pointer-events-none z-0"

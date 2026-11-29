@@ -62,9 +62,9 @@ export default function AnalyticsSkeleton() {
             </div>
           </div>
           <div className="flex justify-between text-xs text-slate-500 pt-2 border-t border-[#111111]/10">
-            <span>Epoch E1</span>
-            <span>Epoch E5</span>
-            <span>Epoch E10 (Final)</span>
+            <span>Stage 1</span>
+            <span>Stage 2</span>
+            <span>Stage 3 (Ep 8)</span>
           </div>
         </div>
 

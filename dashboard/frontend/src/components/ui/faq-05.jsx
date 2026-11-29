@@ -21,17 +21,17 @@ export const FAQS = [
   {
     id: 'item-2',
     q: 'How does Neuro Resonence AI perform brain tumor segmentation?',
-    a: 'It utilizes a 3D UNETR (UNet with Vision Transformer) architecture that processes 3D volumetric MRI patches through a self-attention transformer encoder paired with a multi-scale convolutional decoder, augmented by an Adaptive Self-Distillation framework.',
+    a: 'It utilizes a 3D UNETR (UNet with Vision Transformer) architecture processing 96×96×96 volumetric patches via self-attention encoder paired with multi-scale convolutional decoders. The active production model (neuro_resonence_final.pth; 102,240,836 elements, 390.10 MiB) was trained with Adaptive Self-Distillation across 1,141 directly trained unique patients (1,151 total development cohort) and evaluated on 100 zero-overlap holdout validation patients (+30 additional epochs).',
   },
   {
     id: 'item-3',
     q: 'Which MRI modalities does Neuro Resonence AI support?',
-    a: 'The system supports standard 4-channel multimodal structural MRI co-registered protocols: FLAIR (Fluid-Attenuated Inversion Recovery), T1-weighted, T1-weighted post-contrast (T1ce), and T2-weighted scans matching the BraTS 2021 benchmark specification.',
+    a: 'The system supports standard 4-channel multimodal structural MRI co-registered protocols: FLAIR (Fluid-Attenuated Inversion Recovery), T1-weighted, T1-weighted post-contrast (T1ce), and T2-weighted scans matching the 1.0 mm³ isotropic BraTS benchmark specification.',
   },
   {
     id: 'item-4',
     q: 'What is Adaptive Self-Distillation?',
-    a: 'Adaptive Self-Distillation is a student-teacher learning framework where intermediate transformer representations are distilled into an Online Tokenizer and Dense Predictor. This transfers contextual spatial knowledge to sharpen tumor boundary delineation without requiring a computationally heavy external static teacher network.',
+    a: 'Adaptive Self-Distillation is a student-teacher learning framework where intermediate transformer representations are distilled into an Online Tokenizer and Dense Predictor with dynamic Exponential Moving Average (EMA) loss balancing. This modulates alignment weights over continual training stages to sharpen tumor boundary delineation and prevent gradient collapse without an external static teacher.',
   },
   {
     id: 'item-5',
@@ -41,7 +41,7 @@ export const FAQS = [
   {
     id: 'item-6',
     q: 'What are Dice Score and HD95?',
-    a: 'Dice Similarity Coefficient (DSC) quantifies spatial volumetric overlap between AI-predicted tumor masks and expert annotations (ranging from 0 to 1, where 1 indicates perfect overlap). The 95th Percentile Hausdorff Distance (HD95) measures the maximum boundary distance error in millimeters, indicating boundary contour tightness (where lower values represent closer boundary alignment).',
+    a: 'Dice Similarity Coefficient (DSC) quantifies spatial volumetric overlap between AI-predicted tumor masks and expert annotations (ranging from 0 to 1, where 1 indicates perfect overlap; validation Dice measures spatial overlap, not clinical diagnostic accuracy). The 95th Percentile Hausdorff Distance (HD95) measures boundary contour tightness (reported for deployed Stage 3 at 20.80 voxels finite-only, excluding 4/300 undefined empty regions without coercing to 0, or historically in mm during pilot runs).',
   },
   {
     id: 'item-7',
@@ -66,7 +66,7 @@ export const FAQS = [
   {
     id: 'item-11',
     q: 'Which technologies are used to develop Neuro Resonence AI?',
-    a: 'The frontend is constructed using React 18, Tailwind CSS, Lucide Icons, GSAP, and Three.js. The backend is built in Python with FastAPI, PyTorch, MONAI (Medical Open Network for AI), NumPy, SciPy, and VTK.js for high-fidelity volumetric visualization.',
+    a: 'The frontend is constructed using React 18, Vite, Tailwind CSS, Lucide Icons, GSAP, and Three.js. The backend is built in Python with FastAPI, PyTorch 2.11 + CUDA, MONAI 1.6.1, and VTK.js, running 3D UNETR inference on NVIDIA RTX GPUs. A secondary 2D EfficientNet-B0 pathology classifier (95.00% test accuracy on 1,600 images) operates alongside the 3D pipeline.',
   },
   {
     id: 'item-12',
@@ -105,7 +105,7 @@ export default function Faq05({ onNavigate }) {
               <span>RESEARCH ARCHITECTURE</span>
             </div>
             <p className="text-xs text-[#164D70] dark:text-slate-300 leading-normal text-center">
-              Need technical details on loss curves or BraTS 2021 benchmark Dice improvements?
+              Need technical details on loss curves or Stage 1–3 continual benchmark Dice progression?
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
               {onNavigate && (

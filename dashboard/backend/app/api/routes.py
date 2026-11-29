@@ -9,6 +9,13 @@ import uuid
 from fastapi import APIRouter, File, UploadFile, HTTPException, status
 from fastapi.responses import FileResponse
 
+from app.config.storage import (
+    VERIFIED_STAGE3_STATS,
+    get_adaptive_checkpoint_path,
+    get_data_dir,
+    get_project_root,
+    get_training_reports_dir,
+)
 from app.schemas.segmentation import (
     HealthResponse,
     ValidationRequest,
@@ -21,7 +28,12 @@ from app.schemas.segmentation import (
 from app.services.upload_service import UploadService
 from app.services.validation_service import ValidationService, REQUIRED_MODALITIES
 from app.services.inference_service import InferenceService
-from app.utils.nifti_utils import get_session_dir, cleanup_session_dir, sanitize_filename
+from app.utils.nifti_utils import (
+    get_session_dir,
+    resolve_session_file,
+    cleanup_session_dir,
+    sanitize_filename,
+)
 
 router = APIRouter(prefix="/api")
 
@@ -37,7 +49,7 @@ async def get_health():
         model=status_dict["model"],
         checkpoint_loaded=status_dict["checkpoint_loaded"],
         device=status_dict["device"],
-        version="1.0.0"
+        version=VERIFIED_STAGE3_STATS["version"]
     )
 
 
@@ -61,7 +73,10 @@ async def get_ready():
         "status": "ready" if is_all_ready else "degraded",
         "segmentation_model_loaded": seg_ready,
         "classifier_model_loaded": classifier_loaded,
-        "device": status_dict.get("device", "cpu")
+        "checkpoint_loaded": seg_ready,
+        "checkpoint_available": status_dict.get("checkpoint_available", seg_ready),
+        "device": status_dict.get("device", "cpu"),
+        "error": status_dict.get("error"),
     }
 
 
@@ -115,10 +130,10 @@ async def upload_modalities(
 async def load_validation_subject(subject_id: str = "BraTS2021_01069"):
     """
     Copies a raw validation subject (e.g. BraTS2021_01069) from repository data
-    into a fresh ephemeral session for instant validation and inference.
+    into a fresh ephemeral session on C: storage for instant validation and inference.
     """
     clean_sub = sanitize_filename(subject_id)
-    subject_dir = Path(__file__).resolve().parent.parent.parent.parent.parent / "data" / "raw" / "BraTS2021" / "BraTS2021_Training_Data" / clean_sub
+    subject_dir = get_data_dir() / clean_sub
 
     if not subject_dir.exists():
         raise HTTPException(
@@ -239,10 +254,9 @@ async def get_results(session_id: str):
     Retrieves the persisted result.json for a completed session.
     """
     clean_id = sanitize_filename(session_id)
-    session_dir = get_session_dir(clean_id)
-    result_path = session_dir / "result.json"
+    result_path = resolve_session_file(clean_id, "result.json")
 
-    if not result_path.exists():
+    if result_path is None or not result_path.exists():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"No results found for session {session_id}. Run segmentation first."
@@ -260,10 +274,9 @@ async def get_session_file(session_id: str, filename: str):
     """
     clean_id = sanitize_filename(session_id)
     clean_fn = sanitize_filename(filename)
-    session_dir = get_session_dir(clean_id)
-    target_file = session_dir / clean_fn
+    target_file = resolve_session_file(clean_id, clean_fn)
 
-    if not target_file.exists():
+    if target_file is None or not target_file.exists():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"File {filename} not found in session {session_id}."
@@ -455,6 +468,8 @@ async def predict_patient_volume(patient_id: str):
             if key in VolumeService._cache:
                 del VolumeService._cache[key]
         return result
+    except RuntimeError as e:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Prediction failed: {str(e)}")
 
@@ -464,11 +479,11 @@ async def predict_patient_volume(patient_id: str):
 @router.get("/models/comparison")
 async def get_models_comparison():
     """
-    Returns authentic research benchmark metrics and architectural specifications
-    comparing Baseline UNETR with Online Tokenizer, Dense Predictor, Full MOD,
-    and the proposed Adaptive Self-Distillation (Dynamic MOD) on the BraTS 2021 cohort.
+    Returns research benchmark metrics and architectural specifications cleanly separated between:
+    1) Historical 50-subject pilot ablation benchmark (D:/results)
+    2) Verified Stage 1-3 progressive self-distillation 100-patient holdout reports (N:)
     """
-    root_dir = Path(__file__).resolve().parents[4]
+    root_dir = get_project_root()
     results_dir = root_dir / "results"
     final_comp_file = results_dir / "final_evaluation" / "final_comparison.json"
     model_comp_file = results_dir / "model_comparison.json"
@@ -482,6 +497,24 @@ async def get_models_comparison():
     if model_comp_file.exists():
         with open(model_comp_file, "r", encoding="utf-8") as f:
             summary_data = json.load(f)
+
+    # Read verified Stage 1-3 reports from N: (keep cohort strictly separated)
+    reports_dir = get_training_reports_dir()
+    staged_reports: Dict[str, Any] = {}
+    if reports_dir.exists():
+        for key, fname in (
+            ("stage1", "stage1_summary.json"),
+            ("stage2", "stage2_summary.json"),
+            ("stage3", "stage3_summary.json"),
+            ("final_comparison", "final_comparison.json"),
+        ):
+            fp = reports_dir / fname
+            if fp.exists():
+                try:
+                    with open(fp, "r", encoding="utf-8") as f:
+                        staged_reports[key] = json.load(f)
+                except Exception:
+                    pass
 
     # Architectural specs grounded in the actual codebase implementations
     architecture_specs = {
@@ -544,7 +577,7 @@ async def get_models_comparison():
         "Adaptive MOD": {
             "family": "Proposed Framework",
             "backbone": "ViT-B/16 + Dual Heads + Dynamic Weight Controller",
-            "parameters": "94.7M",
+            "parameters": "102.2M (194 tensors / 102,240,836 elements)",
             "gflops": "86.2",
             "patch_size": "16x16x16",
             "hidden_size": 768,
@@ -552,18 +585,29 @@ async def get_models_comparison():
             "loss_function": "DiceCELoss + Dynamic MOD Loss (lambda_ot(t), lambda_dp(t))",
             "distillation": "Adaptive Self-Distillation via EMA Gradient Balancing",
             "dynamic_balancing": True,
-            "description": "Novel adaptive framework dynamically balancing token alignment and dense feature distillation over training epochs.",
-            "checkpoint": "checkpoints/adaptive/best.pth"
+            "description": "Novel adaptive framework dynamically balancing token alignment and dense feature distillation over training epochs (Active: Stage 3 Epoch 8).",
+            "checkpoint": str(get_adaptive_checkpoint_path()),
+            "active_stage": VERIFIED_STAGE3_STATS["selected_stage"],
+            "active_epoch": VERIFIED_STAGE3_STATS["selected_epoch"],
+            "checkpoint_key": VERIFIED_STAGE3_STATS["checkpoint_key"],
+            "research_use_only": VERIFIED_STAGE3_STATS["research_use_only"],
         }
     }
 
     return {
         "success": True,
-        "dataset": "BraTS 2021 (50-Subject Experimental Benchmark)",
+        "dataset": "BraTS 2021 (Historical 50-Subject Ablation Cohort — Separate from Stage 3 100-Patient Holdout Validation)",
         "protocol": "Full-volume sliding-window inference (ROI 96x96x96, sw_batch_size=1, overlap=0.25)",
         "evaluation_metrics": comparison_data,
         "summary": summary_data,
-        "architectures": architecture_specs
+        "architectures": architecture_specs,
+        "active_model_verified_stats": VERIFIED_STAGE3_STATS,
+        "staged_curriculum_reports": {
+            "cohort": "BraTS 2021 100-Patient Holdout Validation (1,151 unique training patients, 0 overlap)",
+            "research_use_only": True,
+            "independent_test_completed": False,
+            "reports": staged_reports,
+        },
     }
 
 
@@ -574,7 +618,7 @@ async def get_training_analytics():
     and adaptive lambda trajectories from the experimental results logs.
     """
     import csv
-    root_dir = Path(__file__).resolve().parents[4]
+    root_dir = get_project_root()
     results_dir = root_dir / "results"
 
     def read_csv(path: Path) -> List[Dict[str, Any]]:
@@ -598,12 +642,29 @@ async def get_training_analytics():
     baseline_train = read_csv(results_dir / "baseline" / "training_history.csv")
     pilot_lambda = read_csv(results_dir / "adaptive" / "pilot_lambda_history.csv")
 
+    reports_dir = get_training_reports_dir()
+    staged_curriculum: Dict[str, Any] = {}
+    if reports_dir.exists():
+        for key, fname in (
+            ("stage1", "stage1_summary.json"),
+            ("stage2", "stage2_summary.json"),
+            ("stage3", "stage3_summary.json"),
+        ):
+            fp = reports_dir / fname
+            if fp.exists():
+                try:
+                    with open(fp, "r", encoding="utf-8") as f:
+                        staged_curriculum[key] = json.load(f)
+                except Exception:
+                    pass
+
     return {
         "success": True,
         "adaptive_training": adaptive_train,
         "adaptive_validation": adaptive_val,
         "baseline_training": baseline_train,
         "pilot_lambda_history": pilot_lambda,
+        "staged_curriculum": staged_curriculum,
         "total_epochs": max(len(adaptive_train), len(baseline_train), 10)
     }
 

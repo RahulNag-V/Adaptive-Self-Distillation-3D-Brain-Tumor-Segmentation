@@ -72,6 +72,7 @@ export default function WorkspaceAccordions({
   onOpenSubmitModal,
   onRunPrediction,
   predicting = false,
+  predictError = null,
   // Coordinates & Dimensions
   axialSlice = 75,
   coronalSlice = 120,
@@ -533,7 +534,7 @@ export default function WorkspaceAccordions({
                     {predicting ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Inferring UNETR Model...</span>
+                        <span>Inferring Stage 3 UNETR...</span>
                       </>
                     ) : (
                       <>
@@ -542,6 +543,20 @@ export default function WorkspaceAccordions({
                       </>
                     )}
                   </button>
+
+                  {predictError && (
+                    <div className="p-2.5 rounded-xl bg-red-50/90 border border-red-300 text-[10px] text-red-900 space-y-1">
+                      <div className="font-bold uppercase tracking-wider text-red-950 font-mono">
+                        {String(predictError).toLowerCase().includes('checkpoint') ||
+                        String(predictError).toLowerCase().includes('usb') ||
+                        String(predictError).toLowerCase().includes('unavailable') ||
+                        String(predictError).toLowerCase().includes('503')
+                          ? 'Model Unavailable (USB / Integrity Check)'
+                          : 'Inference Error'}
+                      </div>
+                      <p className="leading-snug">{predictError}</p>
+                    </div>
+                  )}
 
                   {/* HITL Editor Drawer (Visible when isEditing is true) */}
                   {isEditing && (

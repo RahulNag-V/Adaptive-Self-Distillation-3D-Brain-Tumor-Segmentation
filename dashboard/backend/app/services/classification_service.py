@@ -13,8 +13,14 @@ import torch
 from src.classifier.model import build_model
 from src.classifier.dataset import get_val_transforms, CLASS_NAMES
 
-PROJECT_ROOT = Path(os.getenv("PROJECT_ROOT", str(Path(__file__).resolve().parents[4])))
-DEFAULT_CLASSIFIER_CHECKPOINT = Path(os.getenv("CLASSIFIER_CHECKPOINT_PATH", str(PROJECT_ROOT / "checkpoints" / "classifier" / "best.pth")))
+from app.config.storage import (
+    check_file_available,
+    get_classifier_checkpoint_path,
+    get_project_root,
+    is_strict_checkpoint_no_fallback,
+)
+
+PROJECT_ROOT = get_project_root()
 
 class ClassificationService:
     _model = None
@@ -24,12 +30,16 @@ class ClassificationService:
     def get_model(cls):
         if cls._model is None:
             cls._device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-            ckpt_path = DEFAULT_CLASSIFIER_CHECKPOINT
-            if not ckpt_path.exists():
-                # Fallback to local relative path if needed
-                ckpt_path = Path("checkpoints/classifier/best.pth")
-            if not ckpt_path.exists():
-                raise FileNotFoundError(f"Classifier checkpoint not found at {DEFAULT_CLASSIFIER_CHECKPOINT}")
+            ckpt_path = get_classifier_checkpoint_path()
+            ok, msg = check_file_available(ckpt_path)
+            if not ok and not is_strict_checkpoint_no_fallback():
+                rel_ckpt = Path("checkpoints/classifier/best.pth")
+                rel_ok, _ = check_file_available(rel_ckpt)
+                if rel_ok:
+                    ckpt_path = rel_ckpt
+                    ok = True
+            if not ok:
+                raise FileNotFoundError(f"Classifier checkpoint unavailable at {ckpt_path}: {msg}")
             model = build_model(num_classes=len(CLASS_NAMES), pretrained=False)
             checkpoint = torch.load(ckpt_path, map_location=cls._device)
             model.load_state_dict(checkpoint["model_state_dict"])

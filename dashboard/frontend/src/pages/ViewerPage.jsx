@@ -49,6 +49,8 @@ import SliceCoordinatesPanel from '../viewer/SliceCoordinatesPanel';
 import TumorBurdenPanel from '../viewer/TumorBurdenPanel';
 import WorkspaceAccordions from '../components/workspace/WorkspaceAccordions';
 import VolumetricsAnalysisPanel from '../components/workspace/VolumetricsAnalysisPanel';
+import ViewerSkeleton from '../components/skeletons/ViewerSkeleton';
+import sessionCache from '../utils/sessionCache';
 import { cn } from '../lib/utils';
 import { getPatients, getPatientMetadata, runPatientPrediction } from '../api/segmentation';
 import { 
@@ -105,6 +107,10 @@ export default function ViewerPage({ currentResult, onNavigate }) {
   );
   const [patientMeta, setPatientMeta] = useState(null);
   const [metaLoading, setMetaLoading] = useState(false);
+  const [isWorkspaceReady, setIsWorkspaceReady] = useState(() => {
+    const initId = currentResult?.session_id || 'BraTS2021_01017';
+    return sessionCache.isSessionWarm(initId);
+  });
 
   // Dimensions derived from real metadata or fallback
   const dimensions = patientMeta?.dimensions || DEFAULT_DIMENSIONS;
@@ -353,10 +359,19 @@ export default function ViewerPage({ currentResult, onNavigate }) {
     let isMounted = true;
     async function loadMeta() {
       if (!selectedPatientId) return;
+      sessionCache.setActivePatient(selectedPatientId);
+      const isWarm = sessionCache.isSessionWarm(selectedPatientId);
+      if (!isWarm) {
+        setIsWorkspaceReady(false);
+      } else {
+        setIsWorkspaceReady(true);
+      }
       setMetaLoading(true);
       try {
-        const meta = await getPatientMetadata(selectedPatientId);
+        const cachedMeta = sessionCache.getMetadata(selectedPatientId);
+        const meta = cachedMeta || await getPatientMetadata(selectedPatientId);
         if (isMounted && meta) {
+          if (!cachedMeta) sessionCache.setMetadata(selectedPatientId, meta);
           setPatientMeta(meta);
           if (meta.dimensions) {
             setAxialSlice(Math.floor(meta.dimensions.axial / 2));
@@ -367,7 +382,17 @@ export default function ViewerPage({ currentResult, onNavigate }) {
       } catch (err) {
         console.warn('Could not load patient metadata:', err);
       } finally {
-        if (isMounted) setMetaLoading(false);
+        if (isMounted) {
+          setMetaLoading(false);
+          if (isWarm) {
+            setIsWorkspaceReady(true);
+          } else {
+            // Target loading duration: approximately 3-5 seconds depending on readiness
+            setTimeout(() => {
+              if (isMounted) setIsWorkspaceReady(true);
+            }, 3000);
+          }
+        }
       }
     }
     loadMeta();
@@ -406,24 +431,35 @@ export default function ViewerPage({ currentResult, onNavigate }) {
     setSubregions(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  // Scoped 3D Viewport Reset (Restores 3D camera, orientation, zoom without disrupting workspace)
-  const handle3dReset = useCallback(() => {
-    setThreeCommand({ type: 'RESET_VIEW', id: Date.now() });
-  }, []);
-
-  // Workspace-wide Reset (Restores slices, zoom, brightness, contrast, and default 58% opacity)
-  const handleReset = () => {
+  // Workspace-wide and 3D Viewport Reset
+  // Completely restores original brain model orientation, camera position, zoom, rotation, model position,
+  // slicing planes to default center positions, clipping/slicing controls, complete brain visibility,
+  // layers, subregions, and slider values immediately without page reload or model regeneration.
+  const handleReset = useCallback((options = {}) => {
+    setViewLayout('3d');
+    setMaximizedViewer(null);
     setAxialSlice(Math.floor(dimensions.axial / 2));
     setCoronalSlice(Math.floor(dimensions.coronal / 2));
     setSagittalSlice(Math.floor(dimensions.sagittal / 2));
     setOpacity(0.58);
+    setLayers({ mri: true, tumor: true, overlay: true });
+    setSubregions({ wt: true, tc: true, et: true });
+    setConfidenceThreshold(0.90);
     setSliceRotation(0);
     setSliceBrightness(100);
     setSliceContrast(100);
     setSliceZoom(1.0);
     setSlicePan({ x: 0, y: 0 });
-    setThreeCommand({ type: 'RESET_VIEW', id: Date.now() });
-  };
+    setActiveAnalysisTab('burden');
+    // Only dispatch RESET_VIEW to Three.js if not already initiated locally by MedicalViewer
+    if (!options?.skipThreeCommand) {
+      setThreeCommand({ type: 'RESET_VIEW', id: Date.now() });
+    }
+  }, [dimensions]);
+
+  const handle3dReset = useCallback(() => {
+    handleReset();
+  }, [handleReset]);
 
   const handleCoordinateClick = useCallback((newCoords) => {
     if (newCoords.x !== undefined) setSagittalSlice(newCoords.x);
@@ -970,6 +1006,10 @@ export default function ViewerPage({ currentResult, onNavigate }) {
     }
   };
 
+  if (!isWorkspaceReady) {
+    return <ViewerSkeleton />;
+  }
+
   return (
     <div className="w-full h-full min-h-0 flex flex-col overflow-hidden bg-transparent text-[#111827]">
       {/* MAIN WORKSPACE LAYOUT — Two Columns (Desktop: ~72% Left, ~28% Right) */}
@@ -1025,7 +1065,7 @@ export default function ViewerPage({ currentResult, onNavigate }) {
                       </span>
                       {isMain && (
                         <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#151E2B] border border-[#243348] text-[#8496AC] font-mono hidden sm:inline">
-                          {selectedPatientId} • {segSource === 'ground_truth' ? 'Ground Truth' : 'UNETR Pred'}
+                          {selectedPatientId} • {segSource === 'ground_truth' ? 'Ground Truth' : 'Stage 3 UNETR'}
                         </span>
                       )}
                     </div>
@@ -1079,6 +1119,7 @@ export default function ViewerPage({ currentResult, onNavigate }) {
                       onToggleMaximize={() => setMaximizedViewer('3d')}
                       viewerCommand={threeCommand}
                       isCompactPreview={!isMain}
+                      onResetView={handleReset}
                     />
                   </div>
                 </div>
@@ -1450,6 +1491,7 @@ export default function ViewerPage({ currentResult, onNavigate }) {
             onOpenSubmitModal={() => setShowSubmitModal(true)}
             onRunPrediction={handleRunPrediction}
             predicting={predicting}
+            predictError={predictError}
             axialSlice={axialSlice}
             coronalSlice={coronalSlice}
             sagittalSlice={sagittalSlice}
@@ -1516,6 +1558,7 @@ export default function ViewerPage({ currentResult, onNavigate }) {
                   isMaximized={true}
                   onToggleMaximize={() => setMaximizedViewer(null)}
                   viewerCommand={threeCommand}
+                  onResetView={handleReset}
                 />
               )}
               {maximizedViewer === 'axial' && (

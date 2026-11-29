@@ -73,11 +73,13 @@ class ValidationService:
                     mod_map[req] = v
                     break
 
+        from app.config.storage import VERIFIED_STAGE3_STATS
+
         is_valid, notes, meta = verify_modality_compatibility(mod_map)
         meta["modality_type"] = "MRI"
         meta["modality_name"] = "Brain MRI (Multimodal)"
         meta["is_ai_prediction_supported"] = is_valid
-        meta["compatible_model"] = "unetr-adaptive-v1.0.0" if is_valid else None
+        meta["compatible_model"] = VERIFIED_STAGE3_STATS["model_id"] if is_valid else None
         meta["dicom_metadata"] = dcm_meta
 
         if has_ground_truth:

@@ -100,15 +100,15 @@ export default function AboutPage({ onNavigate }) {
     },
     {
       q: "What is the novel contribution: Adaptive Self-Distillation?",
-      a: "Instead of fixed loss coefficients, our framework introduces dynamic Exponential Moving Average (EMA) loss balancing across dual auxiliary branches: an Online Tokenizer (semantic cosine alignment) and a Dense Predictor (spatial feature alignment). This modulates weights lambda_ot (1.0 -> 2.0) and lambda_dp (1.0 -> 1.58) over training epochs to prevent gradient collapse."
+      a: "Instead of fixed loss coefficients, our framework introduces dynamic Exponential Moving Average (EMA) loss balancing across dual auxiliary branches: an Online Tokenizer (semantic cosine alignment) and a Dense Predictor (spatial feature alignment). This modulates weights lambda_ot and lambda_dp within [0.1, 2.0] across continual training stages (in the 10-epoch pilot ablation, lambda_dp evolved 1.0 -> 1.58) to prevent gradient starvation in smaller lesions."
     },
     {
-      q: "What are the empirical benchmark achievements on BraTS 2021?",
-      a: "Enhancing Tumor (ET) Dice increased from 0.6615 (Baseline UNETR) to 0.7454 (Online Tokenizer distillation) — a +12.7% relative improvement. The 95th Percentile Hausdorff Distance (HD95) tightened from 83.21mm down to 77.48mm, demonstrating superior clinical boundary alignment."
+      q: "What are the verified benchmark results across continual training stages?",
+      a: "The deployed Stage 3 Epoch 8 model (neuro_resonence_final.pth; 102,240,836 state elements, 390.10 MiB) was trained on 1,141 directly trained unique patients (1,151 total development cohort) and evaluated on 100 zero-overlap holdout validation patients (+30 additional epochs). Mean Dice progressed across Stage 1 (75.81%) -> Stage 2 (79.34%) -> Stage 3 (81.30%; Median 89.61%; WT 88.07%, TC 79.97% [80.77% target-present], ET 75.87% [78.22% target-present]), while finite-only Mean HD95 improved from 37.20 -> 26.07 -> 20.80 voxels (4 / 300 undefined regions excluded, never coerced to 0). Checkpoint size was optimized from 1.67 GiB to 390.10 MiB (77.20% reduction, 0.0 weight diff). Separately, a 2D EfficientNet-B0 pathology classifier achieves 95.00% test accuracy on 1,600 images (not retrained in Stage 1–3). Notice: Research-Use-Only (Dice measures overlap, not diagnostic accuracy; independent external test evaluation pending)."
     },
     {
       q: "How is the clinical workflow completed beyond raw inference?",
-      a: "Neuro Resonence AI provides a full diagnostic workstation: Quad synchronized MPR (Axial, Coronal, Sagittal), 3D surface mesh generation via Marching Cubes, quantitative volumetric burden calculation in cm³, human-in-the-loop (HITL) active annotation refinement, hands-free voice control, and print-ready clinical research reports."
+      a: "Neuro Resonence AI provides a full clinical research workstation: Quad synchronized MPR (Axial, Coronal, Sagittal), 3D surface mesh generation via Marching Cubes, quantitative volumetric burden calculation in cm³, human-in-the-loop (HITL) active annotation refinement, hands-free voice control, and print-ready clinical research reports."
     }
   ];
 
@@ -146,10 +146,10 @@ export default function AboutPage({ onNavigate }) {
             <span>Research Model</span>
           </div>
           <div className="text-sm font-bold text-[#103B5C]">
-            Adaptive Self-Distillation
+            Stage 3 UNETR (Epoch 8)
           </div>
           <p className="text-[11px] text-[#25313D] leading-relaxed">
-            Multi-objective self-distillation with dynamic EMA loss-ratio balancing across dual auxiliary heads.
+            Adaptive Self-Distillation (102,240,836 elements, 390.10 MiB, neuro_resonence_final.pth). Research-Use-Only.
           </p>
         </div>
 
@@ -172,10 +172,10 @@ export default function AboutPage({ onNavigate }) {
             <span>Compute Platform</span>
           </div>
           <div className="text-sm font-bold text-[#103B5C]">
-            PyTorch 2.11 + CUDA
+            RTX A1000 + CUDA (FP16)
           </div>
           <p className="text-[11px] text-[#25313D] leading-relaxed">
-            FP16 mixed precision acceleration, 96³ sliding-window inference with Gaussian blending.
+            NVIDIA RTX A1000 Laptop GPU (6 GB VRAM) local inference, PyTorch 2.11 + MONAI 1.6.1 sliding window.
           </p>
         </div>
 
@@ -185,10 +185,10 @@ export default function AboutPage({ onNavigate }) {
             <span>Cohort Benchmark</span>
           </div>
           <div className="text-sm font-bold text-[#103B5C]">
-            BraTS 2021 Dataset
+            BraTS Cohort (1,141 Trained / 100 Val)
           </div>
           <p className="text-[11px] text-[#25313D] leading-relaxed">
-            50-Subject verified cohort (40 train / 10 val), evaluated across WT, TC, and ET compartments.
+            Zero-overlap Stage 3 holdout: 81.30% Mean Dice (89.61% Med), 20.80 vox finite HD95. Independent test pending.
           </p>
         </div>
       </div>

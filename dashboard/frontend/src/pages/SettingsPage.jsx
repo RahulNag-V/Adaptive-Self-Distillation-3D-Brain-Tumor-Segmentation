@@ -23,6 +23,7 @@ import {
 import { useVoice } from '../voice/VoiceContext';
 import { useServerStatus } from '../hooks/useServerStatus';
 import { parseVoiceCommand } from '../voice/parser';
+import { VERIFIED_STAGE3_MODEL } from '../utils/verifiedModelStats';
 
 export default function SettingsPage({ onNavigate }) {
   const {
@@ -32,7 +33,7 @@ export default function SettingsPage({ onNavigate }) {
     registerPageActionHandler,
   } = useVoice();
 
-  const { status: serverStatus } = useServerStatus();
+  const { status: serverStatus, modelUnavailable, healthData, readyData } = useServerStatus();
 
   // Local interactive settings state
   const [crosshairVisible, setCrosshairVisible] = useState(true);
@@ -85,7 +86,7 @@ export default function SettingsPage({ onNavigate }) {
 
           <div className="flex items-center gap-2">
             <span className="px-3 py-1.5 rounded-xl bg-white/20 border border-[#111111] text-[11px] font-mono text-[#103B5C] font-semibold shadow-xs">
-              v1.0.0 Clinical Workstation
+              {healthData?.version || VERIFIED_STAGE3_MODEL.version} • Research Workstation
             </span>
           </div>
         </div>
@@ -275,11 +276,19 @@ export default function SettingsPage({ onNavigate }) {
               <h2 className="text-sm font-bold text-[#103B5C]">Hardware &amp; Model Engine Telemetry</h2>
             </div>
             <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border border-[#111111] ${
-              serverStatus === 'ready' 
-                ? 'bg-emerald-200 text-emerald-950' 
-                : 'bg-amber-200 text-amber-950'
+              serverStatus === 'ready'
+                ? 'bg-emerald-200 text-emerald-950'
+                : modelUnavailable
+                  ? 'bg-red-200 text-red-950'
+                  : 'bg-amber-200 text-amber-950'
             }`}>
-              {serverStatus === 'ready' ? 'Online' : 'Checking'}
+              {serverStatus === 'ready'
+                ? 'Online'
+                : modelUnavailable
+                  ? 'Model Unavailable'
+                  : serverStatus === 'offline'
+                    ? 'Offline'
+                    : 'Checking'}
             </span>
           </div>
 
@@ -289,7 +298,7 @@ export default function SettingsPage({ onNavigate }) {
                 <Activity className="w-3.5 h-3.5 text-[#103B5C]" />
                 <span className="text-slate-700">Backend Service:</span>
               </div>
-              <span className="text-[#103B5C] font-bold">FastAPI (Port 8000)</span>
+              <span className="text-[#103B5C] font-bold">FastAPI (127.0.0.1:8000)</span>
             </div>
 
             <div className="p-3 rounded-xl bg-white/20 border border-[#111111]/30 flex justify-between items-center hover:bg-[rgba(226,247,242,0.45)] transition-colors">
@@ -297,7 +306,9 @@ export default function SettingsPage({ onNavigate }) {
                 <Cpu className="w-3.5 h-3.5 text-[#103B5C]" />
                 <span className="text-slate-700">PyTorch &amp; Accelerator:</span>
               </div>
-              <span className="text-[#103B5C] font-bold">PyTorch 2.11 + CUDA (FP16)</span>
+              <span className="text-[#103B5C] font-bold">
+                PyTorch + {(readyData?.device || healthData?.device || 'cuda').toUpperCase()} (RTX A1000 FP16)
+              </span>
             </div>
 
             <div className="p-3 rounded-xl bg-white/20 border border-[#111111]/30 flex justify-between items-center hover:bg-[rgba(226,247,242,0.45)] transition-colors">
@@ -305,7 +316,7 @@ export default function SettingsPage({ onNavigate }) {
                 <Layers className="w-3.5 h-3.5 text-[#103B5C]" />
                 <span className="text-slate-700">DL Framework:</span>
               </div>
-              <span className="text-[#103B5C] font-bold">Project MONAI 1.6</span>
+              <span className="text-[#103B5C] font-bold">MONAI 1.6.1 • PyTorch 2.11</span>
             </div>
 
             <div className="p-3 rounded-xl bg-white/20 border border-[#111111]/30 flex justify-between items-center hover:bg-[rgba(226,247,242,0.45)] transition-colors">
@@ -313,8 +324,13 @@ export default function SettingsPage({ onNavigate }) {
                 <HardDrive className="w-3.5 h-3.5 text-[#103B5C]" />
                 <span className="text-slate-700">Active Checkpoint:</span>
               </div>
-              <span className="text-[#103B5C] font-bold truncate max-w-[170px]" title="checkpoints/adaptive/best.pth">
-                checkpoints/adaptive/best.pth
+              <span
+                className={`font-bold truncate max-w-[190px] ${modelUnavailable ? 'text-red-800' : 'text-[#103B5C]'}`}
+                title={modelUnavailable ? (readyData?.error || 'USB / Checkpoint unavailable') : `${VERIFIED_STAGE3_MODEL.checkpointFilename} (${VERIFIED_STAGE3_MODEL.version})`}
+              >
+                {modelUnavailable
+                  ? 'Unavailable (Check Drive N:)'
+                  : `${VERIFIED_STAGE3_MODEL.checkpointFilename} (${VERIFIED_STAGE3_MODEL.modelSizeMiB.toFixed(2)} MiB)`}
               </span>
             </div>
 
@@ -323,7 +339,7 @@ export default function SettingsPage({ onNavigate }) {
                 <ShieldCheck className="w-3.5 h-3.5 text-[#103B5C]" />
                 <span className="text-slate-700">Model Architecture:</span>
               </div>
-              <span className="text-[#103B5C] font-bold">UNETR ViT-B/16</span>
+              <span className="text-[#103B5C] font-bold">UNETR Stage 3 Ep 8 (102.2M / 1,141 Trained)</span>
             </div>
           </div>
         </div>

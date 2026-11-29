@@ -231,7 +231,7 @@ export default function PeakChart({
                 textAnchor="end"
                 fill="#164D70"
                 fontSize="10"
-                fontFamily="monospace"
+                fontFamily='"Times New Roman", Times, serif'
                 fontWeight="600"
               >
                 {lbl}
@@ -389,7 +389,7 @@ export default function PeakChart({
               textAnchor="middle"
               fill={isCurrent ? '#103B5C' : '#164D70'}
               fontSize="10"
-              fontFamily="monospace"
+              fontFamily='"Times New Roman", Times, serif'
               fontWeight={isCurrent ? '700' : '500'}
               className="transition-colors cursor-pointer select-none"
             >

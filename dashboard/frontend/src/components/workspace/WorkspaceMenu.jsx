@@ -36,8 +36,8 @@ const WORKSPACE_NAV_GROUPS = [
   {
     category: 'RESEARCH & BENCHMARKS',
     items: [
-      { id: 'models', label: 'Model Lab', desc: 'BraTS 2021 cohort evaluation & UNETR ViT', icon: Cpu },
-      { id: 'analytics', label: 'Training Dynamics', desc: 'Multi-objective loss curves & convergence', icon: Activity },
+      { id: 'models', label: 'Model Lab', desc: 'Stage 1–3 progression & ViT self-distillation', icon: Cpu },
+      { id: 'analytics', label: 'Training Dynamics', desc: 'Stage 1–3 continual loss curves & convergence', icon: Activity },
       { id: 'adaptive', label: 'Adaptive Learning', desc: 'Human-in-the-loop clinical review queue', icon: RefreshCw },
     ],
   },
@@ -45,7 +45,7 @@ const WORKSPACE_NAV_GROUPS = [
     category: 'SYSTEM & SPECIFICATIONS',
     items: [
       { id: 'settings', label: 'Workstation Settings', desc: 'Display preferences & voice settings', icon: Settings },
-      { id: 'about', label: 'Methodology & Viva', desc: 'MONAI UNETR ViT & EMA loss research', icon: Info },
+      { id: 'about', label: 'Methodology & Viva', desc: 'MONAI UNETR ViT, EMA loss & 1,251 BraTS cohort', icon: Info },
       { id: 'faq', label: 'Frequently Asked Questions', desc: 'Architecture, clinical workflow & FAQs', icon: HelpCircle },
     ],
   },
@@ -61,7 +61,7 @@ export default function WorkspaceMenu({
   const closeBtnRef = useRef(null);
   const previouslyFocusedElementRef = useRef(null);
   const [hoveredId, setHoveredId] = useState(null);
-  const { status: serverStatus } = useServerStatus();
+  const { status: serverStatus, modelUnavailable, healthData } = useServerStatus();
 
   // Determine theme color for seamless SVG curve fill
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -292,18 +292,29 @@ export default function WorkspaceMenu({
                   <Cpu className="w-3.5 h-3.5 text-[#103B5C] dark:text-cyan-400 shrink-0" />
                   <div className="min-w-0">
                     <div className="text-[10.5px] font-bold text-[#103B5C] dark:text-slate-200 truncate">
-                      Adaptive UNETR • GPU FP16
+                      Adaptive UNETR • Stage 3 Ep 8
                     </div>
                     <div className="text-[8.5px] text-[#64748B] dark:text-slate-400 font-mono truncate">
-                      MONAI 1.6 • PyTorch + CUDA
+                      {healthData?.version || 'stage3-epoch8'} • {(healthData?.device || 'cuda').toUpperCase()} FP16
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0 pl-2">
-                  <span className={`w-1.5 h-1.5 rounded-full ${serverStatus === 'ready' ? 'bg-[#059669]' : 'bg-[#D97706]'
-                    }`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${
+                    serverStatus === 'ready'
+                      ? 'bg-[#059669]'
+                      : modelUnavailable
+                        ? 'bg-[#DC2626]'
+                        : 'bg-[#D97706]'
+                  }`} />
                   <span className="text-[9.5px] font-mono font-bold text-[#103B5C] dark:text-slate-200">
-                    {serverStatus === 'ready' ? 'Ready' : 'UI Demo'}
+                    {serverStatus === 'ready'
+                      ? 'Ready'
+                      : modelUnavailable
+                        ? 'Model Unavail.'
+                        : serverStatus === 'checking'
+                          ? 'Checking'
+                          : 'UI Demo'}
                   </span>
                 </div>
               </div>

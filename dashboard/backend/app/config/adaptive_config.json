@@ -1,28 +1,33 @@
 {
-  "system_version": "1.0.0",
+  "system_version": "stage3-epoch8",
   "storage": {
-    "annotations_dir": "dashboard/backend/runtime/adaptive/annotations",
-    "dataset_dir": "dashboard/backend/runtime/adaptive/dataset",
-    "candidates_dir": "checkpoints/adaptive/candidates",
-    "registry_file": "dashboard/backend/runtime/adaptive/model_registry.json"
+    "annotations_dir": "C:/NeuroResonenceAI/outputs/adaptive/annotations",
+    "dataset_dir": "C:/NeuroResonenceAI/outputs/adaptive/dataset",
+    "candidates_dir": "C:/NeuroResonenceAI/outputs/adaptive/candidates",
+    "registry_file": "C:/NeuroResonenceAI/outputs/adaptive/model_registry.json"
   },
   "supported_modalities_and_tasks": {
     "brain_mri_multimodal": {
       "modality_name": "Brain MRI (Multimodal)",
       "required_sequences": ["FLAIR", "T1", "T1CE", "T2"],
       "supported_tasks": ["brain_tumor_segmentation"],
-      "active_model_id": "unetr-adaptive-v1.0.0",
+      "active_model_id": "unetr-adaptive-stage3-ep8",
       "is_ai_prediction_supported": true,
       "description": "Standard BraTS 4-sequence cranial MRI co-registered and skull-stripped.",
       "model_specification": {
-        "model_name": "Adaptive Self-Distillation UNETR (Production)",
-        "version": "1.0.0",
-        "checkpoint_version": "v1.0.0-adaptive",
-        "checkpoint_path": "checkpoints/adaptive/best.pth",
+        "model_name": "Adaptive Self-Distillation UNETR (Stage 3, Epoch 8)",
+        "version": "stage3-epoch8",
+        "checkpoint_version": "stage3-epoch8",
+        "checkpoint_path": "N:/NeuroResonence_Training/NeuroResonence_Deployment_Package/model/neuro_resonence_final.pth",
+        "checkpoint_key": "student_state_dict",
+        "checkpoint_sha256": "9a2dc6b87b2d1b7532796eae341e3b2c237da47123c0f752db86aeecfd1d012a",
+        "state_tensors": 194,
+        "state_elements": 102240836,
         "supported_modalities": ["FLAIR", "T1", "T1ce", "T2"],
         "expected_input_dimensions_and_channels": "[4, 96, 96, 96] sliding-window ROI",
         "input_channels": 4,
-        "required_preprocessing": "Per-channel Z-score intensity normalization, SRI24 co-registration, skull stripping, and spatial sliding-window chunking (ROI 96x96x96, overlap 0.25).",
+        "output_classes": 4,
+        "required_preprocessing": "Per-channel nonzero Z-score intensity normalization, RAS orientation, 1.0mm spacing resampling, foreground cropping, and sliding-window inference (ROI 96x96x96, sw_batch_size 1, overlap 0.25).",
         "output_label_definitions": {
           "label_0": "Background",
           "label_1": "Necrotic and Non-Enhancing Tumor Core (NCR)",
@@ -34,16 +39,23 @@
             "ET": "Enhancing Tumor (ET, label 3)"
           }
         },
-        "training_dataset_information": "BraTS 2021 verified subset (40 train subjects, 10 fixed validation subjects).",
+        "training_dataset_information": "BraTS 2021 progressive Stage 1-3 Adaptive Self-Distillation (1,151 unique training patients, 100 holdout validation patients, 0 overlap; +30 additional training epochs).",
         "validation_metrics": {
-          "WT_dice": 0.908,
-          "TC_dice": 0.852,
-          "ET_dice": 0.824,
-          "mean_dice": 0.861,
-          "mean_hd95_mm": 66.63,
-          "fixed_validation_cohort_size": 10
+          "WT_dice": 0.8807,
+          "TC_dice": 0.7997,
+          "ET_dice": 0.7587,
+          "mean_dice": 0.8130,
+          "median_patient_dice": 0.8961,
+          "mean_hd95_finite_only_voxels": 20.80,
+          "undefined_hd95_region_evaluations": 4,
+          "total_region_evaluations": 300,
+          "highest_individual_patient_dice": 0.9786,
+          "fixed_validation_cohort_size": 100,
+          "research_use_only": true,
+          "independent_test_completed": false
         },
-        "known_limitations": "Requires all 4 co-registered multimodal MRI sequences (FLAIR, T1, T1ce, T2). Incompatible with CT Hounsfield data, non-brain anatomical structures, or single-sequence inputs."
+        "regulatory_status": "Research-Use-Only (Not FDA/CE Cleared; Validation Dice is not Diagnostic Accuracy).",
+        "known_limitations": "Requires all 4 co-registered multimodal MRI sequences (FLAIR, T1, T1ce, T2). Research-use-only; independent test-set evaluation has not yet been completed. Incompatible with CT Hounsfield data or single-sequence inputs."
       }
     },
     "ct_head": {

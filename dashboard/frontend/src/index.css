@@ -109,12 +109,12 @@
   body {
     background-color: var(--app-background-deep-mint);
     color: var(--color-text-primary);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+    font-family: "Times New Roman", Times, serif;
     color-scheme: light;
   }
 
   code, kbd, samp, pre, .font-mono {
-    font-family: 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: "Times New Roman", Times, serif;
     font-feature-settings: 'tnum';
   }
 }
@@ -863,6 +863,46 @@ body.workspace-fullscreen-active #neurovision-main-scroll {
     margin: 10mm 12mm 12mm 12mm;
     size: auto;
   }
+}
+
+/* ==========================================================================
+   GLOBAL TIMES NEW ROMAN TYPOGRAPHY (ALL NON-HERO PAGES)
+   ========================================================================== */
+html,
+body,
+.font-sans,
+.font-mono,
+.font-serif,
+code,
+kbd,
+samp,
+pre {
+  font-family: "Times New Roman", Times, serif;
+}
+
+/* ==========================================================================
+   STRICT HERO PAGE TYPOGRAPHY PROTECTION
+   Preserves the original Inter, JetBrains Mono, and Audiowide fonts
+   exclusively on the Overview / Hero Page.
+   ========================================================================== */
+.hero-page-typography {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+}
+
+.hero-page-typography .font-sans {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+}
+
+.hero-page-typography .font-mono,
+.hero-page-typography code,
+.hero-page-typography kbd,
+.hero-page-typography samp,
+.hero-page-typography pre {
+  font-family: 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.hero-page-typography .font-audiowide {
+  font-family: 'Audiowide', cursive, system-ui, sans-serif;
 }
 
 

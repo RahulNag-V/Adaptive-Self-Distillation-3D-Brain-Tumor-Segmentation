@@ -123,20 +123,33 @@ def test_real_end_to_end_inference_brats_01069():
             assert res["ground_truth_available"] is True
             assert res["metrics"] is not None
 
-            # Verify Case-Specific Metrics match official audit table:
-            # WT Dice: ~0.5557, TC Dice: ~0.8600, ET Dice: ~0.8986, Mean Dice: ~0.7714
+            # Verify C: runtime placement for uploads and outputs (no D:/N: session writes)
+            from app.config.storage import get_outputs_dir, get_uploads_dir, VERIFIED_STAGE3_STATS
+
+            assert (get_uploads_dir() / session_id / "flair.nii.gz").exists(), "Upload missing on C: uploads dir"
+            assert (get_outputs_dir() / session_id / "prediction.nii.gz").exists(), "Prediction missing on C: outputs dir"
+            assert (get_outputs_dir() / session_id / "result.json").exists(), "result.json missing on C: outputs dir"
+
             metrics = res["metrics"]
-            print("\nReal BraTS2021_01069 results from backend:")
+            print(f"\nReal BraTS2021_01069 results from backend (version={res.get('model_version')}):")
             print(f"WT Dice:   {metrics['WT_dice']}")
             print(f"TC Dice:   {metrics['TC_dice']}")
             print(f"ET Dice:   {metrics['ET_dice']}")
             print(f"Mean Dice: {metrics['mean_dice']}")
             print(f"Mean HD95: {metrics['mean_hd95']}")
 
-            assert abs(metrics["WT_dice"] - 0.5557) < 0.01, f"WT Dice mismatch: {metrics['WT_dice']}"
-            assert abs(metrics["TC_dice"] - 0.8600) < 0.01, f"TC Dice mismatch: {metrics['TC_dice']}"
-            assert abs(metrics["ET_dice"] - 0.8986) < 0.01, f"ET Dice mismatch: {metrics['ET_dice']}"
-            assert abs(metrics["mean_dice"] - 0.7714) < 0.01, f"Mean Dice mismatch: {metrics['mean_dice']}"
+            if res.get("model_version") == VERIFIED_STAGE3_STATS["version"]:
+                for k in ("WT_dice", "TC_dice", "ET_dice", "mean_dice"):
+                    assert 0.0 <= metrics[k] <= 1.0, f"Out-of-range {k}: {metrics[k]}"
+                assert metrics["mean_dice"] >= 0.70, f"Stage 3 mean Dice unexpectedly low on 01069: {metrics['mean_dice']}"
+                if metrics["mean_hd95"] is not None:
+                    assert metrics["mean_hd95"] >= 0.0
+            else:
+                # Legacy pilot checkpoint regression check (50-subject pilot best.pth)
+                assert abs(metrics["WT_dice"] - 0.5557) < 0.01, f"WT Dice mismatch: {metrics['WT_dice']}"
+                assert abs(metrics["TC_dice"] - 0.8600) < 0.01, f"TC Dice mismatch: {metrics['TC_dice']}"
+                assert abs(metrics["ET_dice"] - 0.8986) < 0.01, f"ET Dice mismatch: {metrics['ET_dice']}"
+                assert abs(metrics["mean_dice"] - 0.7714) < 0.01, f"Mean Dice mismatch: {metrics['mean_dice']}"
 
             # 4. Verify file retrieval endpoint
             file_res = client.get(f"/api/sessions/{session_id}/file/prediction.nii.gz")

@@ -53,6 +53,19 @@ def load_burden_config() -> Dict[str, Any]:
 
 
 class TumorBurdenService:
+    _BURDEN_CACHE: Dict[Tuple[str, str, Optional[float]], Dict[str, Any]] = {}
+
+    @classmethod
+    def clear_burden_cache(cls, subject_id: Optional[str] = None) -> None:
+        """Clears cached burden results globally or for a specific subject."""
+        if subject_id is None:
+            cls._BURDEN_CACHE.clear()
+        else:
+            sid = str(subject_id).strip()
+            keys_to_del = [k for k in cls._BURDEN_CACHE if k[0] == sid]
+            for k in keys_to_del:
+                del cls._BURDEN_CACHE[k]
+
     @classmethod
     def get_patient_voxel_spacing(cls, subject_id: str) -> Tuple[float, float, float]:
         """
@@ -91,6 +104,15 @@ class TumorBurdenService:
         Computes physical volume, slice-wise peak area, anatomical extent,
         relative intracranial volume burden, 3D connected components, and research classification.
         """
+        # In-memory session cache lookup for sub-millisecond retrieval
+        cache_key = (
+            str(subject_id).strip(),
+            str(seg_source).strip(),
+            round(float(confidence_threshold), 3) if confidence_threshold is not None else None
+        )
+        if cache_key in cls._BURDEN_CACHE:
+            return cls._BURDEN_CACHE[cache_key]
+
         # 1. Distinguish between Session UUID and Dataset Patient ID
         is_session = is_valid_uuid(subject_id)
         if is_session:
@@ -420,13 +442,17 @@ class TumorBurdenService:
                     "gt_wt_volume_cm3": gt_wt_vol,
                 }
 
+        from app.config.storage import VERIFIED_STAGE3_STATS, get_adaptive_checkpoint_path
+
+        active_ckpt_name = get_adaptive_checkpoint_path().name
+
         # 10. Assemble Complete Response Payload
-        return {
+        result_payload = {
             "success": True,
             "patient_id": subject_id,
             "assessment_source": "ground_truth" if is_ground_truth else "prediction",
             "assessment_source_label": assessment_source_name,
-            "checkpoint_identifier": "checkpoints/adaptive/best.pth (MONAI Adaptive UNETR)" if not is_ground_truth else "Manual Radiological Delineation",
+            "checkpoint_identifier": f"{active_ckpt_name} (Stage {VERIFIED_STAGE3_STATS['selected_stage']} Epoch {VERIFIED_STAGE3_STATS['selected_epoch']} - MONAI Adaptive UNETR)" if not is_ground_truth else "Manual Radiological Delineation",
             "has_segmentation": True,
             "has_tumor": has_tumor,
             "confidence_threshold": confidence_threshold,
@@ -527,3 +553,5 @@ class TumorBurdenService:
             },
             "model_validation": model_validation_metrics,
         }
+        cls._BURDEN_CACHE[cache_key] = result_payload
+        return result_payload

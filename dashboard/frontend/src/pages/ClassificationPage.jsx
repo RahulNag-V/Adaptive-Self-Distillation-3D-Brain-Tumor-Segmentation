@@ -182,13 +182,13 @@ export default function ClassificationPage({ onNavigate }) {
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[#EBF8F6] text-[#103B5C] border border-[#98D9CE]/60 uppercase tracking-wider">
             <Activity className="w-3 h-3 text-[#103B5C]" />
-            <span>Secondary 2D Screening Pipeline • EfficientNet-B0</span>
+            <span>Secondary 2D Screening Pipeline • EfficientNet-B0 (Separate from 3D UNETR)</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#103B5C] tracking-tight">
             2D Histopathology &amp; Slice Classification
           </h1>
           <p className="text-sm text-[#475569]">
-            Investigational 2D image-level tumor classification across glioma, meningioma, pituitary adenoma, and normal tissue.
+            Investigational 2D image-level tumor classification across glioma, meningioma, pituitary adenoma, and normal tissue (distinct from 3D volumetric UNETR segmentation).
           </p>
         </div>
 
@@ -342,7 +342,10 @@ export default function ClassificationPage({ onNavigate }) {
                 <span className="text-[#103B5C] font-bold">• Subgroup Sensitivity:</span> Glioma recall on the evaluation test set was 81.25%.
               </p>
               <p className="text-[#25313D]">
-                • This represents benchmark cohort performance on a 1,600-image evaluation set and is <strong className="text-[#103B5C]">NOT</strong> a guarantee of single-patient diagnostic certainty.
+                • Independent 2D model (4.01M params, 15.58 MB) evaluated on 1,600 images (400 per class); not retrained during 3D UNETR continual training (Stage 1–3).
+              </p>
+              <p className="text-[#25313D]">
+                • This represents benchmark cohort performance and is <strong className="text-[#103B5C]">NOT</strong> a guarantee of single-patient diagnostic certainty.
               </p>
             </div>
           </div>

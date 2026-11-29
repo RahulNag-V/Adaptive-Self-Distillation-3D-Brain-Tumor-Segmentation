@@ -79,13 +79,17 @@ def sanitize_study_identifier(raw_id: Optional[str], fallback_prefix: str = "SCA
 def process_dicom_upload(
     upload_path: Path,
     dest_nii_path: Path,
-    session_id: str
+    session_id: str,
+    temp_root: Any = None
 ) -> Dict[str, Any]:
     """
     Parses a DICOM file or zip archive, de-identifies metadata,
     reconstructs a 3D volumetric array, and saves to dest_nii_path as NIfTI.
     """
-    temp_extract_dir = upload_path.parent / f"_dcm_extract_{session_id}"
+    from app.config.storage import get_temp_dir
+
+    extract_base = Path(temp_root) if temp_root is not None else get_temp_dir()
+    temp_extract_dir = extract_base / f"_dcm_extract_{session_id}"
     temp_extract_dir.mkdir(parents=True, exist_ok=True)
 
     try:

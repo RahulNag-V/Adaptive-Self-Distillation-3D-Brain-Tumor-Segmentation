@@ -1,22 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Printer, 
-  Download, 
-  FileText, 
-  Eye, 
-  CheckCircle2, 
-  Calendar, 
-  User, 
-  Cpu, 
-  ShieldCheck, 
-  Activity, 
-  Layers, 
-  ArrowLeft,
+import {
+  Printer,
+  FileText,
+  Eye,
   ChevronDown,
-  Sparkles,
-  X
+  X,
 } from 'lucide-react';
 import { client } from '../api/client';
+import { getPatientTumorBurden, getSliceUrl } from '../api/segmentation';
+import { fetchModelComparison } from '../api/benchmarks';
+import { VERIFIED_STAGE3_MODEL, VERIFIED_STAGE3_PROGRESSION, formatHd95Value } from '../utils/verifiedModelStats';
 
 export default function ReportPage({ currentResult, onNavigate }) {
   const [patients, setPatients] = useState([]);
@@ -24,54 +17,120 @@ export default function ReportPage({ currentResult, onNavigate }) {
     currentResult?.session_id || ''
   );
   const [burdenData, setBurdenData] = useState(null);
+  const [burdenError, setBurdenError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedModality, setSelectedModality] = useState('flair');
   const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [verifiedStats, setVerifiedStats] = useState(null);
 
-  // Load patients list
+  // Sync if a new live segmentation result arrives
   useEffect(() => {
-    async function loadPatients() {
+    if (currentResult?.session_id) {
+      setSelectedPatientId(currentResult.session_id);
+    }
+  }, [currentResult?.session_id]);
+
+  // Load patients list + verified Stage 3 cohort stats
+  useEffect(() => {
+    async function loadInitial() {
       try {
-        const res = await client.get('/api/patients');
-        if (res.data?.patients) {
-          setPatients(res.data.patients);
+        const [patRes, compRes] = await Promise.all([
+          client.get('/api/patients').catch(() => null),
+          fetchModelComparison().catch(() => null),
+        ]);
+        const list = patRes?.data?.patients || [];
+        if (list.length > 0) {
+          setPatients(list);
+          if (!currentResult?.session_id && !selectedPatientId) {
+            const firstVal = list.find((p) => p.is_validation) || list[0];
+            setSelectedPatientId(firstVal.id);
+          }
+        }
+        if (compRes?.active_model_verified_stats) {
+          setVerifiedStats(compRes.active_model_verified_stats);
         }
       } catch (err) {
-        console.warn('Failed to fetch patients list:', err);
+        console.warn('Failed to fetch initial report metadata:', err);
       }
     }
-    loadPatients();
+    loadInitial();
   }, []);
+
+  const selectedPatientMeta = patients.find((p) => p.id === selectedPatientId);
+  const isLiveSession = Boolean(currentResult?.session_id && currentResult.session_id === selectedPatientId);
+  const segSource = isLiveSession
+    ? 'prediction'
+    : selectedPatientMeta?.has_prediction
+      ? 'prediction'
+      : 'ground_truth';
 
   // Fetch tumor burden for selected patient
   useEffect(() => {
     async function loadBurden() {
       setLoading(true);
+      setBurdenError(null);
+      setBurdenData(null);
       try {
-        const res = await client.get(`/api/patients/${selectedPatientId}/tumor-burden`);
-        if (res.data?.success) {
-          setBurdenData(res.data);
+        const data = await getPatientTumorBurden(selectedPatientId, segSource);
+        if (data?.success) {
+          setBurdenData(data);
+        } else {
+          setBurdenError('Volumetric burden payload unavailable for this subject.');
         }
       } catch (err) {
         console.error('Failed to load tumor burden for report:', err);
+        setBurdenError(err.message || 'Unable to compute volumetric burden from backend.');
       } finally {
         setLoading(false);
       }
     }
     if (selectedPatientId) {
       loadBurden();
+    } else {
+      setLoading(false);
     }
-  }, [selectedPatientId]);
+  }, [selectedPatientId, segSource]);
 
   const handlePrint = () => {
     window.print();
   };
 
-  const peakAxialSlice = burdenData?.whole_tumor?.maximum_cross_sectional_area?.peak_axial_slice_index || 75;
-  const coronalSlice = 140;
-  const sagittalSlice = 140;
+  const dims = burdenData?.dimensions || burdenData?.volume_dimensions || [240, 240, 155];
+  const peakAxialSlice =
+    burdenData?.whole_tumor?.maximum_cross_sectional_area?.peak_axial_slice_index ??
+    Math.floor((dims[2] || 155) / 2);
+  const coronalSlice = Math.floor((dims[1] || 240) / 2);
+  const sagittalSlice = Math.floor((dims[0] || 240) / 2);
 
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+  const fmtVol = (v) => (v !== null && v !== undefined && !Number.isNaN(Number(v)) ? `${Number(v).toFixed(3)} cm³` : (loading ? 'Loading...' : 'Unavailable'));
+  const fmtInt = (v) => (v !== null && v !== undefined && !Number.isNaN(Number(v)) ? Number(v).toLocaleString() : (loading ? '...' : 'N/A'));
+  const fmtShare = (part, total) => {
+    if (part == null || total == null || Number(total) <= 0) return loading ? '...' : 'N/A';
+    return `${((Number(part) / Number(total)) * 100).toFixed(1)}% (of WT)`;
+  };
+  const icbPct = burdenData?.relative_tumor_burden?.relative_burden_percentage;
+  const fmtIcb = icbPct != null ? `${Number(icbPct).toFixed(2)}%` : (loading ? '...' : 'N/A');
+
+  const cohortMeanDice = verifiedStats?.validation_metrics?.mean_dice ?? VERIFIED_STAGE3_PROGRESSION.stage3.meanDice;
+  const cohortWtDice = verifiedStats?.validation_metrics?.WT_dice ?? VERIFIED_STAGE3_PROGRESSION.stage3.wtDice;
+  const cohortTcDice = verifiedStats?.validation_metrics?.TC_dice ?? VERIFIED_STAGE3_PROGRESSION.stage3.tcDice;
+  const cohortEtDice = verifiedStats?.validation_metrics?.ET_dice ?? VERIFIED_STAGE3_PROGRESSION.stage3.etDice;
+  const cohortHd95 = verifiedStats?.validation_metrics?.mean_hd95_finite_only_voxels ?? VERIFIED_STAGE3_PROGRESSION.stage3.meanHd95FiniteVoxels;
+  const activeCheckpointName = verifiedStats?.checkpoint_filename || VERIFIED_STAGE3_MODEL.checkpointFilename;
+  const activeVersion = verifiedStats?.version || VERIFIED_STAGE3_MODEL.version;
+
+  const liveCaseMetrics = isLiveSession && currentResult?.ground_truth_available ? currentResult.metrics : null;
+  const liveCaseHd95 = liveCaseMetrics ? formatHd95Value(liveCaseMetrics.mean_hd95 ?? liveCaseMetrics.mean_hd95_finite_only, 'voxels', 2) : null;
+
+  const axialImgUrl = selectedPatientId
+    ? getSliceUrl({ patientId: selectedPatientId, plane: 'axial', index: peakAxialSlice, modality: selectedModality, segSource, opacity: 0.75, showOverlay: true })
+    : '';
+  const coronalImgUrl = selectedPatientId
+    ? getSliceUrl({ patientId: selectedPatientId, plane: 'coronal', index: coronalSlice, modality: selectedModality, segSource, opacity: 0.75, showOverlay: true })
+    : '';
+  const sagittalImgUrl = selectedPatientId
+    ? getSliceUrl({ patientId: selectedPatientId, plane: 'sagittal', index: sagittalSlice, modality: selectedModality, segSource, opacity: 0.75, showOverlay: true })
+    : '';
 
   return (
     <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 print:p-0 print:m-0 print:max-w-none print:w-full space-y-6 print:space-y-4 text-[#111827]">
@@ -86,7 +145,7 @@ export default function ReportPage({ currentResult, onNavigate }) {
               Academic &amp; Clinical Research Report Generator
             </h1>
             <p className="text-xs text-slate-700">
-              Export comprehensive quantitative volumetric findings and validation metrics to PDF.
+              Export verified Stage 3 quantitative volumetric findings and validation benchmarks to PDF.
             </p>
           </div>
         </div>
@@ -100,14 +159,19 @@ export default function ReportPage({ currentResult, onNavigate }) {
               className="appearance-none bg-white/40 border border-[#111111] rounded-xl px-3 py-2 text-xs font-mono text-[#103B5C] font-bold focus:outline-none focus:ring-1 focus:ring-[#103B5C] cursor-pointer pr-8 shadow-xs"
               aria-label="Select Cohort Patient"
             >
+              {currentResult?.session_id && !patients.some((p) => p.id === currentResult.session_id) && (
+                <option value={currentResult.session_id} className="text-[#103B5C] bg-white py-1">
+                  {currentResult.session_id} (Live Session Prediction)
+                </option>
+              )}
               {patients.map((p) => (
                 <option key={p.id} value={p.id} className="text-[#103B5C] bg-white py-1">
-                  {p.id} {p.split === 'val' ? '(Validation)' : ''}
+                  {p.id} {p.is_validation ? '(Validation)' : ''}
                 </option>
               ))}
-              {patients.length === 0 && (
-                <option value={currentResult?.session_id || 'no_case'} className="text-[#103B5C] bg-white py-1">
-                  {currentResult?.session_id || 'No Case Loaded'}
+              {patients.length === 0 && !currentResult?.session_id && (
+                <option value="" className="text-[#103B5C] bg-white py-1">
+                  No Case Loaded
                 </option>
               )}
             </select>
@@ -146,9 +210,8 @@ export default function ReportPage({ currentResult, onNavigate }) {
       </div>
 
       {/* 2. PRINTABLE ACADEMIC & CLINICAL REPORT DOCUMENT */}
-      {/* Strict White Paper for Diagnostic Printing and PDF Export */}
       <div className="bg-white text-[#111827] border border-[#111111] print:bg-white print:text-black print:border-none rounded-2xl print:rounded-none p-6 sm:p-10 print:p-0 space-y-8 print:space-y-4 shadow-[0_4px_12px_rgba(0,0,0,0.10)] print:shadow-none font-sans">
-        
+
         {/* DOCUMENT HEADER */}
         <div className="border-b border-[#111111]/20 print:border-zinc-300 pb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
@@ -163,7 +226,7 @@ export default function ReportPage({ currentResult, onNavigate }) {
                   Neuro Resonence AI
                 </span>
                 <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-slate-100 text-[#103B5C] border border-[#111111]/30 print:bg-zinc-200 print:text-zinc-800 print:border-none font-bold">
-                  Medical Workstation
+                  Research Workstation
                 </span>
               </div>
               <p className="text-xs text-slate-600 print:text-zinc-600">
@@ -175,7 +238,7 @@ export default function ReportPage({ currentResult, onNavigate }) {
           <div className="text-left sm:text-right font-mono text-xs text-[#64748B] print:text-zinc-600 space-y-0.5 font-bold">
             <div>Document: <strong className="text-[#103B5C] print:text-black">NRAI-QUANT-REPORT</strong></div>
             <div>Generated: {new Date().toLocaleDateString()} {new Date().toLocaleTimeString()}</div>
-            <div>Protocol: BraTS 2021 Multimodal MRI</div>
+            <div>Model: {activeCheckpointName} ({activeVersion})</div>
           </div>
         </div>
 
@@ -183,12 +246,12 @@ export default function ReportPage({ currentResult, onNavigate }) {
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-[#F8FCFB] print:bg-zinc-100 border border-[#98D9CE]/60 print:border-zinc-200 text-xs font-mono">
           <div className="space-y-0.5">
             <span className="text-[10px] text-[#64748B] print:text-zinc-500 uppercase font-bold block">Subject / Case ID</span>
-            <div className="font-bold text-[#103B5C] print:text-black text-sm">{selectedPatientId}</div>
+            <div className="font-bold text-[#103B5C] print:text-black text-sm truncate">{selectedPatientId || 'Unavailable'}</div>
           </div>
 
           <div className="space-y-0.5">
             <span className="text-[10px] text-[#64748B] print:text-zinc-500 uppercase font-bold block">Voxel Dimensions</span>
-            <div className="font-bold text-[#111827] print:text-black">240 &times; 240 &times; 155</div>
+            <div className="font-bold text-[#111827] print:text-black">{dims[0]} &times; {dims[1]} &times; {dims[2]}</div>
           </div>
 
           <div className="space-y-0.5">
@@ -199,7 +262,7 @@ export default function ReportPage({ currentResult, onNavigate }) {
           <div className="space-y-0.5">
             <span className="text-[10px] text-[#64748B] print:text-zinc-500 uppercase font-bold block">Assessment Source</span>
             <div className="font-bold text-[#103B5C] print:text-sky-700 truncate">
-              {burdenData?.assessment_source_label || 'Ground Truth Annotation'}
+              {burdenData?.assessment_source_label || (segSource === 'prediction' ? 'AI Prediction Mask' : 'Ground Truth Annotation')}
             </div>
           </div>
         </section>
@@ -211,7 +274,7 @@ export default function ReportPage({ currentResult, onNavigate }) {
               1. Lesion Volumetric Compartment Quantitation
             </h2>
             <span className="text-[11px] font-mono text-[#64748B] print:text-zinc-500 font-bold">
-              1.0 mm&sup3; voxel = 0.001 cm&sup3;
+              {burdenError ? burdenError : '1.0 mm³ voxel = 0.001 cm³'}
             </span>
           </div>
 
@@ -227,86 +290,76 @@ export default function ReportPage({ currentResult, onNavigate }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#98D9CE]/40 print:divide-zinc-200">
-                {/* Whole Tumor (WT) */}
                 <tr className="hover:bg-[#F8FCFB]/50 print:hover:bg-transparent">
                   <td className="py-3 px-4 font-bold text-[#103B5C] print:text-black flex items-center gap-2">
                     <span className="w-3 h-3 rounded-full bg-[#EAB308] inline-block shrink-0" />
                     <span>Whole Tumor (WT)</span>
                   </td>
                   <td className="py-3 px-4 font-bold text-[#B45309] print:text-amber-700 text-sm">
-                    {burdenData?.whole_tumor?.volume_cm3?.toFixed(3) || '98.447'} cm&sup3;
+                    {fmtVol(burdenData?.whole_tumor?.volume_cm3)}
                   </td>
                   <td className="py-3 px-4 text-[#111827] font-bold print:text-black">
-                    {burdenData?.whole_tumor?.voxel_count?.toLocaleString() || '98,447'}
+                    {fmtInt(burdenData?.whole_tumor?.voxel_count)}
                   </td>
                   <td className="py-3 px-4 text-[#111827] print:text-black font-bold">
-                    {burdenData?.relative_tumor_burden?.relative_burden_percentage?.toFixed(2) || '6.72'}%
+                    {fmtIcb}
                   </td>
                   <td className="py-3 px-4 text-[#475569] print:text-zinc-600 font-sans text-[11px]">
-                    Combined edema, active core, and necrotic regions (Labels 1, 2, 4)
+                    Combined edema, active core, and necrotic regions (Labels 1, 2, 3)
                   </td>
                 </tr>
 
-                {/* Tumor Core (TC) */}
                 <tr className="hover:bg-[#F8FCFB]/50 print:hover:bg-transparent">
                   <td className="py-3 px-4 font-bold text-[#103B5C] print:text-black flex items-center gap-2">
                     <span className="w-3 h-3 rounded-full bg-[#F43F5E] inline-block shrink-0" />
                     <span>Tumor Core (TC)</span>
                   </td>
                   <td className="py-3 px-4 font-bold text-[#DC2626] print:text-rose-700 text-sm">
-                    {burdenData?.tumor_core?.volume_cm3?.toFixed(3) || '24.555'} cm&sup3;
+                    {fmtVol(burdenData?.tumor_core?.volume_cm3)}
                   </td>
                   <td className="py-3 px-4 text-[#111827] font-bold print:text-black">
-                    {burdenData?.tumor_core?.voxel_count?.toLocaleString() || '24,555'}
+                    {fmtInt(burdenData?.tumor_core?.voxel_count)}
                   </td>
                   <td className="py-3 px-4 text-[#111827] print:text-black font-bold">
-                    {burdenData?.whole_tumor?.volume_cm3 
-                      ? ((burdenData.tumor_core.volume_cm3 / burdenData.whole_tumor.volume_cm3) * 100).toFixed(1) + '% (of WT)'
-                      : '24.9% (of WT)'}
+                    {fmtShare(burdenData?.tumor_core?.volume_cm3, burdenData?.whole_tumor?.volume_cm3)}
                   </td>
                   <td className="py-3 px-4 text-[#475569] print:text-zinc-600 font-sans text-[11px]">
-                    Necrotic / non-enhancing core + active enhancing tissue (Labels 1, 4)
+                    Necrotic / non-enhancing core + active enhancing tissue (Labels 1, 3)
                   </td>
                 </tr>
 
-                {/* Enhancing Tumor (ET) */}
                 <tr className="hover:bg-[#F8FCFB]/50 print:hover:bg-transparent">
                   <td className="py-3 px-4 font-bold text-[#103B5C] print:text-black flex items-center gap-2">
                     <span className="w-3 h-3 rounded-full bg-[#06B6D4] inline-block shrink-0" />
                     <span>Enhancing Tumor (ET)</span>
                   </td>
                   <td className="py-3 px-4 font-bold text-[#0891B2] print:text-cyan-700 text-sm">
-                    {burdenData?.enhancing_tumor?.volume_cm3?.toFixed(3) || '20.496'} cm&sup3;
+                    {fmtVol(burdenData?.enhancing_tumor?.volume_cm3)}
                   </td>
                   <td className="py-3 px-4 text-[#111827] font-bold print:text-black">
-                    {burdenData?.enhancing_tumor?.voxel_count?.toLocaleString() || '20,496'}
+                    {fmtInt(burdenData?.enhancing_tumor?.voxel_count)}
                   </td>
                   <td className="py-3 px-4 text-[#111827] print:text-black font-bold">
-                    {burdenData?.whole_tumor?.volume_cm3 
-                      ? ((burdenData.enhancing_tumor.volume_cm3 / burdenData.whole_tumor.volume_cm3) * 100).toFixed(1) + '% (of WT)'
-                      : '20.8% (of WT)'}
+                    {fmtShare(burdenData?.enhancing_tumor?.volume_cm3, burdenData?.whole_tumor?.volume_cm3)}
                   </td>
                   <td className="py-3 px-4 text-[#475569] print:text-zinc-600 font-sans text-[11px]">
-                    Active gadolinium-enhancing hyperintense angiogenic rim (Label 4)
+                    Active gadolinium-enhancing hyperintense angiogenic rim (Label 3)
                   </td>
                 </tr>
 
-                {/* Peritumoral Edema (ED) */}
                 <tr className="hover:bg-[#F8FCFB]/50 print:hover:bg-transparent">
                   <td className="py-3 px-4 font-bold text-[#475569] print:text-zinc-800 flex items-center gap-2">
                     <span className="w-3 h-3 rounded-full bg-[#16A6A0] inline-block shrink-0" />
                     <span>Peritumoral Edema (ED)</span>
                   </td>
                   <td className="py-3 px-4 font-bold text-[#103B5C] print:text-black">
-                    {burdenData?.subcomponents?.edema?.volume_cm3?.toFixed(3) || '73.892'} cm&sup3;
+                    {fmtVol(burdenData?.subcomponents?.edema?.volume_cm3)}
                   </td>
                   <td className="py-3 px-4 text-[#64748B] font-bold print:text-zinc-600">
-                    {burdenData?.subcomponents?.edema?.voxel_count?.toLocaleString() || '73,892'}
+                    {fmtInt(burdenData?.subcomponents?.edema?.voxel_count)}
                   </td>
                   <td className="py-3 px-4 text-[#64748B] font-bold print:text-zinc-600">
-                    {burdenData?.whole_tumor?.volume_cm3 
-                      ? ((burdenData.subcomponents.edema.volume_cm3 / burdenData.whole_tumor.volume_cm3) * 100).toFixed(1) + '% (of WT)'
-                      : '75.1% (of WT)'}
+                    {fmtShare(burdenData?.subcomponents?.edema?.volume_cm3, burdenData?.whole_tumor?.volume_cm3)}
                   </td>
                   <td className="py-3 px-4 text-[#475569] print:text-zinc-600 font-sans text-[11px]">
                     Vasogenic edema infiltrating adjacent brain parenchyma (Label 2)
@@ -324,56 +377,59 @@ export default function ReportPage({ currentResult, onNavigate }) {
               2. Synchronized Multiplanar Slice Snapshots
             </h2>
             <span className="text-[11px] font-mono text-[#64748B] print:text-zinc-500 font-bold">
-              Axial, Coronal &amp; Sagittal Overlay (FLAIR)
+              Axial, Coronal &amp; Sagittal Overlay ({selectedModality.toUpperCase()} • {segSource === 'prediction' ? 'AI Mask' : 'Ground Truth'})
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {/* Axial Snapshot */}
             <div className="rounded-xl bg-white print:bg-zinc-100 border border-[#98D9CE]/60 print:border-zinc-300 overflow-hidden flex flex-col shadow-xs">
               <div className="p-2.5 border-b border-[#98D9CE]/60 print:border-zinc-300 flex items-center justify-between text-xs font-mono bg-[#F8FCFB]">
                 <span className="font-bold text-[#103B5C] print:text-black">Axial (Z: {peakAxialSlice})</span>
                 <span className="text-[#103B5C] print:text-teal-700 text-[10px] font-bold">Peak Tumor Area</span>
               </div>
               <div className="aspect-square bg-black flex items-center justify-center relative">
-                <img
-                  src={`${baseUrl}/api/volume/slice?patient_id=${selectedPatientId}&plane=axial&index=${peakAxialSlice}&modality=${selectedModality}&seg_source=ground_truth&opacity=0.75&show_overlay=true`}
-                  alt="Axial Snapshot"
-                  className="w-full h-full object-contain"
-                  onError={(e) => { e.target.style.display = 'none'; }}
-                />
+                {axialImgUrl && (
+                  <img
+                    src={axialImgUrl}
+                    alt="Axial Snapshot"
+                    className="w-full h-full object-contain"
+                    onError={(e) => { e.target.style.display = 'none'; }}
+                  />
+                )}
               </div>
             </div>
 
-            {/* Coronal Snapshot */}
             <div className="rounded-xl bg-white print:bg-zinc-100 border border-[#98D9CE]/60 print:border-zinc-300 overflow-hidden flex flex-col shadow-xs">
               <div className="p-2.5 border-b border-[#98D9CE]/60 print:border-zinc-300 flex items-center justify-between text-xs font-mono bg-[#F8FCFB]">
                 <span className="font-bold text-[#103B5C] print:text-black">Coronal (Y: {coronalSlice})</span>
                 <span className="text-[#64748B] print:text-zinc-500 text-[10px] font-bold">Center Ventricles</span>
               </div>
               <div className="aspect-square bg-black flex items-center justify-center relative">
-                <img
-                  src={`${baseUrl}/api/volume/slice?patient_id=${selectedPatientId}&plane=coronal&index=${coronalSlice}&modality=${selectedModality}&seg_source=ground_truth&opacity=0.75&show_overlay=true`}
-                  alt="Coronal Snapshot"
-                  className="w-full h-full object-contain"
-                  onError={(e) => { e.target.style.display = 'none'; }}
-                />
+                {coronalImgUrl && (
+                  <img
+                    src={coronalImgUrl}
+                    alt="Coronal Snapshot"
+                    className="w-full h-full object-contain"
+                    onError={(e) => { e.target.style.display = 'none'; }}
+                  />
+                )}
               </div>
             </div>
 
-            {/* Sagittal Snapshot */}
             <div className="rounded-xl bg-white print:bg-zinc-100 border border-[#98D9CE]/60 print:border-zinc-300 overflow-hidden flex flex-col shadow-xs">
               <div className="p-2.5 border-b border-[#98D9CE]/60 print:border-zinc-300 flex items-center justify-between text-xs font-mono bg-[#F8FCFB]">
                 <span className="font-bold text-[#103B5C] print:text-black">Sagittal (X: {sagittalSlice})</span>
                 <span className="text-[#64748B] print:text-zinc-500 text-[10px] font-bold">Mid-Hemisphere</span>
               </div>
               <div className="aspect-square bg-black flex items-center justify-center relative">
-                <img
-                  src={`${baseUrl}/api/volume/slice?patient_id=${selectedPatientId}&plane=sagittal&index=${sagittalSlice}&modality=${selectedModality}&seg_source=ground_truth&opacity=0.75&show_overlay=true`}
-                  alt="Sagittal Snapshot"
-                  className="w-full h-full object-contain"
-                  onError={(e) => { e.target.style.display = 'none'; }}
-                />
+                {sagittalImgUrl && (
+                  <img
+                    src={sagittalImgUrl}
+                    alt="Sagittal Snapshot"
+                    className="w-full h-full object-contain"
+                    onError={(e) => { e.target.style.display = 'none'; }}
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -382,36 +438,57 @@ export default function ReportPage({ currentResult, onNavigate }) {
         {/* ALGORITHMIC PROVENANCE & VALIDATION */}
         <section className="space-y-3 print:space-y-2 print:break-inside-avoid">
           <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-[#103B5C] print:text-zinc-800">
-            3. Algorithmic Provenance &amp; Model Validation
+            3. Algorithmic Provenance &amp; Verified Stage 3 Benchmark
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
             <div className="p-4 rounded-xl bg-[#F8FCFB] print:bg-zinc-100 border border-[#98D9CE]/60 print:border-zinc-200 space-y-2">
               <span className="font-bold text-[#103B5C] print:text-black block">Inference Engine Specifications</span>
               <div className="space-y-1 text-[#475569] print:text-zinc-600 text-[11px]">
-                <div>Architecture: <strong className="text-[#103B5C] print:text-black font-bold">UNETR 3D Vision Transformer</strong></div>
-                <div>Methodology: <strong className="text-[#103B5C] print:text-black font-bold">Adaptive Self-Distillation (Dynamic MOD)</strong></div>
-                <div>Checkpoint: <strong className="text-[#103B5C] print:text-black font-bold">checkpoints/adaptive/best.pth</strong></div>
-                <div>Sliding Window: <strong className="text-[#103B5C] print:text-black font-bold">96 &times; 96 &times; 96 (Gaussian Blending)</strong></div>
+                <div>Architecture: <strong className="text-[#103B5C] print:text-black font-bold">UNETR 3D ({VERIFIED_STAGE3_MODEL.stateElementsFormatted})</strong></div>
+                <div>Methodology: <strong className="text-[#103B5C] print:text-black font-bold">Adaptive Self-Distillation ({activeVersion})</strong></div>
+                <div>Checkpoint: <strong className="text-[#103B5C] print:text-black font-bold">{activeCheckpointName} ({VERIFIED_STAGE3_MODEL.modelSizeMiB.toFixed(2)} MiB)</strong></div>
+                <div>Sliding Window: <strong className="text-[#103B5C] print:text-black font-bold">96 &times; 96 &times; 96 (4 ch, overlap 0.25)</strong></div>
               </div>
             </div>
 
             <div className="p-4 rounded-xl bg-[#F8FCFB] print:bg-zinc-100 border border-[#98D9CE]/60 print:border-zinc-200 space-y-2">
-              <span className="font-bold text-[#103B5C] print:text-black block">Cohort Validation Benchmark</span>
+              <span className="font-bold text-[#103B5C] print:text-black block">
+                {liveCaseMetrics ? 'Live Case Metrics (vs GT) & Cohort Benchmark' : 'Stage 3 Holdout Validation (100 Patients)'}
+              </span>
               <div className="grid grid-cols-3 gap-2 text-center pt-1">
                 <div className="p-2.5 rounded bg-white print:bg-white border border-[#98D9CE]/60 print:border-zinc-300">
-                  <span className="text-[10px] text-[#64748B] print:text-zinc-500 block font-bold">Mean Dice</span>
-                  <span className="font-bold text-[#103B5C] print:text-teal-700">62.1%</span>
+                  <span className="text-[10px] text-[#64748B] print:text-zinc-500 block font-bold">
+                    {liveCaseMetrics ? 'Case Mean Dice' : 'Mean Dice'}
+                  </span>
+                  <span className="font-bold text-[#103B5C] print:text-teal-700">
+                    {((liveCaseMetrics?.mean_dice ?? cohortMeanDice) * 100).toFixed(1)}%
+                  </span>
                 </div>
                 <div className="p-2.5 rounded bg-white print:bg-white border border-[#98D9CE]/60 print:border-zinc-300">
-                  <span className="text-[10px] text-[#64748B] print:text-zinc-500 block font-bold">ET Dice</span>
-                  <span className="font-bold text-[#103B5C] print:text-sky-700">68.1%</span>
+                  <span className="text-[10px] text-[#64748B] print:text-zinc-500 block font-bold">
+                    {liveCaseMetrics ? 'WT / TC / ET' : 'ET Dice'}
+                  </span>
+                  <span className="font-bold text-[#103B5C] print:text-sky-700">
+                    {liveCaseMetrics
+                      ? `${((liveCaseMetrics.WT_dice ?? 0) * 100).toFixed(0)}/${((liveCaseMetrics.TC_dice ?? 0) * 100).toFixed(0)}/${((liveCaseMetrics.ET_dice ?? 0) * 100).toFixed(0)}%`
+                      : `${(cohortEtDice * 100).toFixed(1)}%`}
+                  </span>
                 </div>
                 <div className="p-2.5 rounded bg-white print:bg-white border border-[#98D9CE]/60 print:border-zinc-300">
-                  <span className="text-[10px] text-[#64748B] print:text-zinc-500 block font-bold">Mean HD95</span>
-                  <span className="font-bold text-[#103B5C] print:text-black">80.4 mm</span>
+                  <span className="text-[10px] text-[#64748B] print:text-zinc-500 block font-bold">Finite HD95</span>
+                  <span className="font-bold text-[#103B5C] print:text-black">
+                    {liveCaseMetrics
+                      ? (liveCaseHd95?.hasValue ? `${liveCaseHd95.text} vox` : 'Undefined')
+                      : `${cohortHd95.toFixed(2)} vox`}
+                  </span>
                 </div>
               </div>
+              {liveCaseMetrics && (
+                <div className="text-[10px] text-[#475569]">
+                  Stage 3 Cohort (n=100): Mean {(cohortMeanDice * 100).toFixed(2)}% • WT {(cohortWtDice * 100).toFixed(1)}% • TC {(cohortTcDice * 100).toFixed(1)}% • ET {(cohortEtDice * 100).toFixed(1)}% • HD95 {cohortHd95.toFixed(2)} vox
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -423,14 +500,16 @@ export default function ReportPage({ currentResult, onNavigate }) {
               Quantitative Volumetric Interpretation
             </span>
             <p className="text-[#475569]">
-              {burdenData?.clinical_interpretation?.summary || 
-                'The segmented whole-tumor (WT) region occupies 98.45 cm³ across 68 axial slices. The active enhancing component (ET) comprises 20.50 cm³ (20.8% of whole tumor), and the non-enhancing/necrotic core (TC) occupies 24.55 cm³. Relative to the intracranial brain volume (1464.5 cm³), the tumor occupies 6.72% of brain parenchyma.'
-              }
+              {burdenData?.clinical_interpretation?.summary ||
+                (loading
+                  ? `Computing volumetric compartment interpretation for ${selectedPatientId || 'selected subject'}...`
+                  : burdenError || `Quantitative volumetric summary unavailable for ${selectedPatientId || 'selected subject'}.`)}
             </p>
           </div>
 
           <div className="p-3.5 rounded-lg bg-[#EBF8F6]/60 print:bg-zinc-100 border border-[#98D9CE]/60 print:border-zinc-200 text-[10px] font-mono text-[#103B5C] print:text-zinc-500 leading-normal">
-            <strong className="text-[#103B5C] print:text-black font-bold">RESEARCH &amp; EDUCATIONAL DISCLAIMER:</strong> This quantitative volumetric report was synthesized by Neuro Resonence AI as an investigational academic research tool. This output does not constitute a definitive medical diagnosis, WHO histological grading, or treatment recommendation.
+            <strong className="text-[#103B5C] print:text-black font-bold">RESEARCH-USE-ONLY DISCLAIMER:</strong>{' '}
+            This quantitative volumetric report was generated by Neuro Resonence AI ({VERIFIED_STAGE3_MODEL.modelName}, {VERIFIED_STAGE3_MODEL.uniqueTrainingPatients.toLocaleString()} directly trained [1,151 dev cohort] / {VERIFIED_STAGE3_MODEL.validationPatients} holdout val). Validation Dice is NOT diagnostic accuracy, independent external testing has not been completed, and this output is not intended for standalone clinical diagnosis.
           </div>
 
           {/* Radiologist Sign-off Block */}
@@ -451,15 +530,14 @@ export default function ReportPage({ currentResult, onNavigate }) {
 
       {/* 3. CENTERED IN-APP REPORT & PRINT PREVIEW MODAL */}
       {showPreviewModal && (
-        <div 
+        <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-md animate-fadeIn"
           onClick={() => setShowPreviewModal(false)}
         >
-          <div 
+          <div
             className="w-full max-w-4xl max-h-[92vh] bg-white rounded-2xl shadow-2xl border border-slate-300 flex flex-col overflow-hidden text-[#111827]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
             <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-[#103B5C]/10 text-[#103B5C]">
@@ -470,7 +548,7 @@ export default function ReportPage({ currentResult, onNavigate }) {
                     Clinical Volumetric Report Preview
                   </h2>
                   <p className="text-[10px] text-slate-500 font-mono">
-                    Subject: {selectedPatientId} • Protocol: BraTS 2021 Multimodal MRI
+                    Subject: {selectedPatientId || 'N/A'} • Model: {activeCheckpointName} ({activeVersion})
                   </p>
                 </div>
               </div>
@@ -498,17 +576,15 @@ export default function ReportPage({ currentResult, onNavigate }) {
               </div>
             </div>
 
-            {/* Modal Body: Centered Report Paper */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100/80">
               <div className="w-full max-w-3xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8 space-y-6 mb-6">
-                {/* Document Header */}
                 <div className="border-b border-slate-200 pb-5 flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <img src="/nrai-logo.png" alt="NRAI" className="w-10 h-10 object-contain" />
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-base text-[#103B5C]">Neuro Resonence AI</span>
-                        <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded-full bg-slate-100 text-[#103B5C] font-bold">Medical Workstation</span>
+                        <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded-full bg-slate-100 text-[#103B5C] font-bold">Research Workstation</span>
                       </div>
                       <p className="text-[11px] text-slate-500">Department of Radiological AI &amp; Neuro-Oncology Computing</p>
                     </div>
@@ -516,19 +592,18 @@ export default function ReportPage({ currentResult, onNavigate }) {
                   <div className="text-right font-mono text-[10px] text-slate-500 font-bold space-y-0.5">
                     <div>Doc: <strong className="text-[#103B5C]">NRAI-QUANT-REPORT</strong></div>
                     <div>Generated: {new Date().toLocaleDateString()} {new Date().toLocaleTimeString()}</div>
-                    <div>Protocol: BraTS 2021 Multimodal MRI</div>
+                    <div>Model: {activeVersion}</div>
                   </div>
                 </div>
 
-                {/* Patient Metadata Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono">
                   <div>
                     <span className="text-[9px] text-slate-400 uppercase font-bold block">Subject ID</span>
-                    <strong className="text-[#103B5C]">{selectedPatientId}</strong>
+                    <strong className="text-[#103B5C] truncate block">{selectedPatientId || 'N/A'}</strong>
                   </div>
                   <div>
                     <span className="text-[9px] text-slate-400 uppercase font-bold block">Dimensions</span>
-                    <span>240 × 240 × 155</span>
+                    <span>{dims[0]} × {dims[1]} × {dims[2]}</span>
                   </div>
                   <div>
                     <span className="text-[9px] text-slate-400 uppercase font-bold block">Resolution</span>
@@ -536,11 +611,11 @@ export default function ReportPage({ currentResult, onNavigate }) {
                   </div>
                   <div>
                     <span className="text-[9px] text-slate-400 uppercase font-bold block">Source</span>
-                    <span className="text-sky-700 truncate">{burdenData?.assessment_source_label || 'Ground Truth'}</span>
+                    <span className="text-sky-700 truncate block">{burdenData?.assessment_source_label || segSource}</span>
                   </div>
                 </div>
 
-                {/* Volumetric Table */}
+                {/* Volumetric Table (Live-bound from burdenData) */}
                 <div className="space-y-2">
                   <h3 className="text-xs font-mono font-bold uppercase text-[#103B5C]">1. Lesion Volumetric Compartments</h3>
                   <div className="rounded-lg border border-slate-200 overflow-hidden text-xs font-mono">
@@ -556,27 +631,27 @@ export default function ReportPage({ currentResult, onNavigate }) {
                       <tbody className="divide-y divide-slate-100 text-[11px]">
                         <tr>
                           <td className="py-2 px-3 font-bold text-[#103B5C]">Whole Tumor (WT)</td>
-                          <td className="py-2 px-3 font-bold text-amber-700">98.447 cm³</td>
-                          <td className="py-2 px-3">98,447</td>
-                          <td className="py-2 px-3 font-bold">6.72%</td>
+                          <td className="py-2 px-3 font-bold text-amber-700">{fmtVol(burdenData?.whole_tumor?.volume_cm3)}</td>
+                          <td className="py-2 px-3">{fmtInt(burdenData?.whole_tumor?.voxel_count)}</td>
+                          <td className="py-2 px-3 font-bold">{fmtIcb}</td>
                         </tr>
                         <tr>
                           <td className="py-2 px-3 font-bold text-[#103B5C]">Tumor Core (TC)</td>
-                          <td className="py-2 px-3 font-bold text-rose-700">24.555 cm³</td>
-                          <td className="py-2 px-3">24,555</td>
-                          <td className="py-2 px-3 font-bold">24.9% (of WT)</td>
+                          <td className="py-2 px-3 font-bold text-rose-700">{fmtVol(burdenData?.tumor_core?.volume_cm3)}</td>
+                          <td className="py-2 px-3">{fmtInt(burdenData?.tumor_core?.voxel_count)}</td>
+                          <td className="py-2 px-3 font-bold">{fmtShare(burdenData?.tumor_core?.volume_cm3, burdenData?.whole_tumor?.volume_cm3)}</td>
                         </tr>
                         <tr>
                           <td className="py-2 px-3 font-bold text-[#103B5C]">Enhancing Tumor (ET)</td>
-                          <td className="py-2 px-3 font-bold text-cyan-700">20.496 cm³</td>
-                          <td className="py-2 px-3">20,496</td>
-                          <td className="py-2 px-3 font-bold">20.8% (of WT)</td>
+                          <td className="py-2 px-3 font-bold text-cyan-700">{fmtVol(burdenData?.enhancing_tumor?.volume_cm3)}</td>
+                          <td className="py-2 px-3">{fmtInt(burdenData?.enhancing_tumor?.voxel_count)}</td>
+                          <td className="py-2 px-3 font-bold">{fmtShare(burdenData?.enhancing_tumor?.volume_cm3, burdenData?.whole_tumor?.volume_cm3)}</td>
                         </tr>
                         <tr>
                           <td className="py-2 px-3 font-bold text-[#103B5C]">Peritumoral Edema (ED)</td>
-                          <td className="py-2 px-3 font-bold text-teal-700">73.892 cm³</td>
-                          <td className="py-2 px-3">73,892</td>
-                          <td className="py-2 px-3 font-bold">75.1% (of WT)</td>
+                          <td className="py-2 px-3 font-bold text-teal-700">{fmtVol(burdenData?.subcomponents?.edema?.volume_cm3)}</td>
+                          <td className="py-2 px-3">{fmtInt(burdenData?.subcomponents?.edema?.voxel_count)}</td>
+                          <td className="py-2 px-3 font-bold">{fmtShare(burdenData?.subcomponents?.edema?.volume_cm3, burdenData?.whole_tumor?.volume_cm3)}</td>
                         </tr>
                       </tbody>
                     </table>
@@ -590,7 +665,7 @@ export default function ReportPage({ currentResult, onNavigate }) {
                       2. Multiplanar Slice Overlays
                     </h3>
                     <span className="text-[10px] font-mono text-slate-500 font-bold">
-                      Axial, Coronal &amp; Sagittal (FLAIR)
+                      Axial, Coronal &amp; Sagittal ({selectedModality.toUpperCase()})
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -600,12 +675,14 @@ export default function ReportPage({ currentResult, onNavigate }) {
                         <span className="text-teal-700 text-[9px]">Peak Tumor</span>
                       </div>
                       <div className="aspect-square bg-black flex items-center justify-center">
-                        <img 
-                          src={`${baseUrl}/api/volume/slice?patient_id=${selectedPatientId}&plane=axial&index=${peakAxialSlice}&modality=${selectedModality}&seg_source=ground_truth&opacity=0.75&show_overlay=true`} 
-                          alt="Axial" 
-                          className="w-full h-full object-contain" 
-                          onError={(e) => { e.target.style.display = 'none'; }} 
-                        />
+                        {axialImgUrl && (
+                          <img
+                            src={axialImgUrl}
+                            alt="Axial"
+                            className="w-full h-full object-contain"
+                            onError={(e) => { e.target.style.display = 'none'; }}
+                          />
+                        )}
                       </div>
                     </div>
                     <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs">
@@ -614,12 +691,14 @@ export default function ReportPage({ currentResult, onNavigate }) {
                         <span className="text-slate-500 text-[9px]">Ventricles</span>
                       </div>
                       <div className="aspect-square bg-black flex items-center justify-center">
-                        <img 
-                          src={`${baseUrl}/api/volume/slice?patient_id=${selectedPatientId}&plane=coronal&index=${coronalSlice}&modality=${selectedModality}&seg_source=ground_truth&opacity=0.75&show_overlay=true`} 
-                          alt="Coronal" 
-                          className="w-full h-full object-contain" 
-                          onError={(e) => { e.target.style.display = 'none'; }} 
-                        />
+                        {coronalImgUrl && (
+                          <img
+                            src={coronalImgUrl}
+                            alt="Coronal"
+                            className="w-full h-full object-contain"
+                            onError={(e) => { e.target.style.display = 'none'; }}
+                          />
+                        )}
                       </div>
                     </div>
                     <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs">
@@ -628,12 +707,14 @@ export default function ReportPage({ currentResult, onNavigate }) {
                         <span className="text-slate-500 text-[9px]">Mid-Hemisphere</span>
                       </div>
                       <div className="aspect-square bg-black flex items-center justify-center">
-                        <img 
-                          src={`${baseUrl}/api/volume/slice?patient_id=${selectedPatientId}&plane=sagittal&index=${sagittalSlice}&modality=${selectedModality}&seg_source=ground_truth&opacity=0.75&show_overlay=true`} 
-                          alt="Sagittal" 
-                          className="w-full h-full object-contain" 
-                          onError={(e) => { e.target.style.display = 'none'; }} 
-                        />
+                        {sagittalImgUrl && (
+                          <img
+                            src={sagittalImgUrl}
+                            alt="Sagittal"
+                            className="w-full h-full object-contain"
+                            onError={(e) => { e.target.style.display = 'none'; }}
+                          />
+                        )}
                       </div>
                     </div>
                   </div>
@@ -643,15 +724,32 @@ export default function ReportPage({ currentResult, onNavigate }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
                   <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
                     <span className="text-[10px] uppercase font-bold text-[#103B5C] block">Inference Engine</span>
-                    <div className="text-[11px] text-slate-600">Model: <strong className="text-[#103B5C]">UNETR 3D Vision Transformer</strong></div>
-                    <div className="text-[11px] text-slate-600">Distillation: <strong className="text-[#103B5C]">Adaptive Self-Distillation</strong></div>
+                    <div className="text-[11px] text-slate-600">Model: <strong className="text-[#103B5C]">UNETR ({VERIFIED_STAGE3_MODEL.stateElementsFormatted})</strong></div>
+                    <div className="text-[11px] text-slate-600">Checkpoint: <strong className="text-[#103B5C]">{activeCheckpointName} ({activeVersion})</strong></div>
+                    <div className="text-[10px] text-slate-400">Footprint: {VERIFIED_STAGE3_MODEL.modelSizeMiB.toFixed(2)} MiB • 1,141 Trained (1,151 Dev Pool)</div>
                   </div>
                   <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-                    <span className="text-[10px] uppercase font-bold text-[#103B5C] block">Validation Benchmark</span>
+                    <span className="text-[10px] uppercase font-bold text-[#103B5C] block">
+                      {liveCaseMetrics ? 'Live Case Metrics vs GT' : 'Stage 3 Cohort Benchmark (n=100)'}
+                    </span>
                     <div className="flex items-center justify-between pt-0.5 text-center">
-                      <div><span className="text-[9px] text-slate-400 block">Mean Dice</span><strong className="text-teal-700">62.1%</strong></div>
-                      <div><span className="text-[9px] text-slate-400 block">ET Dice</span><strong className="text-sky-700">68.1%</strong></div>
-                      <div><span className="text-[9px] text-slate-400 block">TC Dice</span><strong className="text-rose-700">64.7%</strong></div>
+                      <div>
+                        <span className="text-[9px] text-slate-400 block">Mean Dice</span>
+                        <strong className="text-teal-700">{((liveCaseMetrics?.mean_dice ?? cohortMeanDice) * 100).toFixed(1)}%</strong>
+                      </div>
+                      <div>
+                        <span className="text-[9px] text-slate-400 block">WT Dice</span>
+                        <strong className="text-sky-700">{((liveCaseMetrics?.WT_dice ?? cohortWtDice) * 100).toFixed(1)}%</strong>
+                      </div>
+                      <div>
+                        <span className="text-[9px] text-slate-400 block">ET Dice</span>
+                        <strong className="text-rose-700">{((liveCaseMetrics?.ET_dice ?? cohortEtDice) * 100).toFixed(1)}%</strong>
+                      </div>
+                    </div>
+                    <div className="text-[9px] text-slate-400 pt-0.5">
+                      {liveCaseMetrics
+                        ? `Stage 3 Cohort Ref: ${(cohortMeanDice * 100).toFixed(1)}% Mean • ${cohortHd95.toFixed(2)} vox finite HD95`
+                        : 'Cohort holdout benchmark (Dice measures overlap, not diagnostic certainty)'}
                     </div>
                   </div>
                 </div>

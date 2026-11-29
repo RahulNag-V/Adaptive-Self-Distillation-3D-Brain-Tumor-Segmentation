@@ -14,45 +14,70 @@ from typing import Dict, Any, List, Optional
 import nibabel as nib
 import numpy as np
 
-BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
+from app.config.storage import (
+    VERIFIED_STAGE3_STATS,
+    get_adaptive_dataset_dir,
+    get_all_protected_validation_ids,
+    get_legacy_adaptive_dir,
+)
 from app.schemas.adaptive import AnnotationState
 from app.services.annotation_service import AnnotationService
 from app.services.volume_service import VolumeService
 
 logger = logging.getLogger("neuroseg3d.adaptive.dataset")
 
-DATASET_BASE_DIR = BACKEND_DIR / "runtime" / "adaptive" / "dataset"
-DATASET_BASE_DIR.mkdir(parents=True, exist_ok=True)
-MANIFEST_FILE = DATASET_BASE_DIR / "dataset_manifest.json"
-
-# Protected validation cohort that must NEVER be contaminated by training data
-PROTECTED_VALIDATION_PATIENTS = {
-    "BraTS2021_01060", "BraTS2021_01061", "BraTS2021_01062", "BraTS2021_01063",
-    "BraTS2021_01064", "BraTS2021_01065", "BraTS2021_01066", "BraTS2021_01067",
-    "BraTS2021_01068", "BraTS2021_01069"
-}
+# Protected validation cohort across D: val.txt and N: holdout_val.txt (must NEVER enter training splits)
+PROTECTED_VALIDATION_PATIENTS = get_all_protected_validation_ids()
 
 
 class DatasetService:
     @classmethod
+    def _get_dataset_base_dir(cls) -> Path:
+        base = get_adaptive_dataset_dir()
+        base.mkdir(parents=True, exist_ok=True)
+        return base
+
+    @classmethod
+    def _get_manifest_file(cls) -> Path:
+        return cls._get_dataset_base_dir() / "dataset_manifest.json"
+
+    @classmethod
     def _load_manifest(cls) -> Dict[str, Any]:
-        if MANIFEST_FILE.exists():
+        manifest_file = cls._get_manifest_file()
+        protected_ids = get_all_protected_validation_ids()
+        if manifest_file.exists():
             try:
-                with open(MANIFEST_FILE, "r", encoding="utf-8") as f:
-                    return json.load(f)
+                with open(manifest_file, "r", encoding="utf-8") as f:
+                    manifest = json.load(f)
+                fixed = set(manifest.get("splits", {}).get("fixed_validation", [])) | protected_ids
+                manifest.setdefault("splits", {})["fixed_validation"] = sorted(fixed)
+                return manifest
             except Exception as e:
                 logger.warning(f"Error reading dataset manifest: {e}")
 
-        # Default manifest structure
+        # Seed from legacy D: manifest read-only if present on first access
+        legacy_manifest = get_legacy_adaptive_dir() / "dataset" / "dataset_manifest.json"
+        if legacy_manifest.exists():
+            try:
+                with open(legacy_manifest, "r", encoding="utf-8") as f:
+                    seeded = json.load(f)
+                fixed = set(seeded.get("splits", {}).get("fixed_validation", [])) | protected_ids
+                seeded.setdefault("splits", {})["fixed_validation"] = sorted(fixed)
+                cls._save_manifest(seeded)
+                return seeded
+            except Exception as e:
+                logger.warning(f"Error seeding legacy dataset manifest: {e}")
+
+        # Default manifest structure on C:
         now = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
         initial = {
-            "dataset_version": "v1.0.0-adaptive",
+            "dataset_version": VERIFIED_STAGE3_STATS["version"],
             "created_at": now,
             "updated_at": now,
             "total_samples": 0,
             "splits": {
                 "train": [],
-                "fixed_validation": list(sorted(PROTECTED_VALIDATION_PATIENTS)),
+                "fixed_validation": sorted(protected_ids),
                 "test": []
             },
             "samples": []
@@ -63,7 +88,7 @@ class DatasetService:
     @classmethod
     def _save_manifest(cls, manifest: Dict[str, Any]) -> None:
         manifest["updated_at"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
-        with open(MANIFEST_FILE, "w", encoding="utf-8") as f:
+        with open(cls._get_manifest_file(), "w", encoding="utf-8") as f:
             json.dump(manifest, f, indent=2)
 
     @classmethod
@@ -71,6 +96,7 @@ class DatasetService:
         """Returns comprehensive statistics regarding annotations, dataset samples, and split distributions."""
         manifest = cls._load_manifest()
         annotations = AnnotationService.list_all_annotations()
+        protected_ids = get_all_protected_validation_ids()
 
         approved_for_training = [a for a in annotations if a.get("status") == AnnotationState.APPROVED_FOR_TRAINING.value]
         pending_review = [a for a in annotations if a.get("status") == AnnotationState.SUBMITTED_FOR_REVIEW.value]
@@ -78,7 +104,7 @@ class DatasetService:
         ingested = [a for a in annotations if a.get("status") == AnnotationState.INCLUDED_IN_TRAINING_DATASET.value]
 
         return {
-            "dataset_version": manifest.get("dataset_version", "v1.0.0-adaptive"),
+            "dataset_version": manifest.get("dataset_version", VERIFIED_STAGE3_STATS["version"]),
             "total_ingested_samples": len(manifest.get("samples", [])),
             "samples_approved_pending_ingestion": len(approved_for_training),
             "samples_pending_review": len(pending_review),
@@ -89,7 +115,7 @@ class DatasetService:
                 "fixed_validation": len(manifest.get("splits", {}).get("fixed_validation", [])),
                 "test": len(manifest.get("splits", {}).get("test", []))
             },
-            "protected_validation_count": len(PROTECTED_VALIDATION_PATIENTS)
+            "protected_validation_count": len(protected_ids)
         }
 
     @classmethod
@@ -105,8 +131,8 @@ class DatasetService:
                 "error": f"Cannot ingest sample {patient_id}. Current status is '{record.get('status')}', but 'Approved for Training' is required."
             }
 
-        # Data Leakage Guard: Check if patient belongs to protected validation cohort
-        if patient_id in PROTECTED_VALIDATION_PATIENTS:
+        # Data Leakage Guard: Check against protected local + external holdout validation cohorts
+        if patient_id in get_all_protected_validation_ids():
             return {
                 "success": False,
                 "error": f"Data leakage protection: Patient {patient_id} belongs to the fixed validation cohort and CANNOT be added to training data."
@@ -138,8 +164,8 @@ class DatasetService:
         if not unique_labels.issubset(valid_labels):
             return {"success": False, "error": f"Invalid labels detected: {unique_labels - valid_labels}. Allowed: {valid_labels}."}
 
-        # Copy to dataset repository folder
-        sample_dest_dir = DATASET_BASE_DIR / "samples" / patient_id
+        # Copy to dataset repository folder on C:
+        sample_dest_dir = cls._get_dataset_base_dir() / "samples" / patient_id
         sample_dest_dir.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(corrected_path, sample_dest_dir / "label.nii.gz")
 

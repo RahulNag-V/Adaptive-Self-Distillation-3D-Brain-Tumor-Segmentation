@@ -13,6 +13,7 @@ import {
   Target
 } from 'lucide-react';
 import { getPatientTumorBurden } from '../api/segmentation';
+import sessionCache from '../utils/sessionCache';
 
 /**
  * TumorBurdenPanel
@@ -31,19 +32,36 @@ export default function TumorBurdenPanel({
   onSliceSelect,
   activeMriModality = 'flair',
 }) {
-  const [burdenData, setBurdenData] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [burdenData, setBurdenData] = useState(() => {
+    return sessionCache.getBurden(patientId, segSource, confidenceThreshold);
+  });
+  const [loading, setLoading] = useState(() => {
+    return !sessionCache.getBurden(patientId, segSource, confidenceThreshold) && !!patientId;
+  });
   const [error, setError] = useState(null);
   const [showMethodology, setShowMethodology] = useState(false);
 
-  const fetchBurden = async () => {
+  const fetchBurden = async (forceRefresh = false) => {
     if (!patientId) return;
+
+    // 1. Instant cache reuse (sub-100ms display without re-fetching)
+    if (!forceRefresh) {
+      const cached = sessionCache.getBurden(patientId, segSource, confidenceThreshold);
+      if (cached) {
+        setBurdenData(cached);
+        setLoading(false);
+        setError(null);
+        return;
+      }
+    }
+
     setLoading(true);
     setError(null);
     try {
       const thresholdParam = segSource === 'prediction' ? confidenceThreshold : null;
       const data = await getPatientTumorBurden(patientId, segSource, thresholdParam);
       if (data && data.success) {
+        sessionCache.setBurden(patientId, segSource, confidenceThreshold, data);
         setBurdenData(data);
       } else {
         setError(data?.error || 'Failed to calculate volumetric measurements.');
@@ -57,7 +75,30 @@ export default function TumorBurdenPanel({
   };
 
   useEffect(() => {
-    fetchBurden();
+    const cached = sessionCache.getBurden(patientId, segSource, confidenceThreshold);
+    if (cached) {
+      setBurdenData(cached);
+      setLoading(false);
+      setError(null);
+    } else {
+      fetchBurden();
+    }
+
+    // Subscribe to sessionCache updates (e.g., from background preparation during segmentation)
+    const unsubscribe = sessionCache.subscribe((event, payload) => {
+      if (event === 'burden_updated' && payload?.patientId === patientId) {
+        const fresh = sessionCache.getBurden(patientId, segSource, confidenceThreshold);
+        if (fresh) {
+          setBurdenData(fresh);
+          setLoading(false);
+          setError(null);
+        }
+      }
+    });
+
+    return () => {
+      unsubscribe();
+    };
   }, [patientId, segSource, confidenceThreshold]);
 
   if (loading) {
@@ -87,7 +128,7 @@ export default function TumorBurdenPanel({
           </div>
         </div>
         <button
-          onClick={fetchBurden}
+          onClick={() => fetchBurden(true)}
           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-transparent hover:bg-black/5 border border-red-300 text-[11px] font-semibold text-red-900 transition-all cursor-pointer"
         >
           <RefreshCw className="w-3 h-3" />
@@ -428,19 +469,19 @@ export default function TumorBurdenPanel({
             <div className="p-1 rounded bg-transparent border border-[#111111]/20">
               <span className="text-[#B45309] block font-bold">WT</span>
               <span className="text-[#111827] font-bold tabular-nums">
-                {(val.dice_scores?.WT * 100).toFixed(1)}%
+                {val.dice_scores?.WT != null ? `${(val.dice_scores.WT * 100).toFixed(1)}%` : 'N/A'}
               </span>
             </div>
             <div className="p-1 rounded bg-transparent border border-[#111111]/20">
               <span className="text-[#DC2626] block font-bold">TC</span>
               <span className="text-[#111827] font-bold tabular-nums">
-                {(val.dice_scores?.TC * 100).toFixed(1)}%
+                {val.dice_scores?.TC != null ? `${(val.dice_scores.TC * 100).toFixed(1)}%` : 'N/A'}
               </span>
             </div>
             <div className="p-1 rounded bg-transparent border border-[#111111]/20">
               <span className="text-[#0891B2] block font-bold">ET</span>
               <span className="text-[#111827] font-bold tabular-nums">
-                {(val.dice_scores?.ET * 100).toFixed(1)}%
+                {val.dice_scores?.ET != null ? `${(val.dice_scores.ET * 100).toFixed(1)}%` : 'N/A'}
               </span>
             </div>
           </div>

@@ -15,12 +15,24 @@ import nibabel as nib
 import numpy as np
 from PIL import Image
 
-PROJECT_ROOT = Path(os.getenv("PROJECT_ROOT", str(Path(__file__).resolve().parents[4])))
+from app.config.storage import (
+    get_annotations_dir,
+    get_data_dir,
+    get_holdout_data_dir,
+    get_legacy_adaptive_dir,
+    get_legacy_sessions_dir,
+    get_outputs_dir,
+    get_project_root,
+    get_uploads_dir,
+    get_val_split_file,
+)
+
+PROJECT_ROOT = get_project_root()
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
-DATA_DIR = Path(os.getenv("DATA_DIR", str(PROJECT_ROOT / "data" / "raw" / "BraTS2021" / "BraTS2021_Training_Data")))
-VAL_SPLIT_FILE = PROJECT_ROOT / "data" / "splits" / "val.txt"
-SESSIONS_DIR = PROJECT_ROOT / "neuroseg3d_sessions"
-SESSIONS_RUNTIME_DIR = BACKEND_DIR / "runtime" / "sessions"
+DATA_DIR = get_data_dir()
+VAL_SPLIT_FILE = get_val_split_file()
+SESSIONS_DIR = get_project_root() / "neuroseg3d_sessions"
+SESSIONS_RUNTIME_DIR = get_legacy_sessions_dir()
 
 logger = logging.getLogger("neuroseg3d.volume")
 
@@ -39,20 +51,27 @@ class VolumeService:
         """
         Dynamically discovers all BraTS subjects present in dataset folder.
         """
-        if cls._patients_list_cache is not None:
+        if cls._patients_list_cache:
             return cls._patients_list_cache
 
+        val_split_file = get_val_split_file()
+        data_dir = get_data_dir()
+        outputs_dir = get_outputs_dir()
+        uploads_dir = get_uploads_dir()
+        legacy_sessions_dir = get_legacy_sessions_dir()
+        root_sessions_dir = get_project_root() / "neuroseg3d_sessions"
+
         val_subs = set()
-        if VAL_SPLIT_FILE.exists():
+        if val_split_file.exists():
             try:
-                with open(VAL_SPLIT_FILE, "r", encoding="utf-8") as f:
+                with open(val_split_file, "r", encoding="utf-8") as f:
                     val_subs = {line.strip() for line in f if line.strip()}
             except Exception as e:
                 logger.warning(f"Failed to read val split: {e}")
 
         patients = []
-        if DATA_DIR.exists():
-            for p_dir in sorted(DATA_DIR.iterdir()):
+        if data_dir.exists():
+            for p_dir in sorted(data_dir.iterdir()):
                 if p_dir.is_dir() and p_dir.name.startswith("BraTS2021_"):
                     p_id = p_dir.name
                     # Check available files
@@ -62,9 +81,11 @@ class VolumeService:
                     t2 = (p_dir / f"{p_id}_t2.nii.gz").exists()
                     seg = (p_dir / f"{p_id}_seg.nii.gz").exists()
 
-                    # Check if prediction exists in sessions or checkpoints
-                    pred_file = SESSIONS_DIR / p_id / "prediction.nii.gz"
-                    has_pred = pred_file.exists()
+                    # Check if prediction exists across C: outputs/uploads or legacy sessions
+                    has_pred = any(
+                        (base / p_id / "prediction.nii.gz").exists()
+                        for base in (outputs_dir, uploads_dir, legacy_sessions_dir, root_sessions_dir)
+                    )
 
                     mods = []
                     if flair: mods.append("FLAIR")
@@ -80,35 +101,65 @@ class VolumeService:
                         "is_validation": p_id in val_subs
                     })
 
-        cls._patients_list_cache = patients
+        if patients:
+            cls._patients_list_cache = patients
         return patients
 
     @classmethod
     def _find_subject_dir(cls, subject_id: str) -> Optional[Path]:
-        """Finds patient directory in raw data or active session."""
-        # Check raw data
-        candidate = DATA_DIR / subject_id
-        if candidate.exists():
-            return candidate
-        # Check runtime sessions folder
-        session_runtime = SESSIONS_RUNTIME_DIR / subject_id
-        if session_runtime.exists():
-            return session_runtime
-        # Check session folder
-        session_cand = SESSIONS_DIR / subject_id
-        if session_cand.exists():
-            return session_cand
+        """Finds patient directory across dataset folders, C: runtime dirs, or legacy sessions."""
+        candidates = [
+            get_data_dir() / subject_id,
+            get_uploads_dir() / subject_id,
+            get_outputs_dir() / subject_id,
+        ]
+        holdout_dir = get_holdout_data_dir()
+        if holdout_dir is not None:
+            candidates.append(holdout_dir / subject_id)
+        candidates.extend([
+            get_legacy_sessions_dir() / subject_id,
+            get_project_root() / "neuroseg3d_sessions" / subject_id,
+        ])
+        for candidate in candidates:
+            try:
+                if candidate.exists():
+                    return candidate
+            except OSError:
+                continue
         return None
 
     @classmethod
     def _find_session_dir(cls, session_id: str) -> Optional[Path]:
-        """Finds session directory in runtime/sessions or legacy sessions folder."""
-        session_runtime = SESSIONS_RUNTIME_DIR / session_id
-        if session_runtime.exists():
-            return session_runtime
-        session_cand = SESSIONS_DIR / session_id
-        if session_cand.exists():
-            return session_cand
+        """Finds session directory across C: uploads/outputs or legacy sessions folders."""
+        for base in (
+            get_uploads_dir(),
+            get_outputs_dir(),
+            get_legacy_sessions_dir(),
+            get_project_root() / "neuroseg3d_sessions",
+        ):
+            cand = base / session_id
+            try:
+                if cand.exists():
+                    return cand
+            except OSError:
+                continue
+        return None
+
+    @classmethod
+    def _find_output_session_dir(cls, session_id: str) -> Optional[Path]:
+        """Finds session directory prioritizing C: outputs over legacy session folders."""
+        for base in (
+            get_outputs_dir(),
+            get_uploads_dir(),
+            get_legacy_sessions_dir(),
+            get_project_root() / "neuroseg3d_sessions",
+        ):
+            cand = base / session_id
+            try:
+                if cand.exists():
+                    return cand
+            except OSError:
+                continue
         return None
 
     @classmethod
@@ -181,11 +232,20 @@ class VolumeService:
         if not subj_dir:
             return None
 
+        outputs_dir = get_outputs_dir()
+        uploads_dir = get_uploads_dir()
+        legacy_sessions_dir = get_legacy_sessions_dir()
+        root_sessions_dir = get_project_root() / "neuroseg3d_sessions"
+        annotations_dir = get_annotations_dir()
+        legacy_annotations_dir = get_legacy_adaptive_dir() / "annotations"
+
         # Check for thresholded prediction using continuous probabilities
         if kind_clean in ["pred", "prediction"] and confidence_threshold is not None and confidence_threshold > 0.0:
             prob_cands = [
-                SESSIONS_RUNTIME_DIR / subject_id / "probabilities.nii.gz",
-                SESSIONS_DIR / subject_id / "probabilities.nii.gz",
+                outputs_dir / subject_id / "probabilities.nii.gz",
+                uploads_dir / subject_id / "probabilities.nii.gz",
+                legacy_sessions_dir / subject_id / "probabilities.nii.gz",
+                root_sessions_dir / subject_id / "probabilities.nii.gz",
                 subj_dir / "probabilities.nii.gz",
                 subj_dir / f"{subject_id}_probabilities.nii.gz",
             ]
@@ -222,55 +282,62 @@ class VolumeService:
 
         # Determine file path
         target_path: Optional[Path] = None
-        ANNOTATIONS_BASE = BACKEND_DIR / "runtime" / "adaptive" / "annotations"
 
         if kind.lower() in ["flair", "t1", "t1ce", "t2", "seg"]:
-            # Standard BraTS naming
-            p1 = subj_dir / f"{subject_id}_{kind.lower()}.nii.gz"
-            p2 = subj_dir / f"{kind.lower()}.nii.gz"
-            if p1.exists():
-                target_path = p1
-            elif p2.exists():
-                target_path = p2
+            kind_l = kind.lower()
+            cands = [
+                subj_dir / f"{subject_id}_{kind_l}.nii.gz",
+                subj_dir / f"{kind_l}.nii.gz",
+                uploads_dir / subject_id / f"{subject_id}_{kind_l}.nii.gz",
+                uploads_dir / subject_id / f"{kind_l}.nii.gz",
+                legacy_sessions_dir / subject_id / f"{kind_l}.nii.gz",
+            ]
+            target_path = next((p for p in cands if p.exists()), None)
         elif kind.lower() == "pred":
-            # Check session prediction
-            p1 = SESSIONS_RUNTIME_DIR / subject_id / "prediction.nii.gz"
-            p2 = SESSIONS_DIR / subject_id / "prediction.nii.gz"
-            p3 = subj_dir / "prediction.nii.gz"
-            p4 = subj_dir / f"{subject_id}_pred.nii.gz"
-            p5 = subj_dir / f"{subject_id}_prediction.nii.gz"
-            for cand in [p1, p2, p3, p4, p5]:
-                if cand.exists():
-                    target_path = cand
-                    break
+            # Check C: outputs, C: uploads, legacy sessions, then dataset folder
+            cands = [
+                outputs_dir / subject_id / "prediction.nii.gz",
+                uploads_dir / subject_id / "prediction.nii.gz",
+                legacy_sessions_dir / subject_id / "prediction.nii.gz",
+                root_sessions_dir / subject_id / "prediction.nii.gz",
+                subj_dir / "prediction.nii.gz",
+                subj_dir / f"{subject_id}_pred.nii.gz",
+                subj_dir / f"{subject_id}_prediction.nii.gz",
+            ]
+            target_path = next((p for p in cands if p.exists()), None)
         elif kind.lower() in ["corrected", "annotation"]:
-            # Check active human correction mask
-            p_corr = ANNOTATIONS_BASE / subject_id / "corrected_seg.nii.gz"
-            if p_corr.exists():
-                target_path = p_corr
-            else:
-                # Fallback to prediction or ground truth
-                p_pred1 = SESSIONS_RUNTIME_DIR / subject_id / "prediction.nii.gz"
-                p_pred2 = SESSIONS_DIR / subject_id / "prediction.nii.gz"
-                p_pred3 = subj_dir / "prediction.nii.gz"
-                p_seg1 = subj_dir / f"{subject_id}_seg.nii.gz"
-                p_seg2 = subj_dir / "seg.nii.gz"
-                for cand in [p_pred1, p_pred2, p_pred3, p_seg1, p_seg2]:
-                    if cand.exists():
-                        target_path = cand
-                        break
+            # Check active human correction mask on C: first, then read-only legacy D: annotations
+            corr_cands = [
+                annotations_dir / subject_id / "corrected_seg.nii.gz",
+                legacy_annotations_dir / subject_id / "corrected_seg.nii.gz",
+            ]
+            target_path = next((p for p in corr_cands if p.exists()), None)
+            if target_path is None:
+                fallback_cands = [
+                    outputs_dir / subject_id / "prediction.nii.gz",
+                    uploads_dir / subject_id / "prediction.nii.gz",
+                    legacy_sessions_dir / subject_id / "prediction.nii.gz",
+                    root_sessions_dir / subject_id / "prediction.nii.gz",
+                    subj_dir / "prediction.nii.gz",
+                    subj_dir / f"{subject_id}_seg.nii.gz",
+                    subj_dir / "seg.nii.gz",
+                ]
+                target_path = next((p for p in fallback_cands if p.exists()), None)
         elif kind.lower() in ["original", "orig", "original_prediction"]:
-            p_orig = ANNOTATIONS_BASE / subject_id / "original_seg.nii.gz"
-            if p_orig.exists():
-                target_path = p_orig
-            else:
-                p_pred1 = SESSIONS_RUNTIME_DIR / subject_id / "prediction.nii.gz"
-                p_pred2 = SESSIONS_DIR / subject_id / "prediction.nii.gz"
-                p_pred3 = subj_dir / "prediction.nii.gz"
-                for cand in [p_pred1, p_pred2, p_pred3]:
-                    if cand.exists():
-                        target_path = cand
-                        break
+            orig_cands = [
+                annotations_dir / subject_id / "original_seg.nii.gz",
+                legacy_annotations_dir / subject_id / "original_seg.nii.gz",
+            ]
+            target_path = next((p for p in orig_cands if p.exists()), None)
+            if target_path is None:
+                fallback_cands = [
+                    outputs_dir / subject_id / "prediction.nii.gz",
+                    uploads_dir / subject_id / "prediction.nii.gz",
+                    legacy_sessions_dir / subject_id / "prediction.nii.gz",
+                    root_sessions_dir / subject_id / "prediction.nii.gz",
+                    subj_dir / "prediction.nii.gz",
+                ]
+                target_path = next((p for p in fallback_cands if p.exists()), None)
         elif kind.lower() == "ct":
             p1 = subj_dir / f"{subject_id}_ct.nii.gz"
             p2 = subj_dir / "ct.nii.gz"

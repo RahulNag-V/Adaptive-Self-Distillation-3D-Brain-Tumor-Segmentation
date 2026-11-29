@@ -17,8 +17,16 @@ from typing import Dict, Any, List, Optional, Tuple
 import nibabel as nib
 import numpy as np
 
+from app.config.storage import (
+    VERIFIED_STAGE3_STATS,
+    get_annotations_dir,
+    get_legacy_adaptive_dir,
+    get_project_root,
+)
+from app.utils.nifti_utils import resolve_session_file
+
 # Ensure project root is in sys.path
-PROJECT_ROOT = Path(os.getenv("PROJECT_ROOT", str(Path(__file__).resolve().parents[4])))
+PROJECT_ROOT = get_project_root()
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -28,14 +36,11 @@ from app.services.volume_service import VolumeService
 
 logger = logging.getLogger("neuroseg3d.adaptive.annotation")
 
-ANNOTATIONS_BASE_DIR = BACKEND_DIR / "runtime" / "adaptive" / "annotations"
-ANNOTATIONS_BASE_DIR.mkdir(parents=True, exist_ok=True)
-
 
 class AnnotationService:
     @classmethod
     def _get_patient_annotation_dir(cls, patient_id: str) -> Path:
-        pdir = ANNOTATIONS_BASE_DIR / patient_id
+        pdir = get_annotations_dir() / patient_id
         pdir.mkdir(parents=True, exist_ok=True)
         return pdir
 
@@ -62,13 +67,30 @@ class AnnotationService:
             except Exception as e:
                 logger.warning(f"Could not read existing annotation record for {patient_id}: {e}")
 
+        # Seed from legacy D: annotation directory (read-only) if present on first access
+        legacy_pdir = get_legacy_adaptive_dir() / "annotations" / patient_id
+        legacy_meta = legacy_pdir / "annotation_record.json"
+        if legacy_meta.exists():
+            try:
+                for fname in ("original_seg.nii.gz", "corrected_seg.nii.gz"):
+                    src_f = legacy_pdir / fname
+                    if src_f.exists():
+                        shutil.copyfile(src_f, pdir / fname)
+                shutil.copyfile(legacy_meta, meta_file)
+                with open(meta_file, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception as e:
+                logger.warning(f"Could not seed legacy annotation for {patient_id}: {e}")
+
         # Initialize new record from baseline mask
         subj_dir = VolumeService._find_subject_dir(patient_id)
-        sess_dir = VolumeService._find_session_dir(patient_id)
+        out_sess_dir = VolumeService._find_output_session_dir(patient_id)
 
         source_nii = None
-        if seg_source == "prediction" and sess_dir and (sess_dir / "prediction.nii.gz").exists():
-            source_nii = sess_dir / "prediction.nii.gz"
+        if seg_source == "prediction":
+            source_nii = resolve_session_file(patient_id, "prediction.nii.gz")
+            if source_nii is None and out_sess_dir and (out_sess_dir / "prediction.nii.gz").exists():
+                source_nii = out_sess_dir / "prediction.nii.gz"
         elif subj_dir:
             gt_file = subj_dir / f"{patient_id}_seg.nii.gz"
             if gt_file.exists():
@@ -95,7 +117,7 @@ class AnnotationService:
             "created_at": now,
             "updated_at": now,
             "annotator_id": "system_initial",
-            "model_version": "v1.0.0-adaptive-unetr",
+            "model_version": VERIFIED_STAGE3_STATS["model_id"],
             "total_edits_count": 0,
             "total_voxels_modified": 0,
             "history": [
@@ -472,18 +494,30 @@ class AnnotationService:
 
     @classmethod
     def list_all_annotations(cls) -> List[Dict[str, Any]]:
-        """Lists all annotations with their current lifecycle state and review status."""
-        items = []
-        if not ANNOTATIONS_BASE_DIR.exists():
-            return items
+        """Lists all annotations across C: runtime storage (and read-only legacy D: annotations)."""
+        items_by_id: Dict[str, Dict[str, Any]] = {}
+        c_dir = get_annotations_dir()
+        if c_dir.exists():
+            for pdir in sorted(c_dir.iterdir()):
+                if pdir.is_dir():
+                    meta_file = pdir / "annotation_record.json"
+                    if meta_file.exists():
+                        try:
+                            with open(meta_file, "r", encoding="utf-8") as f:
+                                rec = json.load(f)
+                                items_by_id[pdir.name] = rec
+                        except Exception:
+                            pass
 
-        for pdir in sorted(ANNOTATIONS_BASE_DIR.iterdir()):
-            if pdir.is_dir():
-                meta_file = pdir / "annotation_record.json"
-                if meta_file.exists():
-                    try:
-                        with open(meta_file, "r", encoding="utf-8") as f:
-                            items.append(json.load(f))
-                    except Exception:
-                        pass
-        return items
+        legacy_dir = get_legacy_adaptive_dir() / "annotations"
+        if legacy_dir.exists():
+            for pdir in sorted(legacy_dir.iterdir()):
+                if pdir.is_dir() and pdir.name not in items_by_id:
+                    meta_file = pdir / "annotation_record.json"
+                    if meta_file.exists():
+                        try:
+                            with open(meta_file, "r", encoding="utf-8") as f:
+                                items_by_id[pdir.name] = json.load(f)
+                        except Exception:
+                            pass
+        return [items_by_id[k] for k in sorted(items_by_id)]

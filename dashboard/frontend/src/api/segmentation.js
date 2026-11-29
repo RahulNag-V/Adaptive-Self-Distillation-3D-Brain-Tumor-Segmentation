@@ -4,6 +4,7 @@
  */
 
 import { request, API_BASE_URL } from './client';
+import sessionCache from '../utils/sessionCache';
 
 /**
  * Checks server health status and model checkpoint readiness.
@@ -11,6 +12,22 @@ import { request, API_BASE_URL } from './client';
  */
 export async function checkHealth() {
   return request('/api/health');
+}
+
+/**
+ * Checks deep readiness including checkpoint availability and CUDA/model status.
+ * Returns parsed JSON even when HTTP 503 degraded so callers can inspect `error`.
+ * GET /api/ready
+ */
+export async function checkReady() {
+  const res = await fetch(`${API_BASE_URL}/api/ready`);
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = { status: res.ok ? 'ready' : 'degraded', error: `HTTP ${res.status}` };
+  }
+  return { ok: res.ok, httpStatus: res.status, ...data };
 }
 
 /**
@@ -178,4 +195,73 @@ export async function getPatientTumorMesh(patientId, segSource = 'ground_truth',
     url += `&confidence_threshold=${encodeURIComponent(confidenceThreshold)}`;
   }
   return request(url);
+}
+
+/**
+ * Pre-warms session resources (volumetric burden, metadata, and 3D meshes)
+ * concurrently during the upload/segmentation preparation window.
+ */
+export async function preloadSessionAnalysis(sessionId, segSource = 'prediction', confidenceThreshold = 0.90) {
+  if (!sessionId) return null;
+  sessionCache.setActiveSession(sessionId);
+
+  const tasks = [];
+
+  // 1. Preload Volumetric Burden
+  if (!sessionCache.hasBurden(sessionId, segSource, confidenceThreshold)) {
+    tasks.push(
+      getPatientTumorBurden(sessionId, segSource, confidenceThreshold)
+        .then((burden) => {
+          if (burden && burden.success) {
+            sessionCache.setBurden(sessionId, segSource, confidenceThreshold, burden);
+          }
+          return burden;
+        })
+        .catch((err) => {
+          console.warn('Preload burden warning:', err);
+          return null;
+        })
+    );
+  }
+
+  // 2. Preload Patient Metadata
+  if (!sessionCache.getMetadata(sessionId)) {
+    tasks.push(
+      getPatientMetadata(sessionId)
+        .then((meta) => {
+          if (meta) {
+            sessionCache.setMetadata(sessionId, meta);
+          }
+          return meta;
+        })
+        .catch((err) => {
+          console.warn('Preload metadata warning:', err);
+          return null;
+        })
+    );
+  }
+
+  // 3. Preload 3D Meshes
+  if (!sessionCache.getMeshData(sessionId, segSource)) {
+    tasks.push(
+      getPatientTumorMesh(sessionId, segSource, confidenceThreshold)
+        .then((mesh) => {
+          if (mesh && mesh.has_mesh) {
+            sessionCache.setMeshData(sessionId, segSource, mesh);
+          }
+          return mesh;
+        })
+        .catch((err) => {
+          console.warn('Preload mesh warning:', err);
+          return null;
+        })
+    );
+  }
+
+  await Promise.allSettled(tasks);
+  return {
+    burden: sessionCache.getBurden(sessionId, segSource, confidenceThreshold),
+    metadata: sessionCache.getMetadata(sessionId),
+    mesh: sessionCache.getMeshData(sessionId, segSource),
+  };
 }
