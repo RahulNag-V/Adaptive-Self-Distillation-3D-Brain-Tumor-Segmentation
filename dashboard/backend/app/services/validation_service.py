@@ -68,8 +68,11 @@ class ValidationService:
         # Otherwise evaluate as Multimodal Brain MRI
         mod_map: Dict[str, Path] = {}
         for req in REQUIRED_MODALITIES:
+            aliases = {req.upper()}
+            if req == "T1ce":
+                aliases.add("T1C")
             for k, v in session_files.items():
-                if k.upper() == req.upper():
+                if k.upper() in aliases:
                     mod_map[req] = v
                     break
 

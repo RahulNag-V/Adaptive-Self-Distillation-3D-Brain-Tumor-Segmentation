@@ -14,6 +14,8 @@ import {
   ExternalLink,
   ArrowLeft,
   Printer,
+  Download,
+  Loader2,
   Info,
   CheckCircle2,
   HardDrive,
@@ -25,6 +27,8 @@ import {
   Layers
 } from 'lucide-react';
 import { smoothScrollToTop } from '../utils/motion';
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 
 /**
  * SecurityPrivacyPage
@@ -48,10 +52,56 @@ export default function SecurityPrivacyPage({ onNavigate }) {
     clinicalUse: true,
     governance: false,
   });
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const [isPrintingAll, setIsPrintingAll] = useState(false);
 
   useEffect(() => {
     smoothScrollToTop();
   }, []);
+
+  useEffect(() => {
+    const handleBeforePrint = () => setIsPrintingAll(true);
+    const handleAfterPrint = () => setIsPrintingAll(false);
+    window.addEventListener('beforeprint', handleBeforePrint);
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', handleBeforePrint);
+      window.removeEventListener('afterprint', handleAfterPrint);
+    };
+  }, []);
+
+  const handleDownloadPdf = async () => {
+    if (isDownloadingPdf) return;
+    setIsDownloadingPdf(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/security-policy/pdf`);
+      if (!response.ok) {
+        throw new Error(`Failed to generate PDF (${response.status})`);
+      }
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Neuro-Resonence-AI-Privacy-Clinical-Security-Policy.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Privacy policy PDF download failed:', err);
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
+
+  const handlePrintDocument = () => {
+    setIsPrintingAll(true);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        window.print();
+      }, 60);
+    });
+  };
 
   const toggleSection = (sectionKey) => {
     setExpandedSections((prev) => ({
@@ -94,7 +144,27 @@ export default function SecurityPrivacyPage({ onNavigate }) {
   };
 
   return (
-    <div className="max-w-[1120px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8 font-sans text-[#111827] select-text">
+    <div className="nrai-security-policy-root max-w-[1120px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8 font-sans text-[#111827] select-text">
+      <style>{`
+        @media print {
+          @page {
+            size: A4;
+            margin: 14mm;
+          }
+          .nrai-security-policy-root {
+            max-width: 100% !important;
+            padding: 0 !important;
+            font-family: "Times New Roman", Times, serif !important;
+            color: #111827 !important;
+          }
+          .nrai-security-policy-root article,
+          .nrai-security-policy-root header,
+          .nrai-security-policy-root table {
+            break-inside: avoid;
+            page-break-inside: avoid;
+          }
+        }
+      `}</style>
       
       {/* ========================================================
           1. NAVIGATION BAR & DOCUMENT CONTEXT (FROSTED GLASS)
@@ -122,7 +192,21 @@ export default function SecurityPrivacyPage({ onNavigate }) {
           </span>
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={handleDownloadPdf}
+            disabled={isDownloadingPdf}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/30 hover:bg-white/50 backdrop-blur-md border border-[#111111]/20 text-[#103B5C] text-[11px] font-semibold transition-all cursor-pointer disabled:opacity-60 print:hidden"
+            title="Download Complete Privacy & Clinical Security Policy as A4 PDF"
+          >
+            {isDownloadingPdf ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            <span className="hidden sm:inline">{isDownloadingPdf ? 'Generating...' : 'Download PDF'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handlePrintDocument}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/30 hover:bg-white/50 backdrop-blur-md border border-[#111111]/20 text-[#103B5C] text-[11px] font-semibold transition-all cursor-pointer print:hidden"
             title="Print or Save Policy Documentation as PDF"
           >
@@ -376,7 +460,7 @@ export default function SecurityPrivacyPage({ onNavigate }) {
             />
           </button>
 
-          {expandedSections.dataHandling && (
+          {(expandedSections.dataHandling || isPrintingAll) && (
             <div className="px-5 sm:px-6 pb-6 pt-4 text-xs text-[#25313D] dark:text-[#E2E8F0] space-y-4 leading-relaxed bg-white/15 dark:bg-[#0B253A]/15 backdrop-blur-xs">
               <p>
                 Neuro Resonence AI is engineered specifically to process 3D multi-parametric Magnetic Resonance Imaging (mpMRI) datasets. The system strictly processes structural volume files conforming to the NIfTI-1 data standard.
@@ -469,7 +553,7 @@ export default function SecurityPrivacyPage({ onNavigate }) {
             />
           </button>
 
-          {expandedSections.deIdentification && (
+          {(expandedSections.deIdentification || isPrintingAll) && (
             <div className="px-5 sm:px-6 pb-6 pt-4 text-xs text-[#25313D] dark:text-[#E2E8F0] space-y-4 leading-relaxed bg-white/15 dark:bg-[#0B253A]/15 backdrop-blur-xs">
               <p>
                 Protection of patient privacy begins before file upload. Neuro Resonence AI is designed specifically for de-identified research volumes:
@@ -547,7 +631,7 @@ export default function SecurityPrivacyPage({ onNavigate }) {
             />
           </button>
 
-          {expandedSections.encryption && (
+          {(expandedSections.encryption || isPrintingAll) && (
             <div className="px-5 sm:px-6 pb-6 pt-4 text-xs text-[#25313D] dark:text-[#E2E8F0] space-y-4 leading-relaxed bg-white/15 dark:bg-[#0B253A]/15 backdrop-blur-xs">
               <p>
                 Neuro Resonence AI implements defense-in-depth engineering practices to protect system state and data integrity:
@@ -643,7 +727,7 @@ export default function SecurityPrivacyPage({ onNavigate }) {
             />
           </button>
 
-          {expandedSections.rbac && (
+          {(expandedSections.rbac || isPrintingAll) && (
             <div className="px-5 sm:px-6 pb-6 pt-4 text-xs text-[#25313D] dark:text-[#E2E8F0] space-y-4 leading-relaxed bg-white/15 dark:bg-[#0B253A]/15 backdrop-blur-xs">
               <p>
                 Neuro Resonence AI establishes structured operational roles for multi-disciplinary clinical environments:
@@ -675,7 +759,7 @@ export default function SecurityPrivacyPage({ onNavigate }) {
                     <tr className="hover:bg-white/20 transition-colors">
                       <td className="py-2 px-3 font-semibold text-[#103B5C] dark:text-teal-300">Tier 3 · Administrator</td>
                       <td className="py-2 px-3">Medical Physics / IT Specialist</td>
-                      <td className="py-2 px-3">Workstation calibration, voice engine sensitivity, model checkpoint reloading, runtime cache clearing</td>
+                      <td className="py-2 px-3">Workstation calibration, display preferences, model checkpoint reloading, runtime cache clearing</td>
                       <td className="py-2 px-3 text-[#64748B]">Workstation system settings only</td>
                     </tr>
                   </tbody>
@@ -733,7 +817,7 @@ export default function SecurityPrivacyPage({ onNavigate }) {
             />
           </button>
 
-          {expandedSections.retention && (
+          {(expandedSections.retention || isPrintingAll) && (
             <div className="px-5 sm:px-6 pb-6 pt-4 text-xs text-[#25313D] dark:text-[#E2E8F0] space-y-4 leading-relaxed bg-white/15 dark:bg-[#0B253A]/15 backdrop-blur-xs">
               <p>
                 Neuro Resonence AI adheres to a minimal persistence principle:
@@ -818,7 +902,7 @@ export default function SecurityPrivacyPage({ onNavigate }) {
             />
           </button>
 
-          {expandedSections.standards && (
+          {(expandedSections.standards || isPrintingAll) && (
             <div className="px-5 sm:px-6 pb-6 pt-4 text-xs text-[#25313D] dark:text-[#E2E8F0] space-y-4 leading-relaxed bg-white/15 dark:bg-[#0B253A]/15 backdrop-blur-xs">
               <p>
                 To support research integrity and hospital IT evaluations, the platform architecture aligns with leading health data governance frameworks:
@@ -897,7 +981,7 @@ export default function SecurityPrivacyPage({ onNavigate }) {
             />
           </button>
 
-          {expandedSections.clinicalUse && (
+          {(expandedSections.clinicalUse || isPrintingAll) && (
             <div className="px-5 sm:px-6 pb-6 pt-4 text-xs text-amber-950 dark:text-amber-100 space-y-3.5 leading-relaxed bg-white/15 dark:bg-[#0B253A]/15 backdrop-blur-xs">
               <p className="font-medium">
                 Neuro Resonence AI is an investigational software platform designed for clinical research, self-distillation algorithm benchmarking, and multi-parametric visualization.
@@ -970,7 +1054,7 @@ export default function SecurityPrivacyPage({ onNavigate }) {
             />
           </button>
 
-          {expandedSections.governance && (
+          {(expandedSections.governance || isPrintingAll) && (
             <div className="px-5 sm:px-6 pb-6 pt-4 text-xs text-[#25313D] dark:text-[#E2E8F0] space-y-4 leading-relaxed bg-white/15 dark:bg-[#0B253A]/15 backdrop-blur-xs">
               <p>
                 For institutional inquiries regarding security architecture, algorithmic validation protocols, or clinical research collaboration agreements:

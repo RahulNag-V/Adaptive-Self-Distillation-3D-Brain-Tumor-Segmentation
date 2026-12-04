@@ -800,6 +800,7 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
                   <div className="mt-4 pt-3 border-t border-[#111111]/20 flex items-center justify-between">
                     <input
                       type="file"
+                      aria-label={`Upload ${id.toUpperCase()} MRI NIfTI file`}
                       ref={mriInputRefs[id]}
                       accept=".nii,.nii.gz"
                       onChange={(e) => handleMriSelect(id, e)}
@@ -893,6 +894,7 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
               <div className="flex items-center gap-2 shrink-0">
                 <input
                   type="file"
+                  aria-label="Upload CT NIfTI or DICOM file"
                   ref={ctInputRef}
                   accept=".nii,.nii.gz,.dcm,.zip"
                   onChange={handleCtSelect}
@@ -939,6 +941,7 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
           <div className="flex items-center gap-2 shrink-0">
             <input
               type="file"
+              aria-label="Upload optional ground truth segmentation mask"
               ref={selectedModality === 'mri' ? mriInputRefs.seg : ctSegInputRef}
               accept=".nii,.nii.gz"
               onChange={(e) => selectedModality === 'mri' ? handleMriSelect('seg', e) : setCtSegFile(e.target.files[0] ? { file: e.target.files[0], name: e.target.files[0].name, size: (e.target.files[0].size / 1048576).toFixed(2) + ' MB' } : null)}

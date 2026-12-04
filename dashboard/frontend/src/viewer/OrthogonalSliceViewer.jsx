@@ -115,6 +115,8 @@ export default function OrthogonalSliceViewer({
   externalZoom = null,
   externalPan = null,
   confidenceThreshold = 0.90,
+  showAnatomicalRegions = false,
+  anatomicalOverlayUrl = null,
 }) {
   const containerRef = useRef(null);
   const viewportRef = useRef(null);
@@ -582,6 +584,25 @@ export default function OrthogonalSliceViewer({
             <div className="w-full h-full flex items-center justify-center text-xs text-[#8496AC] font-mono">
               Loading MRI slice...
             </div>
+          )}
+
+          {/* Optional Registered Anatomical Region 2D Overlay */}
+          {showAnatomicalRegions && anatomicalOverlayUrl && imgLoaded && (
+            <img
+              src={anatomicalOverlayUrl}
+              alt={`${plane} anatomical region overlay`}
+              style={{
+                width: `${baseWidth}px`,
+                height: `${baseHeight}px`,
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                zIndex: 12,
+                pointerEvents: 'none',
+                imageRendering: 'pixelated',
+              }}
+              draggable={false}
+            />
           )}
 
           {/* Interactive Segmentation Paint Canvas */}

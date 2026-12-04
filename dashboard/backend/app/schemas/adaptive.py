@@ -24,6 +24,8 @@ class ModelRegistryStatus(str, Enum):
     APPROVED = "Approved"
     REJECTED = "Rejected"
     ARCHIVED = "Archived"
+    BLOCKED = "Blocked"
+    NOT_VALIDATED = "Not Validated"
 
 
 class VoxelEditStroke(BaseModel):

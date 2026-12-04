@@ -1,0 +1,333 @@
+/* Neuro Resonence AI — Nexus 3D Split-Screen Authentication Modal (Deep Mint + Times New Roman) */
+.nrai-auth-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(9, 43, 71, 0.58);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: nraiFadeIn 180ms ease-out;
+}
+
+.nrai-auth-modal {
+  width: 100%;
+  max-width: 1120px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #111111;
+  border-radius: 16px;
+  box-shadow: 0 22px 52px rgba(9, 43, 71, 0.28);
+  font-family: "Times New Roman", Times, serif;
+  perspective: 1800px;
+  animation: nraiScaleIn 200ms ease-out;
+}
+
+.nrai-book-stage {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.nrai-page-crease {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  background: linear-gradient(
+    to right,
+    rgba(9, 43, 71, 0) 42%,
+    rgba(9, 43, 71, 0.14) 50%,
+    rgba(9, 43, 71, 0) 58%
+  );
+}
+
+.nrai-nexus-shell {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+@media (min-width: 768px) {
+  .nrai-nexus-shell {
+    grid-template-columns: 1.08fr 0.92fr;
+  }
+}
+
+.nrai-nexus-left {
+  position: relative;
+  min-height: 540px;
+  background: #e2f7f2;
+  background-image:
+    linear-gradient(to right, rgba(16, 59, 92, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 59, 92, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  border-right: 1px solid #111111;
+  overflow: hidden;
+}
+
+.nrai-nexus-orbital-right {
+  border-right: none;
+  border-left: 1px solid #111111;
+}
+
+.nrai-nexus-right {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  min-width: 0;
+}
+
+.nrai-auth-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background: #e2f7f2;
+  border-bottom: 1px solid #111111;
+}
+
+.nrai-auth-reason {
+  padding: 0.7rem 1.5rem;
+  background: #f4fcfa;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.16);
+  font-size: 0.8125rem;
+  color: #103b5c;
+  line-height: 1.4;
+}
+
+.nrai-auth-body {
+  padding: 0;
+  background: #ffffff;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.nrai-auth-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  border: 1px solid #111111;
+  background: #ffffff;
+  color: #103b5c;
+  cursor: pointer;
+}
+
+.nrai-auth-close:hover {
+  background: #d1f2ea;
+}
+
+/* Locally scoped Clerk SignIn / SignUp unification (no card-inside-card) */
+.nrai-auth-body .cl-rootBox,
+.nrai-auth-body .cl-signIn-root,
+.nrai-auth-body .cl-signUp-root {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.nrai-auth-body .cl-cardBox {
+  width: 100% !important;
+  max-width: 100% !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+}
+
+.nrai-auth-body .cl-card {
+  width: 100% !important;
+  padding: 24px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+  gap: 16px !important;
+}
+
+.nrai-auth-body .cl-headerTitle {
+  font-family: "Times New Roman", Times, serif !important;
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  color: #103b5c !important;
+  text-align: center !important;
+}
+
+.nrai-auth-body .cl-headerSubtitle {
+  font-family: "Times New Roman", Times, serif !important;
+  font-size: 0.875rem !important;
+  color: #475569 !important;
+  text-align: center !important;
+  line-height: 1.45 !important;
+}
+
+.nrai-auth-body .cl-socialButtonsBlockButton {
+  width: 100% !important;
+  min-height: 42px !important;
+  padding: 10px 14px !important;
+  background: #ffffff !important;
+  border: 1px solid #111111 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: #111827 !important;
+  font-family: "Times New Roman", Times, serif !important;
+  transition: background-color 140ms ease, transform 140ms ease !important;
+}
+
+.nrai-auth-body .cl-socialButtonsBlockButton:hover {
+  background: #f4fcfa !important;
+  transform: translateY(-1px);
+}
+
+.nrai-auth-body .cl-lastAuthenticationStrategyBadge {
+  top: -9px !important;
+  right: 12px !important;
+  background: #e2f7f2 !important;
+  color: #103b5c !important;
+  border: 1px solid #111111 !important;
+  font-family: "Times New Roman", Times, serif !important;
+  font-weight: 700 !important;
+}
+
+.nrai-auth-body .cl-formFieldLabel {
+  font-family: "Times New Roman", Times, serif !important;
+  font-weight: 700 !important;
+  font-size: 0.875rem !important;
+  color: #103b5c !important;
+}
+
+.nrai-auth-body .cl-formFieldInput,
+.nrai-auth-body .cl-otpCodeFieldInput {
+  border: 1px solid #111111 !important;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+  min-height: 42px !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+  color: #111827 !important;
+  font-family: "Times New Roman", Times, serif !important;
+}
+
+.nrai-auth-body .cl-formFieldInput:focus,
+.nrai-auth-body .cl-otpCodeFieldInput:focus {
+  outline: 2px solid #103b5c !important;
+  outline-offset: 1px !important;
+}
+
+.nrai-auth-body .cl-formButtonPrimary {
+  width: 100% !important;
+  min-height: 42px !important;
+  margin-top: 4px !important;
+  background: #103b5c !important;
+  background-image: none !important;
+  border: 1px solid #111111 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  font-family: "Times New Roman", Times, serif !important;
+  font-weight: 700 !important;
+  transition: background-color 140ms ease, transform 140ms ease !important;
+}
+
+.nrai-auth-body .cl-formButtonPrimary:hover {
+  background: #0c2c45 !important;
+  transform: translateY(-1px);
+}
+
+.nrai-auth-body .cl-footer {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 14px 24px !important;
+  background: #f4fcfa !important;
+  background-image: none !important;
+  border-top: 1px solid rgba(17, 17, 17, 0.16) !important;
+}
+
+.nrai-auth-body .cl-footerActionLink {
+  color: #103b5c !important;
+  font-weight: 700 !important;
+}
+
+@media (max-width: 767px) {
+  .nrai-auth-modal {
+    max-width: 440px;
+  }
+  .nrai-auth-body .cl-card {
+    padding: 20px !important;
+  }
+  .nrai-auth-body .cl-footer {
+    padding: 12px 20px !important;
+  }
+}
+
+@keyframes nraiFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nraiScaleIn {
+  from { opacity: 0; transform: scale(0.97) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.nrai-pw-checklist {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-family: "Times New Roman", Times, serif;
+}
+
+.nrai-pw-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nrai-pw-rule {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #64748b;
+  transition: color 140ms ease;
+}
+
+.nrai-pw-rule.is-satisfied {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.nrai-pw-rule svg {
+  flex-shrink: 0;
+}
+
+.nrai-pw-error {
+  margin: 6px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid #fecaca;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b91c1c;
+}

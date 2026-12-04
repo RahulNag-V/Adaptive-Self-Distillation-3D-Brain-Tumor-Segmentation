@@ -83,10 +83,19 @@ export default function WorkspaceAccordions({
   onSagittalChange,
   activeAnalysisTab: externalActiveAnalysisTab,
   onActiveAnalysisTabChange,
+  openAccordion,
+  onToggleAccordion,
 }) {
-  // Accordion Expand/Collapse States (FAQ-style independent toggles)
-  const [accordion1Open, setAccordion1Open] = useState(true);
-  const [accordion2Open, setAccordion2Open] = useState(true);
+  // Accordion Expand/Collapse States (mutually exclusive when controlled by parent)
+  const [internalAccordion1Open, setInternalAccordion1Open] = useState(true);
+  const [internalAccordion2Open, setInternalAccordion2Open] = useState(false);
+
+  const accordion1Open = openAccordion !== undefined ? openAccordion === 'controls' : internalAccordion1Open;
+  const accordion2Open = openAccordion !== undefined ? openAccordion === 'volumetrics' : internalAccordion2Open;
+  const toggleAccordion1 = () =>
+    onToggleAccordion ? onToggleAccordion('controls') : setInternalAccordion1Open((prev) => !prev);
+  const toggleAccordion2 = () =>
+    onToggleAccordion ? onToggleAccordion('volumetrics') : setInternalAccordion2Open((prev) => !prev);
 
   // Accordion 2 Inner Tabs: 'burden' | 'coords' | 'layers'
   const [internalActiveAnalysisTab, setInternalActiveAnalysisTab] = useState('burden');
@@ -124,16 +133,19 @@ export default function WorkspaceAccordions({
   const isValidationCase = selectedPatientObj?.is_validation;
 
   return (
-    <div className="flex flex-col gap-2.5 w-full select-none">
+    <div className={openAccordion !== undefined ? 'contents select-none' : 'flex flex-col gap-2.5 w-full select-none'}>
       
       {/* ============================================================== */}
       {/* ACCORDION 1: CASE & VISUALIZATION CONTROLS                     */}
       {/* ============================================================== */}
-      <div className="rounded-xl border border-[#111111]/35 dark:border-white/20 bg-transparent shadow-xs overflow-hidden transition-all duration-200">
+      <div
+        className="rounded-xl border border-[#111111]/35 dark:border-white/20 bg-transparent shadow-xs overflow-hidden transition-all duration-200 shrink-0"
+        style={{ order: accordion1Open ? 2 : 1 }}
+      >
         {/* Accordion 1 Header Button (Highlighted with mint surface, dark navy text, and teal accent) */}
         <button
           type="button"
-          onClick={() => setAccordion1Open((prev) => !prev)}
+          onClick={toggleAccordion1}
           aria-expanded={accordion1Open}
           className="w-full flex items-center justify-between px-3.5 py-3 text-left font-extrabold text-xs uppercase tracking-wider text-[#0A2540] dark:text-[#E2F7F2] font-mono bg-[#E2F7F2]/80 hover:bg-[#D4F3EB] dark:bg-[#0E3547]/80 dark:hover:bg-[#124259] transition-colors cursor-pointer group border-b border-[#399DBA]/25"
         >
@@ -198,6 +210,7 @@ export default function WorkspaceAccordions({
                             <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2 top-1/2 -translate-y-1/2" />
                             <input
                               type="text"
+                              aria-label="Filter BraTS patient case"
                               value={caseSearch}
                               onChange={(e) => setCaseSearch(e.target.value)}
                               placeholder="Filter BraTS case..."
@@ -298,19 +311,19 @@ export default function WorkspaceAccordions({
                     </span>
                     <span className="text-[9px] text-[#64748B]">Click view to promote</span>
                   </div>
-                  <div className="grid grid-cols-5 gap-1">
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-1">
                     {[
                       { id: 'quad', label: 'Quad', icon: Grid },
                       { id: '3d', label: '3D', icon: Box },
                       { id: 'axial', label: 'Axial' },
-                      { id: 'coronal', label: 'Coron' },
-                      { id: 'sagittal', label: 'Sagit' },
+                      { id: 'coronal', label: 'Coronal' },
+                      { id: 'sagittal', label: 'Sagittal' },
                     ].map(({ id, label, icon: Icon }) => (
                       <button
                         key={id}
                         type="button"
                         onClick={() => onSelectView && onSelectView(id)}
-                        className={`py-1 rounded-lg text-center text-[10px] font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                        className={`py-1 px-1 rounded-lg text-center text-[10px] font-bold transition-all flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
                           activeView === id
                             ? 'bg-[#103B5C] text-white shadow-xs'
                             : 'bg-transparent hover:bg-black/5 text-slate-800 hover:text-[#103B5C] border border-[#111111]/25'
@@ -515,6 +528,7 @@ export default function WorkspaceAccordions({
                     </div>
                     <input
                       type="range"
+                      aria-label="Segmentation Mask Opacity"
                       min="0.1"
                       max="1.0"
                       step="0.05"
@@ -680,30 +694,32 @@ export default function WorkspaceAccordions({
       {/* ============================================================== */}
       {/* ACCORDION 2: VOLUMETRICS & ANALYSIS                            */}
       {/* ============================================================== */}
-      <VolumetricsAnalysisPanel
-        patientId={selectedPatientId}
-        segSource={segSource}
-        confidenceThreshold={confidenceThreshold}
-        activeMriModality={activeMriModality}
-        axialSlice={axialSlice}
-        coronalSlice={coronalSlice}
-        sagittalSlice={sagittalSlice}
-        dimensions={dimensions}
-        onAxialChange={onAxialChange}
-        onCoronalChange={onCoronalChange}
-        onSagittalChange={onSagittalChange}
-        subregions={subregions}
-        onToggleSubregion={onToggleSubregion}
-        layers={layers}
-        onToggleLayer={onToggleLayer}
-        opacity={opacity}
-        onChangeOpacity={onChangeOpacity}
-        activeTab={activeAnalysisTab}
-        onTabChange={setActiveAnalysisTab}
-        isOpen={accordion2Open}
-        onToggleOpen={() => setAccordion2Open((prev) => !prev)}
-        isFullscreen={false}
-      />
+      <div className="w-full shrink-0" style={{ order: accordion2Open ? 2 : 1 }}>
+        <VolumetricsAnalysisPanel
+          patientId={selectedPatientId}
+          segSource={segSource}
+          confidenceThreshold={confidenceThreshold}
+          activeMriModality={activeMriModality}
+          axialSlice={axialSlice}
+          coronalSlice={coronalSlice}
+          sagittalSlice={sagittalSlice}
+          dimensions={dimensions}
+          onAxialChange={onAxialChange}
+          onCoronalChange={onCoronalChange}
+          onSagittalChange={onSagittalChange}
+          subregions={subregions}
+          onToggleSubregion={onToggleSubregion}
+          layers={layers}
+          onToggleLayer={onToggleLayer}
+          opacity={opacity}
+          onChangeOpacity={onChangeOpacity}
+          activeTab={activeAnalysisTab}
+          onTabChange={setActiveAnalysisTab}
+          isOpen={accordion2Open}
+          onToggleOpen={toggleAccordion2}
+          isFullscreen={false}
+        />
+      </div>
 
     </div>
   );

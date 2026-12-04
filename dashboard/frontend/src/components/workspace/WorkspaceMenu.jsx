@@ -12,9 +12,15 @@ import {
   RefreshCw,
   Settings,
   Info,
-  HelpCircle
+  HelpCircle,
+  LogIn,
+  LogOut,
+  UserCheck
 } from 'lucide-react';
 import { useServerStatus } from '../../hooks/useServerStatus';
+import { useAuthentication } from '../../authentication/AuthenticationContext';
+import { useClinicalProfile } from '../../profile/ProfileContext';
+import ProfileAvatar from '../../profile/ProfileAvatar';
 import {
   Curve,
   NavLinkLetterText,
@@ -62,6 +68,8 @@ export default function WorkspaceMenu({
   const previouslyFocusedElementRef = useRef(null);
   const [hoveredId, setHoveredId] = useState(null);
   const { status: serverStatus, modelUnavailable, healthData } = useServerStatus();
+  const { isSignedIn, user, openAuthModal, signOut } = useAuthentication();
+  const { profile, openProfileModal } = useClinicalProfile();
 
   // Determine theme color for seamless SVG curve fill
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -285,8 +293,67 @@ export default function WorkspaceMenu({
               ))}
             </div>
 
-            {/* Bottom Engine Telemetry Footer */}
-            <div className="p-2.5 border-t border-[#111111]/20 dark:border-white/10 bg-white/60 dark:bg-black/20 shrink-0 z-10">
+            {/* Bottom Account & Engine Telemetry Footer */}
+            <div className="p-2.5 border-t border-[#111111]/20 dark:border-white/10 bg-white/60 dark:bg-black/20 shrink-0 z-10 space-y-2">
+              {/* Account / Clinical Profile Section inside existing navigation dropdown */}
+              <div className="p-2 rounded-xl bg-white/90 dark:bg-white/10 border border-[#111111]/25 dark:border-white/15 text-xs">
+                {!isSignedIn ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      openAuthModal();
+                    }}
+                    className="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg bg-[#103B5C] hover:bg-[#0c2c45] text-white font-bold text-xs border border-[#111111] transition-all cursor-pointer"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Sign in / Create account</span>
+                  </button>
+                ) : (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <ProfileAvatar
+                        imageUrl={profile?.image_url || user?.imageUrl}
+                        name={profile?.full_name || user?.fullName}
+                        size="sm"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[11px] font-bold text-[#103B5C] dark:text-slate-100 truncate">
+                          {profile?.display_name || profile?.full_name || user?.fullName}
+                        </div>
+                        <div className="text-[9.5px] text-[#64748B] dark:text-slate-400 truncate">
+                          {profile?.designation || user?.email || 'Professional Healthcare Workspace'}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          openProfileModal();
+                        }}
+                        className="flex-1 inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg bg-[#E2F7F2] hover:bg-[#D1F2EA] text-[#103B5C] font-bold text-[11px] border border-[#111111]/40 cursor-pointer"
+                      >
+                        <UserCheck className="w-3 h-3" />
+                        <span>Doctor &amp; Hospital Profile</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          onClose();
+                          await signOut();
+                        }}
+                        className="inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg bg-white hover:bg-red-50 text-red-700 font-bold text-[11px] border border-[#111111]/30 cursor-pointer"
+                      >
+                        <LogOut className="w-3 h-3" />
+                        <span>Sign out</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="p-2 rounded-xl bg-black/5 dark:bg-white/5 border border-[#111111]/10 dark:border-white/10 text-xs flex items-center justify-between">
                 <div className="flex items-center gap-2 min-w-0">
                   <Cpu className="w-3.5 h-3.5 text-[#103B5C] dark:text-cyan-400 shrink-0" />

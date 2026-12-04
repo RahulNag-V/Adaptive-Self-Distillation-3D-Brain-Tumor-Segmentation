@@ -811,6 +811,41 @@ body.workspace-fullscreen-active #neurovision-main-scroll {
   background: rgba(152, 217, 206, 0.5) !important;
 }
 
+.workspace-accordion-scroll {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(16, 59, 92, 0.25) transparent !important;
+}
+
+.workspace-accordion-scroll::-webkit-scrollbar {
+  width: 5px !important;
+  display: block !important;
+}
+
+.workspace-accordion-scroll::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+.workspace-accordion-scroll::-webkit-scrollbar-thumb {
+  background: rgba(16, 59, 92, 0.22) !important;
+  border-radius: 9999px !important;
+}
+
+.workspace-accordion-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 59, 92, 0.45) !important;
+}
+
+.dark .workspace-accordion-scroll {
+  scrollbar-color: rgba(152, 217, 206, 0.3) transparent !important;
+}
+
+.dark .workspace-accordion-scroll::-webkit-scrollbar-thumb {
+  background: rgba(152, 217, 206, 0.25) !important;
+}
+
+.dark .workspace-accordion-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(152, 217, 206, 0.5) !important;
+}
+
 /* ==========================================================================
    CLINICAL REPORT & DOCUMENT PRINT MEDIA STYLES
    Hides navigation bars, toolbars, buttons, and restores clean paper layout
@@ -833,14 +868,16 @@ body.workspace-fullscreen-active #neurovision-main-scroll {
     margin: 0 !important;
   }
 
-  /* 2. Reset outer application viewport wrappers for natural paper flow */
+  /* 2. Reset outer application viewport wrappers for natural multipage paper flow */
   html,
   body,
   #root,
   .h-screen,
   #neurovision-main-scroll {
+    display: block !important;
     height: auto !important;
     min-height: auto !important;
+    max-height: none !important;
     overflow: visible !important;
     padding-top: 0 !important;
     margin-top: 0 !important;
@@ -858,10 +895,10 @@ body.workspace-fullscreen-active #neurovision-main-scroll {
     background-image: none !important;
   }
 
-  /* 4. Configure print paper margins */
+  /* 4. Configure print paper margins (A4 multipage) */
   @page {
-    margin: 10mm 12mm 12mm 12mm;
-    size: auto;
+    margin: 12mm;
+    size: A4;
   }
 }
 

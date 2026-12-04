@@ -1,33 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Stethoscope,
-  FlaskConical,
-  Settings,
-  ChevronDown,
-  Box,
-  UploadCloud,
-  CheckCircle2,
-  Image as ImageIcon,
   FileText,
-  Cpu,
-  Activity,
-  RefreshCw,
-  Info,
-  HelpCircle,
   ArrowRight,
   ArrowUpRight,
   Sparkles,
-  ShieldCheck
 } from 'lucide-react';
 import InteractiveBrainHero from '../components/InteractiveBrainHero';
 import InteractiveCancerCell from '../components/InteractiveCancerCell';
-import AnimatedDropdown from '../components/ui/animated-dropdown';
 import { GlyphBackground } from '../components/ui/backgrounds-glyph';
 import { ClinicalProfileDropdown } from '../components/ui/clinical-profile-dropdown';
 import HandwritingText from '../components/ui/handwriting-text';
-
-// Research Paper Benchmark Link (U-Net biomedical image segmentation benchmark reference)
-const RESEARCH_PAPER_URL = "https://arxiv.org/abs/1505.04597";
 
 // GitHub SVG Logo Icon matching screenshot
 function GithubIcon({ className = 'w-5 h-5' }) {
@@ -37,43 +19,6 @@ function GithubIcon({ className = 'w-5 h-5' }) {
     </svg>
   );
 }
-
-// Navigation Dropdown Definitions mapped to existing routes
-const NAV_CATEGORIES = [
-  {
-    id: 'clinical',
-    title: 'CLINICAL WORKSPACE',
-    icon: Stethoscope,
-    items: [
-      { id: 'viewer', label: '3D Brain Viewer', icon: Box, desc: 'Synchronized multiplanar MPR & 3D mesh' },
-      { id: 'upload', label: 'AI Segmentation', icon: UploadCloud, desc: 'Multimodal NIfTI scan ingestion' },
-      { id: 'results', label: 'Segmentation Results', icon: CheckCircle2, desc: 'Volumetric burden & validation' },
-      { id: 'classify', label: '2D Slice Pathology', icon: ImageIcon, desc: 'Histopathological classification' },
-      { id: 'reports', label: 'Clinical Reports', icon: FileText, desc: 'Sub-compartment quantitative report' },
-    ],
-  },
-  {
-    id: 'research',
-    title: 'RESEARCH & BENCHMARKS',
-    icon: FlaskConical,
-    items: [
-      { id: 'models', label: 'Model Lab', icon: Cpu, desc: 'Stage 1–3 Progression & Self-Distillation Lab' },
-      { id: 'analytics', label: 'Training Dynamics', icon: Activity, desc: 'Stage 1–3 continual loss & convergence curves' },
-      { id: 'adaptive', label: 'Adaptive Learning', icon: RefreshCw, desc: 'Continual distillation & HITL queue' },
-    ],
-  },
-  {
-    id: 'system',
-    title: 'SYSTEM & SPECIFICATIONS',
-    icon: Settings,
-    items: [
-      { id: 'settings', label: 'Workstation Settings', icon: Settings, desc: 'Display preferences & voice controls' },
-      { id: 'about', label: 'Methodology & Viva', icon: Info, desc: 'UNETR ViT, EMA balancing & 1,251 BraTS guide' },
-      { id: 'faq', label: 'Frequently Asked Questions', icon: HelpCircle, desc: 'Architecture, imaging workflow & FAQ' },
-      { id: 'security', label: 'Privacy & Clinical Security', icon: ShieldCheck, desc: 'Data protection, de-identification & sandbox policy' },
-    ],
-  },
-];
 
 export default function OverviewPage({ onNavigate }) {
   const [activeDropdown, setActiveDropdown] = useState(null); // 'clinical' | 'research' | 'system' | null
@@ -156,20 +101,20 @@ export default function OverviewPage({ onNavigate }) {
       <header className="w-full px-[20px] pt-[20px] pb-2 relative z-30 shrink-0">
         <div className="w-full flex items-center justify-between gap-4">
           {/* Left: Brain-Shaped NRAI Logo & Brand Name */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <div className="relative flex items-center justify-center">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="relative flex items-center justify-center shrink-0">
               <img
                 src="/nrai-logo.png"
                 alt="Neuro Resonence AI Logo"
-                className="h-9 sm:h-10 w-auto object-contain filter drop-shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-transform hover:scale-105"
+                className="h-8 sm:h-10 w-auto object-contain filter drop-shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-transform hover:scale-105"
               />
             </div>
-            <span className="text-base sm:text-xl lg:text-2xl font-bold tracking-tight text-[#111827] whitespace-nowrap">
+            <h1 className="text-sm sm:text-xl lg:text-2xl font-bold tracking-tight text-[#111827] whitespace-nowrap truncate">
               <span className="neuro-underline">
                 <HandwritingText text="Neuro" delay={0.0} stagger={0.025} duration={0.18} />
               </span>{' '}
               <HandwritingText text="Resonence AI" delay={0.16} stagger={0.022} duration={0.18} />
-            </span>
+            </h1>
           </div>
 
           {/* Center: Navigation Buttons (Enter Workspace & Research Paper) */}
@@ -187,17 +132,16 @@ export default function OverviewPage({ onNavigate }) {
             </button>
 
             {/* 2. Research Paper Button */}
-            <a
-              href={RESEARCH_PAPER_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={() => handleItemSelect('about')}
               className="px-6 py-2 rounded-full bg-white/70 hover:bg-white text-[#103B5C] hover:text-[#092B47] border border-[#111111]/30 hover:border-[#103B5C] font-mono font-bold text-xs uppercase tracking-wider shadow-xs hover:shadow-md transition-all duration-200 flex items-center gap-2.5 cursor-pointer active:scale-95 group backdrop-blur-md"
-              title="View Research Paper on arXiv (opens in new tab)"
+              title="Research paper publication forthcoming — open Methodology & Benchmarks"
             >
               <FileText className="w-4 h-4 text-[#399DBA] group-hover:scale-110 transition-transform handwriting-icon" style={{ animationDelay: '0.28s' }} />
               <HandwritingText text="Research Paper" delay={0.32} stagger={0.02} duration={0.18} />
-              <ArrowUpRight className="w-4 h-4 text-[#103B5C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform handwriting-icon" style={{ animationDelay: '0.62s' }} />
-            </a>
+              <ArrowRight className="w-4 h-4 text-[#103B5C] group-hover:translate-x-0.5 transition-transform handwriting-icon" style={{ animationDelay: '0.62s' }} />
+            </button>
           </div>
 
           {/* Right: Premium Clinical Profile Dropdown (Top-Right Corner of Navbar) */}
@@ -219,17 +163,16 @@ export default function OverviewPage({ onNavigate }) {
             <ArrowRight className="w-3.5 h-3.5 text-[#103B5C] handwriting-icon" style={{ animationDelay: '0.55s' }} />
           </button>
 
-          <a
-            href={RESEARCH_PAPER_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() => handleItemSelect('about')}
             className="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-[#103B5C] border border-[#111111]/30 font-mono font-bold text-xs uppercase tracking-wider shadow-xs transition-all flex items-center gap-2 cursor-pointer active:scale-95 group backdrop-blur-md"
-            title="View Research Paper on arXiv (opens in new tab)"
+            title="Research paper publication forthcoming — open Methodology & Benchmarks"
           >
             <FileText className="w-3.5 h-3.5 text-[#399DBA] handwriting-icon" style={{ animationDelay: '0.28s' }} />
             <HandwritingText text="Research Paper" delay={0.32} stagger={0.02} duration={0.18} />
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#103B5C] handwriting-icon" style={{ animationDelay: '0.62s' }} />
-          </a>
+            <ArrowRight className="w-3.5 h-3.5 text-[#103B5C] handwriting-icon" style={{ animationDelay: '0.62s' }} />
+          </button>
         </div>
       </header>
 
@@ -265,9 +208,9 @@ export default function OverviewPage({ onNavigate }) {
         <div className="w-full flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
           {/* Bottom Left: "Soundless. Alive." Composition with 3D Cancer Cell positioned above */}
           <div className="flex flex-col text-left relative">
-            {/* 3D Cancer Cell: moved exactly 30px upward and 30px to the right */}
+            {/* 3D Cancer Cell: in-flow on mobile to avoid overlapping facts, absolute on desktop */}
             <div
-              className="block absolute bottom-[calc(100%+55px)] left-[40px] z-30 pointer-events-auto"
+              className="hidden sm:block absolute bottom-[calc(100%+55px)] left-[40px] z-30 pointer-events-auto"
             >
               <InteractiveCancerCell />
             </div>

@@ -1,13 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Mic,
-  MicOff,
-  BookOpen,
-  Sparkles,
-  Cpu
-} from 'lucide-react';
-import { useVoice } from '../../voice/VoiceContext';
-import VoiceManualModal from '../../voice/VoiceManualModal';
 import WorkspaceMenu from './WorkspaceMenu';
 import { MenuToggleButton } from '../ui/curved-menu';
 
@@ -54,7 +45,7 @@ const PAGE_CONFIG = {
   },
   settings: {
     title: 'Workstation Settings',
-    description: 'Display Preferences, Voice Controls & System Config',
+    description: 'Display Preferences & System Config',
     badge: 'Settings',
   },
   about: {
@@ -80,13 +71,6 @@ const PAGE_CONFIG = {
 };
 
 export default function WorkspaceNavbar({ activeTab = 'viewer', onNavigate }) {
-  const {
-    isListening,
-    toggleListening,
-    isSupported,
-  } = useVoice();
-
-  const [isManualModalOpen, setIsManualModalOpen] = useState(false);
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isWorkspaceFullscreen, setIsWorkspaceFullscreen] = useState(() => {
@@ -169,7 +153,7 @@ export default function WorkspaceNavbar({ activeTab = 'viewer', onNavigate }) {
                 <span>Neuro Resonence</span>
                 <span className="text-[#FF3030] font-black ml-1">AI</span>
               </div>
-              <span className="text-[10px] text-[#64748B] font-mono block tracking-wider uppercase">
+              <span className="text-[10px] text-[#64748B] font-mono hidden sm:block tracking-wider uppercase">
                 Medical AI Workstation
               </span>
             </div>
@@ -177,12 +161,12 @@ export default function WorkspaceNavbar({ activeTab = 'viewer', onNavigate }) {
         </div>
 
         {/* ZONE 2: CENTER — Placed precisely in the center of the application */}
-        <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center justify-center text-center px-2 pointer-events-none z-10 max-w-[50vw]">
+        <div className="hidden sm:flex sm:absolute sm:left-1/2 sm:-translate-x-1/2 flex-col items-center justify-center text-center px-2 pointer-events-none z-10 max-w-[44vw] md:max-w-[50vw]">
           <div className="flex items-center gap-2 pointer-events-auto">
             <span className="w-2 h-2 rounded-full bg-[#103B5C] animate-pulse shrink-0" />
-            <h1 className="text-sm sm:text-base font-bold text-[#103B5C] tracking-tight truncate">
+            <span className="text-sm sm:text-base font-bold text-[#103B5C] tracking-tight truncate">
               {config.title}
-            </h1>
+            </span>
             <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-white/60 border border-[#111111]/20 text-[#103B5C] font-semibold hidden md:inline-block shrink-0">
               {config.badge}
             </span>
@@ -192,51 +176,15 @@ export default function WorkspaceNavbar({ activeTab = 'viewer', onNavigate }) {
           </p>
         </div>
 
-        {/* ZONE 3: RIGHT — In Exact Order: 1. Voice, 2. Manual, 3. Menu */}
+        {/* ZONE 3: RIGHT — Workspace Navigation Menu */}
         <div className="flex items-center gap-2 shrink-0 z-10 ml-auto">
-          {/* 1. Voice — microphone icon and existing voice functionality */}
-          <button
-            type="button"
-            onClick={toggleListening}
-            aria-label={isListening ? 'Stop Voice Control (Ctrl+V)' : 'Start Voice Control (Ctrl+V)'}
-            title={isListening ? 'Stop Voice Recognition (Press Ctrl+V)' : 'Start Voice Control (Press Ctrl+V)'}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-mono font-bold transition-all shadow-xs cursor-pointer active:scale-95 ${isListening
-              ? 'bg-rose-50 border-rose-400 text-rose-700 shadow-sm animate-pulse'
-              : 'bg-white/50 hover:bg-white/80 border-[#111111]/30 text-[#103B5C]'
-              }`}
-          >
-            <Mic className={`w-4 h-4 ${isListening ? 'text-rose-600 animate-bounce' : 'text-[#103B5C]'}`} />
-            <span className="hidden md:inline">{isListening ? 'Listening...' : 'Voice'}</span>
-            <span className="text-[9px] px-1 py-0.2 rounded bg-black/5 text-[#103B5C] font-mono hidden xl:inline">
-              Ctrl+V
-            </span>
-          </button>
-
-          {/* 2. Manual — book icon that opens workspace instructions */}
-          <button
-            type="button"
-            onClick={() => setIsManualModalOpen(true)}
-            aria-label="Workspace Manual & Instructions"
-            title="Workspace Instructions & Voice Command Manual"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/50 hover:bg-white/80 border border-[#111111]/30 text-[#103B5C] text-xs font-mono font-bold transition-all shadow-xs cursor-pointer active:scale-95"
-          >
-            <BookOpen className="w-4 h-4 text-[#103B5C]" />
-            <span className="hidden sm:inline">Manual</span>
-          </button>
-
-          {/* 3. Menu — animated hamburger into close (X) icon */}
+          {/* Menu — animated hamburger into close (X) icon */}
           <MenuToggleButton
             isOpen={isWorkspaceMenuOpen}
             onClick={() => setIsWorkspaceMenuOpen((prev) => !prev)}
           />
         </div>
       </header>
-
-      {/* Workspace Instructions & Voice Manual Modal */}
-      <VoiceManualModal
-        isOpen={isManualModalOpen}
-        onClose={() => setIsManualModalOpen(false)}
-      />
 
       {/* Workspace Navigation Menu (Replaces old sidebar across all pages) */}
       <WorkspaceMenu

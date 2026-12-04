@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+import { createOptimizedGLTFLoader } from '../utils/gltfLoader';
 import HandwritingText from './ui/handwriting-text';
 
 /**
@@ -79,16 +79,16 @@ export default function InteractiveCancerCell({ className = '', isDark = false }
 
     // Realistic Biological Textures (Dark Reddish / Maroon Tissue & Wet Biological Shine)
     const textureLoader = new THREE.TextureLoader();
-    const cellAlbedoMap = textureLoader.load('/models/textures/realistic_cell_albedo.png');
+    const cellAlbedoMap = textureLoader.load('/models/textures/realistic_cell_albedo.webp');
     cellAlbedoMap.colorSpace = THREE.SRGBColorSpace;
     cellAlbedoMap.wrapS = THREE.RepeatWrapping;
     cellAlbedoMap.wrapT = THREE.RepeatWrapping;
 
-    const cellNormalMap = textureLoader.load('/models/cancer_cell_img_2.png');
+    const cellNormalMap = textureLoader.load('/models/cancer_cell_img_2.webp');
     cellNormalMap.wrapS = THREE.RepeatWrapping;
     cellNormalMap.wrapT = THREE.RepeatWrapping;
 
-    const cellRoughnessMap = textureLoader.load('/models/textures/realistic_cell_roughness.png');
+    const cellRoughnessMap = textureLoader.load('/models/textures/realistic_cell_roughness.webp');
     cellRoughnessMap.wrapS = THREE.RepeatWrapping;
     cellRoughnessMap.wrapT = THREE.RepeatWrapping;
 
@@ -96,7 +96,7 @@ export default function InteractiveCancerCell({ className = '', isDark = false }
     let cellMaterial = null;
 
     // 4. Load Authentic Attached cancer_cell.glb
-    const loader = new GLTFLoader();
+    const loader = createOptimizedGLTFLoader();
     loader.load(
       '/models/cancer_cell.glb',
       (gltf) => {
@@ -191,6 +191,7 @@ export default function InteractiveCancerCell({ className = '', isDark = false }
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
+      if (typeof document !== 'undefined' && document.hidden) return;
 
       const rawDelta = clock.getDelta();
       const delta = Math.min(rawDelta, 0.05);

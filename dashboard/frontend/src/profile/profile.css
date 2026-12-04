@@ -1,0 +1,173 @@
+/* Neuro Resonence AI — Doctor & Hospital Profile Modals Styling (Deep Mint + Times New Roman) */
+.nrai-profile-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  background: rgba(9, 43, 71, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: nraiFadeIn 180ms ease-out;
+}
+
+.nrai-profile-modal {
+  width: 100%;
+  max-width: 760px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #f4fcfa;
+  color: #111827;
+  border: 1px solid #111111;
+  border-radius: 0.875rem;
+  box-shadow: 0 18px 42px rgba(9, 43, 71, 0.24);
+  font-family: "Times New Roman", Times, serif;
+  animation: nraiScaleIn 180ms ease-out;
+}
+
+.nrai-profile-modal-wide {
+  max-width: 840px;
+}
+
+.nrai-profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1.25rem;
+  background: #e2f7f2;
+  border-bottom: 1px solid #111111;
+}
+
+.nrai-profile-body {
+  padding: 1.25rem;
+}
+
+.nrai-profile-card {
+  background: #ffffff;
+  border: 1px solid #111111;
+  border-radius: 0.625rem;
+  padding: 1rem;
+}
+
+.nrai-profile-input {
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.5rem;
+  border: 1px solid #111111;
+  background: #ffffff;
+  color: #111827;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 0.9375rem;
+}
+
+.nrai-profile-input:focus {
+  outline: 2px solid #103b5c;
+  outline-offset: 1px;
+}
+
+.nrai-profile-tab {
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #111111;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.nrai-profile-tab-active {
+  background: #103b5c;
+  color: #ffffff;
+}
+
+.nrai-profile-tab-idle {
+  background: #ffffff;
+  color: #103b5c;
+}
+
+.nrai-profile-tab-idle:hover {
+  background: #e2f7f2;
+}
+
+/* Account Security & Photo Management Modal — Scoped Clerk UserProfile Fit & Spacing */
+.nrai-security-modal {
+  width: 100%;
+  max-width: 820px;
+  max-height: 85vh;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #f4fcfa;
+  color: #111827;
+  border: 1px solid #111111;
+  border-radius: 0.875rem;
+  box-shadow: 0 18px 42px rgba(9, 43, 71, 0.24);
+  font-family: "Times New Roman", Times, serif;
+  animation: nraiScaleIn 180ms ease-out;
+}
+
+.nrai-security-body {
+  padding: 1.25rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #f4fcfa;
+}
+
+.nrai-security-body .cl-rootBox {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.nrai-security-body .cl-cardBox {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  border: 1px solid #111111 !important;
+  border-radius: 0.625rem !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  background: #ffffff !important;
+}
+
+.nrai-security-body .cl-navbar {
+  padding: 20px 16px !important;
+  background: #f4fcfa !important;
+  border-right: 1px solid rgba(17, 17, 17, 0.2) !important;
+}
+
+.nrai-security-body .cl-navbarButtons {
+  gap: 4px !important;
+}
+
+.nrai-security-body .cl-navbarButton {
+  padding: 8px 12px !important;
+  border-radius: 8px !important;
+}
+
+.nrai-security-body .cl-scrollBox,
+.nrai-security-body .cl-page {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+.nrai-security-body .cl-pageScrollBox {
+  padding: 24px !important;
+}
+
+@media (max-width: 640px) {
+  .nrai-security-body {
+    padding: 0.75rem;
+  }
+  .nrai-security-body .cl-navbar {
+    padding: 16px !important;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(17, 17, 17, 0.2) !important;
+  }
+  .nrai-security-body .cl-pageScrollBox {
+    padding: 16px !important;
+  }
+}

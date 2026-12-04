@@ -15,7 +15,13 @@ from app.config.storage import (
 )
 from app.api.routes import router
 from app.api.adaptive_routes import router as adaptive_router
+from app.authentication.routes import router as auth_router
+from app.profile.routes import router as profile_router
+from app.clinical_report_export.routes import router as report_export_router
+from app.api.security_policy_pdf import router as security_policy_router
+from app.anatomical_localization.routes import router as localization_router
 from app.services.inference_service import InferenceService
+from app.utils.nifti_utils import cleanup_expired_runtime_sessions
 
 
 def _configure_logging() -> None:
@@ -38,6 +44,10 @@ async def lifespan(app: FastAPI):
     split_status = validate_split_configuration()
     if not split_status.get("splits_disjoint"):
         logging.getLogger("neuroseg3d").error("Dataset split overlap detected: %s", split_status)
+    try:
+        cleanup_expired_runtime_sessions(dry_run=False)
+    except Exception as exc:
+        logging.getLogger("neuroseg3d").warning("Startup retention cleanup skipped: %s", type(exc).__name__)
     InferenceService.initialize()
     yield
     # Shutdown logic if needed
@@ -64,14 +74,13 @@ allowed_origins = [
 env_origins = os.getenv("ALLOWED_ORIGINS", "")
 if env_origins:
     for origin in env_origins.split(","):
-        clean = origin.strip()
-        if clean and clean not in allowed_origins:
+        clean = origin.strip().rstrip("/")
+        if clean and clean != "*" and clean not in allowed_origins:
             allowed_origins.append(clean)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
-    allow_origin_regex=r"https://.*\.web\.app|https://.*\.firebaseapp\.com",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -80,6 +89,11 @@ app.add_middleware(
 # Register API routes
 app.include_router(router)
 app.include_router(adaptive_router)
+app.include_router(auth_router)
+app.include_router(profile_router)
+app.include_router(report_export_router)
+app.include_router(security_policy_router)
+app.include_router(localization_router)
 
 
 @app.get("/")

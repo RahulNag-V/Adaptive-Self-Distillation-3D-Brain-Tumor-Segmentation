@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
-import { useVoice } from '../voice/VoiceContext';
+import React, { useState, useRef, useLayoutEffect } from 'react';
 import { 
   ShieldAlert, 
   Info, 
@@ -18,54 +17,64 @@ import {
   ArrowRight,
   ChevronDown
 } from 'lucide-react';
-import { gsap, prefersReducedMotion, MOTION } from '../utils/motion';
+import { gsap, ScrollTrigger, prefersReducedMotion, MOTION } from '../utils/motion';
 
 export default function AboutPage({ onNavigate }) {
   const [activeFaq, setActiveFaq] = useState(0);
-  const { registerPageActionHandler } = useVoice();
   const containerRef = useRef(null);
 
   useLayoutEffect(() => {
     if (prefersReducedMotion() || !containerRef.current) return;
 
+    let isMounted = true;
     let ctx;
     try {
-      ctx = gsap.context(() => {
-        gsap.fromTo(
-          '.about-spec-card',
-          { opacity: 0, y: 12 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: MOTION.durations.normal,
-            stagger: 0.08,
-            ease: MOTION.easings.out,
-            clearProps: 'all',
-          }
-        );
+      const rootEl = containerRef.current;
+      const specCards = rootEl.querySelectorAll('.about-spec-card');
+      const vivaPanel = rootEl.querySelector('.about-viva-panel');
+      const scrollerEl = typeof document !== 'undefined' ? document.getElementById('neurovision-main-scroll') : null;
 
-        gsap.fromTo(
-          '.about-viva-panel',
-          { opacity: 0, y: 16 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: MOTION.durations.slow,
-            ease: MOTION.easings.out,
-            clearProps: 'all',
-            scrollTrigger: {
-              trigger: '.about-viva-panel',
-              scroller: '#neurovision-main-scroll',
-              start: 'top 90%',
-              toggleActions: 'play none none none',
-            },
-          }
-        );
-      }, containerRef);
+      ctx = gsap.context(() => {
+        if (specCards.length > 0) {
+          gsap.fromTo(
+            specCards,
+            { opacity: 0, y: 12 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: MOTION.durations.normal,
+              stagger: 0.08,
+              ease: MOTION.easings.out,
+              clearProps: 'all',
+            }
+          );
+        }
+
+        if (vivaPanel) {
+          gsap.fromTo(
+            vivaPanel,
+            { opacity: 0, y: 16 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: MOTION.durations.slow,
+              ease: MOTION.easings.out,
+              clearProps: 'all',
+              scrollTrigger: {
+                trigger: vivaPanel,
+                scroller: scrollerEl || undefined,
+                start: 'top 90%',
+                toggleActions: 'play none none none',
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        }
+      }, rootEl);
 
       if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => {
-          if (typeof ScrollTrigger !== 'undefined' && ScrollTrigger.refresh) {
+          if (isMounted && ScrollTrigger && typeof ScrollTrigger.refresh === 'function') {
             ScrollTrigger.refresh();
           }
         }).catch(() => {});
@@ -75,19 +84,10 @@ export default function AboutPage({ onNavigate }) {
     }
 
     return () => {
+      isMounted = false;
       if (ctx) ctx.revert();
     };
   }, []);
-
-  useEffect(() => {
-    if (!registerPageActionHandler) return;
-    const unregister = registerPageActionHandler((action) => {
-      if (action.type === 'EXPAND_VIVA_QUESTION') {
-        setActiveFaq((prev) => (prev + 1) % 5);
-      }
-    });
-    return unregister;
-  }, [registerPageActionHandler]);
 
   const VIVA_QUESTIONS = [
     {
@@ -108,7 +108,7 @@ export default function AboutPage({ onNavigate }) {
     },
     {
       q: "How is the clinical workflow completed beyond raw inference?",
-      a: "Neuro Resonence AI provides a full clinical research workstation: Quad synchronized MPR (Axial, Coronal, Sagittal), 3D surface mesh generation via Marching Cubes, quantitative volumetric burden calculation in cm³, human-in-the-loop (HITL) active annotation refinement, hands-free voice control, and print-ready clinical research reports."
+      a: "Neuro Resonence AI provides a full clinical research workstation: Quad synchronized MPR (Axial, Coronal, Sagittal), 3D surface mesh generation via Marching Cubes, quantitative volumetric burden calculation in cm³, human-in-the-loop (HITL) active annotation refinement, and print-ready clinical research reports."
     }
   ];
 

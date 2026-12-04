@@ -49,6 +49,12 @@ import SliceCoordinatesPanel from '../viewer/SliceCoordinatesPanel';
 import TumorBurdenPanel from '../viewer/TumorBurdenPanel';
 import WorkspaceAccordions from '../components/workspace/WorkspaceAccordions';
 import VolumetricsAnalysisPanel from '../components/workspace/VolumetricsAnalysisPanel';
+import AnatomicalLocalizationPanel from '../anatomical-localization/AnatomicalLocalizationPanel';
+import {
+  fetchAnatomicalLocalization,
+  fetchAnatomicalRegionMesh,
+  getAnatomicalSliceOverlayUrl,
+} from '../anatomical-localization/localizationService';
 import ViewerSkeleton from '../components/skeletons/ViewerSkeleton';
 import sessionCache from '../utils/sessionCache';
 import { cn } from '../lib/utils';
@@ -64,7 +70,6 @@ import {
   compareMasks 
 } from '../api/adaptive';
 import { REGION_LEGEND, DEMO_CASE_METADATA } from '../utils/mockData';
-import { useVoice } from '../voice/VoiceContext';
 import { prefersReducedMotion } from '../utils/motion';
 
 const DEFAULT_DIMENSIONS = { axial: 155, coronal: 240, sagittal: 240 };
@@ -123,6 +128,8 @@ export default function ViewerPage({ currentResult, onNavigate }) {
 
   // Shared Active Volumetrics & Analysis Tab across Normal and Fullscreen Views
   const [activeAnalysisTab, setActiveAnalysisTab] = useState('burden');
+  // Mutually exclusive right-sidebar accordion: 'controls' | 'volumetrics' | 'localization' | null
+  const [openSidebarAccordion, setOpenSidebarAccordion] = useState('controls');
   const fullscreenContainerRef = useRef(null);
 
   // Sync fullscreen state with document.body and native Fullscreen API
@@ -175,6 +182,143 @@ export default function ViewerPage({ currentResult, onNavigate }) {
   const [confidenceThreshold, setConfidenceThreshold] = useState(0.90);
   const [predicting, setPredicting] = useState(false);
   const [predictError, setPredictError] = useState(null);
+
+  // Automatic Tumor Anatomical Localization state (independent post-segmentation analysis)
+  const [localizationData, setLocalizationData] = useState(null);
+  const [localizationLoading, setLocalizationLoading] = useState(false);
+  const [localizationError, setLocalizationError] = useState(null);
+  const [activeLocCompartment, setActiveLocCompartment] = useState('wt');
+  const [showAnatomicalRegions, setShowAnatomicalRegions] = useState(false);
+  const [selectedAnatomicalRegionId, setSelectedAnatomicalRegionId] = useState(null);
+  const [anatomicalOverlayOpacity, setAnatomicalOverlayOpacity] = useState(0.45);
+  const [anatomicalRegionMesh, setAnatomicalRegionMesh] = useState(null);
+  const localizationCacheRef = useRef({});
+  const localizationAbortRef = useRef(null);
+  const regionMeshCacheRef = useRef({});
+
+  // Reset / restore cached localization when switching patient, segSource, or threshold
+  useEffect(() => {
+    if (localizationAbortRef.current) {
+      localizationAbortRef.current.abort();
+      localizationAbortRef.current = null;
+    }
+    setLocalizationLoading(false);
+    setLocalizationError(null);
+    setSelectedAnatomicalRegionId(null);
+    setAnatomicalRegionMesh(null);
+
+    const cacheKey = `${selectedPatientId}__${segSource}__${confidenceThreshold}`;
+    const cached = localizationCacheRef.current[cacheKey] || null;
+    setLocalizationData(cached);
+  }, [selectedPatientId, segSource, confidenceThreshold]);
+
+  const handleRunLocalization = async () => {
+    if (!selectedPatientId || localizationLoading) return;
+    if (localizationAbortRef.current) {
+      localizationAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    localizationAbortRef.current = controller;
+    setLocalizationLoading(true);
+    setLocalizationError(null);
+
+    const targetPatient = selectedPatientId;
+    const targetSource = segSource;
+    const targetConf = confidenceThreshold;
+    const cacheKey = `${targetPatient}__${targetSource}__${targetConf}`;
+
+    try {
+      const data = await fetchAnatomicalLocalization(targetPatient, {
+        segSource: targetSource,
+        confidenceThreshold: targetSource === 'prediction' ? targetConf : null,
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      localizationCacheRef.current[cacheKey] = data;
+      setLocalizationData(data);
+      if (!data.reliable && data.error) {
+        setLocalizationError(data.error);
+      } else {
+        const primaryId = data?.compartments?.[activeLocCompartment]?.primary_region_id;
+        if (primaryId && primaryId !== 0) {
+          setSelectedAnatomicalRegionId(primaryId);
+        }
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      setLocalizationError(
+        err?.message || 'Anatomical localization could not be reliably determined for this MRI study.'
+      );
+    } finally {
+      if (localizationAbortRef.current === controller) {
+        localizationAbortRef.current = null;
+        setLocalizationLoading(false);
+      }
+    }
+  };
+
+  // Load 3D surface mesh for selected anatomical region ONLY when Show Anatomical Regions is ON
+  useEffect(() => {
+    if (!showAnatomicalRegions || !selectedPatientId || !selectedAnatomicalRegionId) {
+      setAnatomicalRegionMesh(null);
+      return;
+    }
+    const meshKey = `${selectedPatientId}__${selectedAnatomicalRegionId}`;
+    if (regionMeshCacheRef.current[meshKey]) {
+      setAnatomicalRegionMesh(regionMeshCacheRef.current[meshKey]);
+      return;
+    }
+    const controller = new AbortController();
+    fetchAnatomicalRegionMesh(selectedPatientId, selectedAnatomicalRegionId, {
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (controller.signal.aborted) return;
+        regionMeshCacheRef.current[meshKey] = res;
+        setAnatomicalRegionMesh(res);
+      })
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          setAnatomicalRegionMesh(null);
+        }
+      });
+    return () => controller.abort();
+  }, [showAnatomicalRegions, selectedPatientId, selectedAnatomicalRegionId]);
+
+  const activeLocRegionIds = React.useMemo(() => {
+    const regs = localizationData?.compartments?.[activeLocCompartment]?.regions || [];
+    return regs.filter((r) => r.region_id > 0).map((r) => r.region_id);
+  }, [localizationData, activeLocCompartment]);
+
+  const axialAnatomicalOverlayUrl = showAnatomicalRegions && localizationData?.reliable
+    ? getAnatomicalSliceOverlayUrl(selectedPatientId, {
+        plane: 'axial',
+        index: axialSlice,
+        regionIds: activeLocRegionIds,
+        highlightedRegionId: selectedAnatomicalRegionId,
+        opacity: anatomicalOverlayOpacity,
+      })
+    : null;
+
+  const coronalAnatomicalOverlayUrl = showAnatomicalRegions && localizationData?.reliable
+    ? getAnatomicalSliceOverlayUrl(selectedPatientId, {
+        plane: 'coronal',
+        index: coronalSlice,
+        regionIds: activeLocRegionIds,
+        highlightedRegionId: selectedAnatomicalRegionId,
+        opacity: anatomicalOverlayOpacity,
+      })
+    : null;
+
+  const sagittalAnatomicalOverlayUrl = showAnatomicalRegions && localizationData?.reliable
+    ? getAnatomicalSliceOverlayUrl(selectedPatientId, {
+        plane: 'sagittal',
+        index: sagittalSlice,
+        regionIds: activeLocRegionIds,
+        highlightedRegionId: selectedAnatomicalRegionId,
+        opacity: anatomicalOverlayOpacity,
+      })
+    : null;
 
   // Interactive Editing State
   const [isEditing, setIsEditing] = useState(false);
@@ -585,403 +729,6 @@ export default function ViewerPage({ currentResult, onNavigate }) {
     }
   };
 
-  // Voice Control Integration
-  const { registerViewerHandler, updateViewerStatus } = useVoice();
-
-  // Keep shared voice viewer status synchronized
-  useEffect(() => {
-    if (updateViewerStatus) {
-      const planeLabel = viewLayout === 'quad' 
-        ? 'Quad MPR' 
-        : `${viewLayout.toUpperCase()} (${viewLayout === 'axial' ? 'Z' : viewLayout === 'coronal' ? 'Y' : 'X'})`;
-      updateViewerStatus({
-        selectedPatientId,
-        activePlane: planeLabel,
-        coordinates: { x: sagittalSlice, y: coronalSlice, z: axialSlice },
-        dimensions,
-        availablePatients: patients,
-      });
-    }
-  }, [selectedPatientId, viewLayout, sagittalSlice, coronalSlice, axialSlice, dimensions, patients, updateViewerStatus]);
-
-  useEffect(() => {
-    const unregister = registerViewerHandler((action, cmdRecord) => {
-      const { type } = action;
-
-      // 1. Modality Switching & Cycling
-      if (type === 'SET_MODALITY') {
-        setActiveMriModality(action.value);
-      } else if (type === 'CYCLE_MODALITY') {
-        const MODALITIES = availableModalities;
-        const nextMod = MODALITIES[(MODALITIES.indexOf(activeMriModality) + 1) % MODALITIES.length];
-        setActiveMriModality(nextMod);
-      }
-
-      // 2. Anatomical Plane / Layout
-      else if (type === 'SET_LAYOUT') {
-        setViewLayout(action.value);
-        if (maximizedViewer) setMaximizedViewer(null);
-      }
-
-      // 3. Multi-Axis and Single-Axis Coordinate Controls
-      else if (type === 'SET_COORDINATES') {
-        let hasInvalid = false;
-        let invalidMsg = '';
-        const newCoords = {};
-
-        if (action.coordinates.x !== undefined) {
-          if (action.coordinates.x < 0 || action.coordinates.x >= dimensions.sagittal) {
-            hasInvalid = true;
-            invalidMsg = `Sagittal (X) coordinate ${action.coordinates.x} is out of bounds (Valid range: 0 to ${dimensions.sagittal - 1}).`;
-          } else {
-            newCoords.x = action.coordinates.x;
-          }
-        }
-        if (action.coordinates.y !== undefined) {
-          if (action.coordinates.y < 0 || action.coordinates.y >= dimensions.coronal) {
-            hasInvalid = true;
-            invalidMsg = `Coronal (Y) coordinate ${action.coordinates.y} is out of bounds (Valid range: 0 to ${dimensions.coronal - 1}).`;
-          } else {
-            newCoords.y = action.coordinates.y;
-          }
-        }
-        if (action.coordinates.z !== undefined) {
-          if (action.coordinates.z < 0 || action.coordinates.z >= dimensions.axial) {
-            hasInvalid = true;
-            invalidMsg = `Axial (Z) coordinate ${action.coordinates.z} is out of bounds (Valid range: 0 to ${dimensions.axial - 1}).`;
-          } else {
-            newCoords.z = action.coordinates.z;
-          }
-        }
-
-        if (hasInvalid) {
-          if (updateViewerStatus) updateViewerStatus({ lastFeedback: invalidMsg });
-        } else {
-          if (newCoords.x !== undefined) setSagittalSlice(newCoords.x);
-          if (newCoords.y !== undefined) setCoronalSlice(newCoords.y);
-          if (newCoords.z !== undefined) setAxialSlice(newCoords.z);
-          if (updateViewerStatus && action.feedback) {
-            updateViewerStatus({ lastFeedback: action.feedback });
-          }
-        }
-      }
-
-      else if (type === 'SET_AXIS_COORDINATE') {
-        const maxVal = action.axis === 'z' ? dimensions.axial : action.axis === 'y' ? dimensions.coronal : dimensions.sagittal;
-        const planeName = action.axis === 'z' ? 'Axial (Z)' : action.axis === 'y' ? 'Coronal (Y)' : 'Sagittal (X)';
-        if (action.value < 0 || action.value >= maxVal) {
-          if (updateViewerStatus) {
-            updateViewerStatus({ lastFeedback: `${planeName} coordinate ${action.value} is out of bounds (Valid range: 0 to ${maxVal - 1}).` });
-          }
-        } else {
-          if (action.axis === 'z') setAxialSlice(action.value);
-          else if (action.axis === 'y') setCoronalSlice(action.value);
-          else if (action.axis === 'x') setSagittalSlice(action.value);
-          if (updateViewerStatus && action.feedback) {
-            updateViewerStatus({ lastFeedback: action.feedback });
-          }
-        }
-      }
-
-      // 4. Case Selection & Patient Dataset Controls
-      else if (type === 'SELECT_CASE') {
-        if (action.direction === 'next') {
-          const curIdx = patients.findIndex((p) => p.id === selectedPatientId);
-          const nextIdx = curIdx >= 0 ? (curIdx + 1) % patients.length : 0;
-          if (patients[nextIdx]) {
-            setSelectedPatientId(patients[nextIdx].id);
-            if (updateViewerStatus) updateViewerStatus({ lastFeedback: `Selected case ${patients[nextIdx].id}` });
-          }
-        } else if (action.direction === 'prev') {
-          const curIdx = patients.findIndex((p) => p.id === selectedPatientId);
-          const prevIdx = curIdx > 0 ? curIdx - 1 : Math.max(0, patients.length - 1);
-          if (patients[prevIdx]) {
-            setSelectedPatientId(patients[prevIdx].id);
-            if (updateViewerStatus) updateViewerStatus({ lastFeedback: `Selected case ${patients[prevIdx].id}` });
-          }
-        } else if (action.direction === 'current') {
-          if (updateViewerStatus) updateViewerStatus({ lastFeedback: `Current case is ${selectedPatientId}` });
-        } else if (action.query) {
-          const q = String(action.query).toLowerCase().replace(/[^a-z0-9]/g, '');
-          const exact = patients.find((p) => {
-            const pid = p.id.toLowerCase().replace(/[^a-z0-9]/g, '');
-            return pid === q || pid.endsWith(q) || pid === `brats2021${q}`;
-          });
-          if (exact) {
-            setSelectedPatientId(exact.id);
-            if (updateViewerStatus) updateViewerStatus({ lastFeedback: `Loading case ${exact.id}.` });
-          } else {
-            const partials = patients.filter((p) => {
-              const pid = p.id.toLowerCase().replace(/[^a-z0-9]/g, '');
-              return pid.includes(q);
-            });
-            if (partials.length > 1) {
-              const candidateList = partials.slice(0, 3).map((c) => c.id).join(', ');
-              if (updateViewerStatus) {
-                updateViewerStatus({ lastFeedback: `Multiple cases match "${action.query}": ${candidateList}. Please specify exact ID.` });
-              }
-            } else {
-              if (updateViewerStatus) {
-                updateViewerStatus({ lastFeedback: "I couldn't find that patient in the available dataset." });
-              }
-            }
-          }
-        }
-      }
-
-      // 5. Slice Navigation
-      else if (type === 'STEP_SLICE') {
-        const step = action.step || 1;
-        const activePlane = maximizedViewer || (viewLayout !== 'quad' ? viewLayout : 'axial');
-        if (activePlane === 'coronal') {
-          setCoronalSlice((prev) => Math.max(0, Math.min(dimensions.coronal - 1, prev + step)));
-        } else if (activePlane === 'sagittal') {
-          setSagittalSlice((prev) => Math.max(0, Math.min(dimensions.sagittal - 1, prev + step)));
-        } else {
-          setAxialSlice((prev) => Math.max(0, Math.min(dimensions.axial - 1, prev + step)));
-        }
-      }
-
-      else if (type === 'GOTO_SLICE') {
-        const idx = action.index;
-        const activePlane = maximizedViewer || (viewLayout !== 'quad' ? viewLayout : 'axial');
-        if (activePlane === 'coronal') {
-          setCoronalSlice(Math.max(0, Math.min(dimensions.coronal - 1, idx)));
-        } else if (activePlane === 'sagittal') {
-          setSagittalSlice(Math.max(0, Math.min(dimensions.sagittal - 1, idx)));
-        } else {
-          setAxialSlice(Math.max(0, Math.min(dimensions.axial - 1, idx)));
-        }
-      }
-
-      else if (type === 'GOTO_CENTER_SLICE') {
-        setAxialSlice(Math.floor(dimensions.axial / 2));
-        setCoronalSlice(Math.floor(dimensions.coronal / 2));
-        setSagittalSlice(Math.floor(dimensions.sagittal / 2));
-      }
-
-      else if (type === 'RESET_SLICE') {
-        handleReset();
-      }
-
-      // 6. Rotation Controls
-      else if (type === 'ROTATE' || type === 'ROTATE_ONCE') {
-        setSliceRotation((prev) => {
-          if (action.direction === '180') return (prev + 180) % 360;
-          if (action.direction === 'left') return (prev - (action.degrees || 90) + 360) % 360;
-          return (prev + (action.degrees || 90)) % 360;
-        });
-        setThreeCommand({
-          type: 'ROTATE_ONCE',
-          direction: action.direction,
-          degrees: action.degrees || 15,
-          id: Date.now(),
-        });
-      }
-
-      else if (type === 'ROTATE_VERTICAL') {
-        setThreeCommand({
-          type: 'ROTATE_VERTICAL',
-          direction: action.direction || 'up',
-          degrees: action.degrees || 15,
-          id: Date.now(),
-        });
-      }
-
-      else if (type === 'START_CONTINUOUS_ROTATION') {
-        setThreeCommand({
-          type: 'START_CONTINUOUS_ROTATION',
-          direction: action.direction || 'right',
-          id: Date.now(),
-        });
-      }
-
-      else if (type === 'STOP_ROTATION') {
-        setThreeCommand({
-          type: 'STOP_ROTATION',
-          id: Date.now(),
-        });
-      }
-
-      else if (type === 'RESET_ROTATION') {
-        setSliceRotation(0);
-        setThreeCommand({ type: 'RESET_ROTATION', id: Date.now() });
-      }
-
-      else if (type === 'SET_CAMERA_ANGLE') {
-        setThreeCommand({ type: 'SET_CAMERA_ANGLE', angle: action.angle, id: Date.now() });
-      }
-
-      // 7. 3D Mesh, Layers & Appearance
-      else if (type === 'TOGGLE_MESH') {
-        setLayers((prev) => ({ ...prev, mri: action.visible }));
-      }
-
-      else if (type === 'SET_BRAIN_APPEARANCE') {
-        const APPEARANCES = ['regions', 'natural', 'contrast', 'original'];
-        let targetMode = action.mode;
-        if (action.mode === 'cycle') {
-          const curIdx = APPEARANCES.indexOf(brainAppearance);
-          const nextIdx = action.direction === 'prev'
-            ? (curIdx <= 0 ? APPEARANCES.length - 1 : curIdx - 1)
-            : (curIdx >= 0 ? (curIdx + 1) % APPEARANCES.length : 0);
-          targetMode = APPEARANCES[nextIdx];
-        }
-        setBrainAppearance(targetMode);
-        setThreeCommand({ type: 'SET_BRAIN_APPEARANCE', mode: targetMode, id: Date.now() });
-      }
-
-      else if (type === 'SHOW_LAYERS_PANEL') {
-        setActiveRightTab('layers');
-        setInspectorOpen(true);
-      }
-
-      else if (type === 'HIDE_LAYERS_PANEL') {
-        setActiveRightTab('burden');
-      }
-
-      else if (type === 'SHOW_VOLUMETRICS_PANEL') {
-        setActiveRightTab('burden');
-        setInspectorOpen(true);
-      }
-
-      else if (type === 'SHOW_LAYERS_AND_VOLUMETRICS') {
-        setActiveRightTab('layers');
-        setInspectorOpen(true);
-      }
-
-      else if (type === 'LIST_PATIENTS') {
-        const patientNames = patients.slice(0, 5).map((p) => p.id).join(', ');
-        if (updateViewerStatus) {
-          updateViewerStatus({ lastFeedback: `Available patients include ${patientNames}, and others in the cohort.` });
-        }
-      }
-
-      else if (type === 'UNSUPPORTED_FEATURE' || type === 'SET_RENDER_MODE') {
-        if (updateViewerStatus && (action.message || action.label)) {
-          updateViewerStatus({ lastFeedback: action.message || action.label });
-        }
-      }
-
-      // 8. Zoom & Pan Controls
-      else if (type === 'ZOOM') {
-        setSliceZoom((prev) => Math.max(0.4, Math.min(5.0, Number((prev * action.factor).toFixed(2)))));
-        setThreeCommand({ type: 'ZOOM', factor: action.factor, id: Date.now() });
-      }
-
-      else if (type === 'SET_ZOOM') {
-        setSliceZoom(Math.max(0.4, Math.min(5.0, action.percent / 100)));
-      }
-
-      else if (type === 'PAN') {
-        setSlicePan((prev) => ({
-          x: Math.max(-250, Math.min(250, prev.x + action.dx)),
-          y: Math.max(-250, Math.min(250, prev.y + action.dy)),
-        }));
-      }
-
-      else if (type === 'CENTER_VIEW') {
-        setSlicePan({ x: 0, y: 0 });
-        setSliceZoom(1.0);
-        setThreeCommand({ type: 'CENTER_VIEW', id: Date.now() });
-      }
-
-      else if (type === 'RESET_VIEW') {
-        handleReset();
-      }
-
-      // Fullscreen Maximize / Minimize
-      else if (type === 'FULLSCREEN') {
-        if (action.enabled) {
-          const target = action.target === '3d' ? '3d' : (viewLayout === 'quad' ? 'axial' : viewLayout);
-          setMaximizedViewer(target);
-        } else {
-          setMaximizedViewer(null);
-        }
-      }
-
-      // 9. Segmentation & Overlays
-      else if (type === 'SET_SEGMENTATION') {
-        setLayers((prev) => ({ ...prev, tumor: action.enabled, overlay: action.enabled }));
-      }
-
-      else if (type === 'TOGGLE_SEGMENTATION') {
-        setLayers((prev) => ({ ...prev, tumor: !prev.tumor, overlay: !prev.overlay }));
-      }
-
-      else if (type === 'SET_OPACITY') {
-        setOpacity(Math.max(0.1, Math.min(1.0, action.value)));
-      }
-
-      else if (type === 'STEP_OPACITY') {
-        setOpacity((prev) => Math.max(0.1, Math.min(1.0, Number((prev + action.delta).toFixed(2)))));
-      }
-
-      else if (type === 'RESET_OVERLAY') {
-        setOpacity(0.58);
-        setLayers((prev) => ({ ...prev, tumor: true, overlay: true }));
-      }
-
-      else if (type === 'SET_SEG_SOURCE') {
-        setSegSource(action.value);
-      }
-
-      else if (type === 'COMPARE_MASKS') {
-        handleOpenCompare();
-      }
-
-      else if (type === 'TOGGLE_SUBREGION') {
-        if (action.enabled !== undefined) {
-          setSubregions((prev) => ({ ...prev, [action.key]: action.enabled }));
-        } else {
-          toggleSubregion(action.key);
-        }
-      }
-
-      // 10. Image Display Adjustments
-      else if (type === 'STEP_BRIGHTNESS') {
-        setSliceBrightness((prev) => Math.max(40, Math.min(220, prev + action.delta)));
-        setThreeCommand({ type: 'STEP_BRIGHTNESS', delta: action.delta, id: Date.now() });
-      }
-
-      else if (type === 'STEP_CONTRAST') {
-        setSliceContrast((prev) => Math.max(40, Math.min(220, prev + action.delta)));
-      }
-
-      else if (type === 'RESET_ADJUSTMENTS') {
-        setSliceBrightness(100);
-        setSliceContrast(100);
-      }
-
-      else if (type === 'SHOW_COORDINATES') {
-        setActiveRightTab('coords');
-        setInspectorOpen(true);
-        if (updateViewerStatus) {
-          updateViewerStatus({
-            lastFeedback: `Voxel Coordinates: X=${sagittalSlice}, Y=${coronalSlice}, Z=${axialSlice}`,
-          });
-        }
-      }
-    });
-
-    return unregister;
-  }, [
-    registerViewerHandler,
-    updateViewerStatus,
-    dimensions,
-    viewLayout,
-    maximizedViewer,
-    sagittalSlice,
-    coronalSlice,
-    axialSlice,
-    selectedPatientId,
-    patients,
-    activeMriModality,
-    availableModalities,
-    toggleSubregion,
-    handleOpenCompare,
-  ]);
-
   const dimensionsStr = `${dimensions.sagittal} × ${dimensions.coronal} × ${dimensions.axial} voxels`;
 
   // Color mappings for Annotation State using calibrated tokens
@@ -1011,12 +758,13 @@ export default function ViewerPage({ currentResult, onNavigate }) {
   }
 
   return (
-    <div className="w-full h-full min-h-0 flex flex-col overflow-hidden bg-transparent text-[#111827]">
+    <div className="w-full h-full min-h-0 flex flex-col overflow-y-auto lg:overflow-hidden bg-transparent text-[#111827]">
+      <h1 className="sr-only">3D Workspace — Interactive MRI Visualization &amp; Tumor Segmentation</h1>
       {/* MAIN WORKSPACE LAYOUT — Two Columns (Desktop: ~72% Left, ~28% Right) */}
-      <div className="flex-1 flex flex-col lg:flex-row gap-2.5 min-h-0 overflow-hidden p-2 sm:p-2.5 lg:p-3">
+      <div className="flex-1 flex flex-col lg:flex-row gap-2.5 min-h-0 lg:overflow-hidden p-2 sm:p-2.5 lg:p-3">
         
         {/* LEFT WORKSPACE (~72% width): Large Main Viewer + 3 Bottom Previews */}
-        <div className="w-full lg:w-[72%] xl:w-[73%] flex flex-col min-h-0 h-full overflow-hidden self-stretch">
+        <div className="w-full lg:w-[72%] xl:w-[73%] flex flex-col min-h-[380px] lg:min-h-0 lg:h-full overflow-hidden self-stretch">
           <div 
             className={`w-full h-full min-h-0 grid gap-2.5 transition-all duration-200 ${
               viewLayout === 'quad' 
@@ -1120,6 +868,9 @@ export default function ViewerPage({ currentResult, onNavigate }) {
                       viewerCommand={threeCommand}
                       isCompactPreview={!isMain}
                       onResetView={handleReset}
+                      showAnatomicalRegions={showAnatomicalRegions}
+                      anatomicalRegionMesh={anatomicalRegionMesh}
+                      anatomicalOverlayOpacity={anatomicalOverlayOpacity}
                     />
                   </div>
                 </div>
@@ -1227,6 +978,8 @@ export default function ViewerPage({ currentResult, onNavigate }) {
                       externalZoom={sliceZoom}
                       externalPan={slicePan}
                       showControls={isMain}
+                      showAnatomicalRegions={showAnatomicalRegions}
+                      anatomicalOverlayUrl={axialAnatomicalOverlayUrl}
                     />
                   </div>
                 </div>
@@ -1334,6 +1087,8 @@ export default function ViewerPage({ currentResult, onNavigate }) {
                       externalZoom={sliceZoom}
                       externalPan={slicePan}
                       showControls={isMain}
+                      showAnatomicalRegions={showAnatomicalRegions}
+                      anatomicalOverlayUrl={coronalAnatomicalOverlayUrl}
                     />
                   </div>
                 </div>
@@ -1441,6 +1196,8 @@ export default function ViewerPage({ currentResult, onNavigate }) {
                       externalZoom={sliceZoom}
                       externalPan={slicePan}
                       showControls={isMain}
+                      showAnatomicalRegions={showAnatomicalRegions}
+                      anatomicalOverlayUrl={sagittalAnatomicalOverlayUrl}
                     />
                   </div>
                 </div>
@@ -1450,7 +1207,12 @@ export default function ViewerPage({ currentResult, onNavigate }) {
         </div>
 
         {/* RIGHT WORKSPACE (~28% width): Accordion 1 & Accordion 2 */}
-        <div className="w-full lg:w-[28%] xl:w-[27%] flex flex-col min-h-0 h-full overflow-y-auto no-scrollbar gap-2.5 shrink-0">
+        <div
+          className={cn(
+            "w-full lg:w-[28%] xl:w-[27%] flex flex-col min-h-0 h-full gap-1.5 shrink-0",
+            openSidebarAccordion ? "overflow-y-auto workspace-accordion-scroll pr-1" : "overflow-y-hidden"
+          )}
+        >
           <WorkspaceAccordions
             patients={patients}
             selectedPatientId={selectedPatientId}
@@ -1501,6 +1263,49 @@ export default function ViewerPage({ currentResult, onNavigate }) {
             onSagittalChange={setSagittalSlice}
             activeAnalysisTab={activeAnalysisTab}
             onActiveAnalysisTabChange={setActiveAnalysisTab}
+            openAccordion={openSidebarAccordion}
+            onToggleAccordion={(panelId) =>
+              setOpenSidebarAccordion((prev) => (prev === panelId ? null : panelId))
+            }
+          />
+          <AnatomicalLocalizationPanel
+            isOpen={openSidebarAccordion === 'localization'}
+            onToggleOpen={() =>
+              setOpenSidebarAccordion((prev) => (prev === 'localization' ? null : 'localization'))
+            }
+            patientId={selectedPatientId}
+            localizationData={localizationData}
+            loading={localizationLoading}
+            error={localizationError}
+            onRunLocalization={handleRunLocalization}
+            activeCompartment={activeLocCompartment}
+            onCompartmentChange={(comp) => {
+              setActiveLocCompartment(comp);
+              const nextPrimary = localizationData?.compartments?.[comp]?.primary_region_id;
+              if (nextPrimary && nextPrimary !== 0) {
+                setSelectedAnatomicalRegionId(nextPrimary);
+              }
+            }}
+            showAnatomicalRegions={showAnatomicalRegions}
+            onToggleShowAnatomicalRegions={() => {
+              setShowAnatomicalRegions((prev) => {
+                const next = !prev;
+                if (next && !selectedAnatomicalRegionId) {
+                  const pId = localizationData?.compartments?.[activeLocCompartment]?.primary_region_id;
+                  if (pId && pId !== 0) setSelectedAnatomicalRegionId(pId);
+                }
+                return next;
+              });
+            }}
+            selectedRegionId={selectedAnatomicalRegionId}
+            onSelectRegion={(rid) => {
+              setSelectedAnatomicalRegionId(rid);
+              if (rid && !showAnatomicalRegions) {
+                setShowAnatomicalRegions(true);
+              }
+            }}
+            overlayOpacity={anatomicalOverlayOpacity}
+            onChangeOverlayOpacity={setAnatomicalOverlayOpacity}
           />
         </div>
       </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+import { createOptimizedGLTFLoader } from '../utils/gltfLoader';
 import HandwritingText from './ui/handwriting-text';
 
 /**
@@ -92,16 +92,16 @@ export default function InteractiveBrainHero({ className = '', isDark = false })
 
     // Anatomical Physical Textures (Realistic Vascular Albedo, Sulcal Depths & Moist Serous Sheen)
     const textureLoader = new THREE.TextureLoader();
-    const albedoMap = textureLoader.load('/models/textures/realistic_brain_albedo.png');
+    const albedoMap = textureLoader.load('/models/textures/realistic_brain_albedo.webp');
     albedoMap.colorSpace = THREE.SRGBColorSpace;
     albedoMap.wrapS = THREE.RepeatWrapping;
     albedoMap.wrapT = THREE.RepeatWrapping;
 
-    const normalMap = textureLoader.load('/models/textures/gltf_embedded_2.png');
+    const normalMap = textureLoader.load('/models/textures/gltf_embedded_2.webp');
     normalMap.wrapS = THREE.RepeatWrapping;
     normalMap.wrapT = THREE.RepeatWrapping;
 
-    const roughnessMap = textureLoader.load('/models/textures/realistic_brain_roughness.png');
+    const roughnessMap = textureLoader.load('/models/textures/realistic_brain_roughness.webp');
     roughnessMap.wrapS = THREE.RepeatWrapping;
     roughnessMap.wrapT = THREE.RepeatWrapping;
 
@@ -109,7 +109,7 @@ export default function InteractiveBrainHero({ className = '', isDark = false })
     let brainMaterial = null;
 
     // 4. LOAD AUTHENTIC ANATOMICAL HUMAN BRAIN MODEL (BRIGHT ORANGE)
-    const loader = new GLTFLoader();
+    const loader = createOptimizedGLTFLoader();
     loader.load(
       '/models/human_brain.glb',
       (gltf) => {
@@ -257,6 +257,7 @@ export default function InteractiveBrainHero({ className = '', isDark = false })
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
+      if (typeof document !== 'undefined' && document.hidden) return;
 
       // Frame-rate independent delta time (clamped to prevent jumps on background tab resume)
       const rawDelta = clock.getDelta();

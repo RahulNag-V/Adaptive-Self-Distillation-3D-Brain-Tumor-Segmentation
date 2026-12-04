@@ -6,8 +6,19 @@ from pathlib import Path
 from typing import Dict, List, Optional, Any
 import json
 import uuid
-from fastapi import APIRouter, File, UploadFile, HTTPException, status
+from fastapi import APIRouter, Depends, File, UploadFile, HTTPException, status
 from fastapi.responses import FileResponse
+
+from app.authentication.dependencies import (
+    get_optional_authenticated_user,
+    require_authenticated_user,
+)
+from app.authentication.jwt_verifier import AuthenticatedClerkUser
+from app.authentication.ownership import (
+    is_brats_benchmark_case,
+    record_session_owner,
+    verify_case_ownership,
+)
 
 from app.config.storage import (
     VERIFIED_STAGE3_STATS,
@@ -56,8 +67,16 @@ async def get_health():
 @router.get("/ready")
 async def get_ready():
     """
-    Readiness probe reporting actual model loading and GPU/CPU device status.
+    Readiness probe reporting actual model loading, GPU/CPU device status, and genuine runtime telemetry.
     """
+    from datetime import datetime, timezone
+    import torch
+    try:
+        import monai
+        monai_ver = getattr(monai, "__version__", None)
+    except Exception:
+        monai_ver = None
+
     seg_ready = InferenceService.is_ready()
     status_dict = InferenceService.get_status()
     classifier_loaded = False
@@ -68,6 +87,28 @@ async def get_ready():
     except Exception:
         classifier_loaded = False
 
+    cuda_available = torch.cuda.is_available()
+    gpu_name = torch.cuda.get_device_name(0) if cuda_available else None
+    vram_total_mib = (
+        round(torch.cuda.get_device_properties(0).total_memory / (1024 * 1024), 1)
+        if cuda_available
+        else None
+    )
+    vram_allocated_mib = (
+        round(torch.cuda.memory_allocated(0) / (1024 * 1024), 1)
+        if cuda_available
+        else None
+    )
+    ram_total_gb = None
+    ram_used_pct = None
+    try:
+        import psutil
+        vm = psutil.virtual_memory()
+        ram_total_gb = round(vm.total / (1024 ** 3), 2)
+        ram_used_pct = round(vm.percent, 1)
+    except Exception:
+        pass
+
     is_all_ready = seg_ready and classifier_loaded
     return {
         "status": "ready" if is_all_ready else "degraded",
@@ -77,6 +118,17 @@ async def get_ready():
         "checkpoint_available": status_dict.get("checkpoint_available", seg_ready),
         "device": status_dict.get("device", "cpu"),
         "error": status_dict.get("error"),
+        "telemetry": {
+            "measured_at": datetime.now(timezone.utc).isoformat(),
+            "pytorch_version": torch.__version__,
+            "monai_version": monai_ver,
+            "cuda_available": cuda_available,
+            "gpu_name": gpu_name,
+            "vram_total_mib": vram_total_mib,
+            "vram_allocated_mib": vram_allocated_mib,
+            "ram_total_gb": ram_total_gb,
+            "ram_used_pct": ram_used_pct,
+        },
     }
 
 
@@ -85,20 +137,31 @@ async def upload_modalities(
     flair: UploadFile = File(None),
     t1: UploadFile = File(None),
     t1ce: UploadFile = File(None),
+    t1c: UploadFile = File(None),
     t2: UploadFile = File(None),
     seg: UploadFile = File(None),
-    ct: UploadFile = File(None)
+    ct: UploadFile = File(None),
+    user: AuthenticatedClerkUser = Depends(require_authenticated_user),
 ):
     """
     Accepts MRI modalities (FLAIR, T1, T1ce, T2) or CT scan + optional ground truth seg.
     Supports NIfTI (.nii, .nii.gz) and DICOM series (.dcm or .zip).
     Saves them to an isolated session directory with standardized names.
     """
+    if t1ce and t1ce.filename and t1c and t1c.filename:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Duplicate T1ce/T1c modality uploaded. Provide only one T1ce/T1c scan.",
+        )
+
     session_id = str(uuid.uuid4())
     received: Dict[str, UploadFile] = {}
     if flair and flair.filename: received["flair"] = flair
     if t1 and t1.filename: received["t1"] = t1
-    if t1ce and t1ce.filename: received["t1ce"] = t1ce
+    if t1ce and t1ce.filename:
+        received["t1ce"] = t1ce
+    elif t1c and t1c.filename:
+        received["t1ce"] = t1c
     if t2 and t2.filename: received["t2"] = t2
     if seg and seg.filename: received["seg"] = seg
     if ct and ct.filename: received["ct"] = ct
@@ -111,6 +174,7 @@ async def upload_modalities(
 
     try:
         saved = await UploadService.save_session_modalities(session_id, received)
+        record_session_owner(session_id, user.user_id, source_type="upload")
         return UploadResponse(
             session_id=session_id,
             message=f"Received {len(saved)} sequences into session.",
@@ -118,16 +182,22 @@ async def upload_modalities(
             has_ground_truth="seg" in saved,
             status="uploaded"
         )
+    except HTTPException:
+        cleanup_session_dir(session_id)
+        raise
     except ValueError as e:
         cleanup_session_dir(session_id)
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
-    except Exception as e:
+    except Exception:
         cleanup_session_dir(session_id)
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Upload error: {str(e)}")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Upload failed due to an internal processing error.")
 
 
 @router.post("/load-subject/{subject_id}", response_model=UploadResponse)
-async def load_validation_subject(subject_id: str = "BraTS2021_01069"):
+async def load_validation_subject(
+    subject_id: str = "BraTS2021_01069",
+    user: AuthenticatedClerkUser = Depends(require_authenticated_user),
+):
     """
     Copies a raw validation subject (e.g. BraTS2021_01069) from repository data
     into a fresh ephemeral session on C: storage for instant validation and inference.
@@ -160,6 +230,8 @@ async def load_validation_subject(subject_id: str = "BraTS2021_01069"):
             shutil.copyfile(src_file, session_dir / dst_name)
             copied.append(dst_name.split(".")[0].upper())
 
+    record_session_owner(session_id, user.user_id, source_type="preload_brats")
+
     return UploadResponse(
         session_id=session_id,
         message=f"Preloaded validation subject {clean_sub} into active session.",
@@ -170,11 +242,15 @@ async def load_validation_subject(subject_id: str = "BraTS2021_01069"):
 
 
 @router.post("/validate", response_model=ValidationResponse)
-async def validate_session(request: ValidationRequest):
+async def validate_session(
+    request: ValidationRequest,
+    user: AuthenticatedClerkUser = Depends(require_authenticated_user),
+):
     """
     Validates uploaded session files for NIfTI conformity, dimensional parity, and completeness.
     """
     session_id = request.session_id
+    verify_case_ownership(session_id, user, allow_brats_public=True, allow_admin=True)
     is_valid, notes, meta, has_ground_truth = ValidationService.validate_session(session_id)
 
     inspections = meta.get("inspections", {})
@@ -215,12 +291,16 @@ async def validate_session(request: ValidationRequest):
 
 
 @router.post("/segment", response_model=SegmentationResponse)
-async def run_segmentation(request: SegmentationRequest):
+async def run_segmentation(
+    request: SegmentationRequest,
+    user: AuthenticatedClerkUser = Depends(require_authenticated_user),
+):
     """
     Executes real Adaptive Self-Distillation sliding-window inference on the validated session.
     Guards strictly against executing MRI weights on incompatible CT data.
     """
     session_id = request.session_id
+    verify_case_ownership(session_id, user, allow_brats_public=True, allow_admin=True)
     is_valid, notes, meta, _ = ValidationService.validate_session(session_id)
     if not is_valid:
         raise HTTPException(
@@ -249,11 +329,15 @@ async def run_segmentation(request: SegmentationRequest):
 
 
 @router.get("/results/{session_id}", response_model=SegmentationResponse)
-async def get_results(session_id: str):
+async def get_results(
+    session_id: str,
+    user: AuthenticatedClerkUser = Depends(require_authenticated_user),
+):
     """
     Retrieves the persisted result.json for a completed session.
     """
     clean_id = sanitize_filename(session_id)
+    verify_case_ownership(clean_id, user, allow_brats_public=True, allow_admin=True)
     result_path = resolve_session_file(clean_id, "result.json")
 
     if result_path is None or not result_path.exists():
@@ -268,11 +352,16 @@ async def get_results(session_id: str):
 
 
 @router.get("/sessions/{session_id}/file/{filename}")
-async def get_session_file(session_id: str, filename: str):
+async def get_session_file(
+    session_id: str,
+    filename: str,
+    user: AuthenticatedClerkUser = Depends(require_authenticated_user),
+):
     """
     Streams NIfTI file (e.g. prediction.nii.gz, flair.nii.gz) for visualization or download.
     """
     clean_id = sanitize_filename(session_id)
+    verify_case_ownership(clean_id, user, allow_brats_public=True, allow_admin=True)
     clean_fn = sanitize_filename(filename)
     target_file = resolve_session_file(clean_id, clean_fn)
 
@@ -290,12 +379,17 @@ async def get_session_file(session_id: str, filename: str):
 
 
 @router.delete("/sessions/{session_id}")
-async def cleanup_session(session_id: str):
+async def cleanup_session(
+    session_id: str,
+    user: AuthenticatedClerkUser = Depends(require_authenticated_user),
+):
     """
     Deletes temporary session directory and all its files.
     """
-    cleanup_session_dir(session_id)
-    return {"status": "deleted", "session_id": session_id}
+    clean_id = sanitize_filename(session_id)
+    verify_case_ownership(clean_id, user, allow_brats_public=False, allow_admin=True)
+    cleanup_session_dir(clean_id)
+    return {"status": "deleted", "session_id": clean_id}
 
 
 @router.post("/classify")
@@ -304,20 +398,34 @@ async def classify_mri_image(file: UploadFile = File(...)):
     Classifies a 2D brain MRI scan (JPG/PNG) into 4 categories:
     glioma, meningioma, notumor, pituitary.
     """
-    if not file.filename.lower().endswith((".jpg", ".jpeg", ".png")):
+    filename = (file.filename or "").lower()
+    if not filename.endswith((".jpg", ".jpeg", ".png")):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid image format. Expected JPG or PNG."
         )
+    max_image_bytes = 25 * 1024 * 1024  # 25 MB cap for 2D slices
+    content = await file.read(max_image_bytes + 1)
+    if not content:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded image file is empty."
+        )
+    if len(content) > max_image_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail="Uploaded 2D image exceeds maximum allowed size of 25 MB."
+        )
     try:
-        content = await file.read()
         from app.services.classification_service import ClassificationService
         result = ClassificationService.classify_image_bytes(content)
         return result
-    except Exception as e:
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Classification failed: {str(e)}"
+            detail="Classification failed due to an internal processing error."
         )
 
 
@@ -337,12 +445,28 @@ async def get_patients():
     return {"patients": patients, "total": len(patients)}
 
 
+def _enforce_private_case_access(clean_id: str, user: Optional[AuthenticatedClerkUser]) -> None:
+    """Shared BraTS benchmark subjects are public; private sessions require authentication and ownership."""
+    if is_brats_benchmark_case(clean_id):
+        return
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required to access private session data.",
+        )
+    verify_case_ownership(clean_id, user, allow_brats_public=False, allow_admin=True)
+
+
 @router.get("/patients/{patient_id}")
-async def get_patient_info(patient_id: str):
+async def get_patient_info(
+    patient_id: str,
+    user: Optional[AuthenticatedClerkUser] = Depends(get_optional_authenticated_user),
+):
     """
     Retrieves spatial dimensions, voxel spacing, and tumor volumetrics for a patient.
     """
     clean_id = sanitize_filename(patient_id)
+    _enforce_private_case_access(clean_id, user)
     meta = VolumeService.get_patient_metadata(clean_id)
     if not meta:
         raise HTTPException(
@@ -356,13 +480,15 @@ async def get_patient_info(patient_id: str):
 async def get_patient_tumor_burden(
     patient_id: str,
     seg_source: str = Query("ground_truth", description="ground_truth, prediction, or corrected"),
-    confidence_threshold: Optional[float] = Query(None, description="Calibrated confidence threshold e.g. 0.90")
+    confidence_threshold: Optional[float] = Query(None, description="Calibrated confidence threshold e.g. 0.90"),
+    user: Optional[AuthenticatedClerkUser] = Depends(get_optional_authenticated_user),
 ):
     """
     Calculates quantitative tumor burden, affected slice extents, relative intracranial burden,
     3D connected components, and experimental research categorization for a patient based on real MRI and segmentation masks.
     """
     clean_id = sanitize_filename(patient_id)
+    _enforce_private_case_access(clean_id, user)
     from app.services.tumor_burden_service import TumorBurdenService
     result = TumorBurdenService.analyze_tumor_burden(clean_id, seg_source=seg_source, confidence_threshold=confidence_threshold)
     if not result.get("success", False):
@@ -384,13 +510,15 @@ async def get_patient_tumor_burden(
 async def get_patient_tumor_mesh(
     patient_id: str,
     seg_source: str = Query("ground_truth", description="ground_truth, prediction, or corrected"),
-    confidence_threshold: Optional[float] = Query(None, description="Calibrated confidence threshold e.g. 0.90")
+    confidence_threshold: Optional[float] = Query(None, description="Calibrated confidence threshold e.g. 0.90"),
+    user: Optional[AuthenticatedClerkUser] = Depends(get_optional_authenticated_user),
 ):
     """
     Extracts authentic 3D surface meshes (WT, TC, ET) from the real volumetric segmentation mask
     using Marching Cubes, formatted and scaled for direct Three.js rendering.
     """
     clean_id = sanitize_filename(patient_id)
+    _enforce_private_case_access(clean_id, user)
     return VolumeService.extract_tumor_mesh(clean_id, seg_source=seg_source, confidence_threshold=confidence_threshold)
 
 
@@ -435,12 +563,16 @@ async def get_volume_slice(
 
 
 @router.post("/patients/{patient_id}/predict")
-async def predict_patient_volume(patient_id: str):
+async def predict_patient_volume(
+    patient_id: str,
+    user: AuthenticatedClerkUser = Depends(require_authenticated_user),
+):
     """
     Executes real Adaptive Self-Distillation sliding-window inference on a patient's 4 modalities,
     saving prediction.nii.gz into their session folder.
     """
     clean_id = sanitize_filename(patient_id)
+    verify_case_ownership(clean_id, user, allow_brats_public=True, allow_admin=True)
     subj_dir = VolumeService._find_subject_dir(clean_id)
     if not subj_dir:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Patient {clean_id} not found.")

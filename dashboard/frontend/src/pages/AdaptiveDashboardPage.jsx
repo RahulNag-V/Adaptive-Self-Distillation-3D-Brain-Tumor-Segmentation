@@ -42,7 +42,6 @@ import {
   rollbackModel,
   submitForReview
 } from '../api/adaptive';
-import { useVoice } from '../voice/VoiceContext';
 import { VERIFIED_STAGE3_MODEL, VERIFIED_STAGE3_PROGRESSION } from '../utils/verifiedModelStats';
 
 export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpenPatientInViewer }) {
@@ -104,34 +103,6 @@ export default function AdaptiveDashboardPage({ currentResult, onNavigate, onOpe
     }, 4000);
     return () => clearInterval(interval);
   }, []);
-
-  const { registerPageActionHandler } = useVoice();
-
-  // Voice confirmation-guarded actions
-  useEffect(() => {
-    if (!registerPageActionHandler) return;
-    const unregister = registerPageActionHandler((action) => {
-      if (action.confirmed) {
-        if (action.type === 'START_TRAINING') {
-          handleStartTraining();
-        } else if (action.type === 'PROMOTE_CANDIDATE') {
-          const modelList = Array.isArray(registry?.models) ? registry.models : Object.values(registry?.models || {});
-          const passedCand = modelList.find(
-            (c) =>
-              (c.status === 'Candidate' || c.status === 'Validating') &&
-              !c.is_simulated &&
-              Boolean(c.evaluation_vs_baseline?.can_be_promoted ?? c.evaluation_passed)
-          );
-          if (passedCand) {
-            handlePromoteCandidate(passedCand.model_id);
-          }
-        } else if (action.type === 'ROLLBACK_MODEL') {
-          handleRollback();
-        }
-      }
-    });
-    return unregister;
-  }, [registerPageActionHandler, registry]);
 
   // --- Supervisory Review Actions ---
   const handleExecuteReview = async () => {

@@ -4,7 +4,11 @@ import OverviewPage from './pages/OverviewPage';
 import PageTransition from './components/PageTransition';
 import PageSkeleton from './components/skeletons/PageSkeleton';
 import { smoothScrollToTop } from './utils/motion';
-import { VoiceProvider } from './voice/VoiceContext';
+import AuthenticationProvider from './authentication/AuthenticationProvider';
+import { ClinicalProfileProvider } from './profile/ProfileContext';
+import DoctorHospitalProfileModal from './profile/DoctorHospitalProfileModal';
+import EditDoctorHospitalProfileModal from './profile/EditDoctorHospitalProfileModal';
+import AccountSecurityModal from './profile/AccountSecurityModal';
 
 // Route-level code splitting: heavy visualization and secondary pages are lazy-loaded
 const UploadPage = lazy(() => import('./pages/UploadPage'));
@@ -66,38 +70,66 @@ class ErrorBoundary extends React.Component {
   }
 }
 
+const VALID_TABS = new Set([
+  'overview',
+  'classify',
+  'upload',
+  'viewer',
+  'adaptive',
+  'models',
+  'analytics',
+  'reports',
+  'settings',
+  'results',
+  'about',
+  'faq',
+  'security',
+]);
+
 export default function App() {
   const [activeTab, setActiveTab] = useState(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const tab = params.get('tab');
-      if (tab) return tab;
+      if (tab && VALID_TABS.has(tab)) return tab;
     }
     return 'overview';
   });
   const [liveResult, setLiveResult] = useState(null);
 
-  // Sync route changes with browser back/forward buttons
+  // Normalize invalid ?tab= query params on mount and sync with browser back/forward buttons
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const rawTab = params.get('tab');
+    if (rawTab && !VALID_TABS.has(rawTab)) {
+      const cleanUrl = new URL(window.location);
+      cleanUrl.searchParams.delete('tab');
+      window.history.replaceState({}, '', cleanUrl);
+    }
+
     const handlePopState = () => {
-      const params = new URLSearchParams(window.location.search);
-      const tab = params.get('tab') || 'overview';
-      setActiveTab(tab);
+      const nextParams = new URLSearchParams(window.location.search);
+      const nextTab = nextParams.get('tab');
+      setActiveTab(nextTab && VALID_TABS.has(nextTab) ? nextTab : 'overview');
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const handleTabChange = (nextTab) => {
+  const handleTabChange = (requestedTab) => {
+    const nextTab = VALID_TABS.has(requestedTab) ? requestedTab : 'overview';
     if (nextTab !== activeTab) {
       if (typeof window !== 'undefined') {
         const url = new URL(window.location);
-        if (nextTab === 'overview') {
-          url.searchParams.delete('tab');
-        } else {
-          url.searchParams.set('tab', nextTab);
+        const currentUrlTab = url.searchParams.get('tab') || 'overview';
+        if (currentUrlTab !== nextTab) {
+          if (nextTab === 'overview') {
+            url.searchParams.delete('tab');
+          } else {
+            url.searchParams.set('tab', nextTab);
+          }
+          window.history.pushState({}, '', url);
         }
-        window.history.pushState({}, '', url);
       }
       setActiveTab(nextTab);
       smoothScrollToTop();
@@ -112,84 +144,86 @@ export default function App() {
   const renderActivePage = () => {
     switch (activeTab) {
       case 'overview':
-        return <OverviewPage onNavigate={setActiveTab} />;
+        return <OverviewPage onNavigate={handleTabChange} />;
       case 'classify':
-        return <ClassificationPage onNavigate={setActiveTab} />;
+        return <ClassificationPage onNavigate={handleTabChange} />;
       case 'upload':
         return (
           <UploadPage 
-            onNavigate={setActiveTab} 
+            onNavigate={handleTabChange} 
             onSegmentationComplete={handleSegmentationComplete}
             onOpenViewer={(sessionData) => {
               setLiveResult(sessionData);
-              setActiveTab('viewer');
+              handleTabChange('viewer');
             }}
           />
         );
       case 'viewer':
-        return <ViewerPage currentResult={liveResult} onNavigate={setActiveTab} />;
+        return <ViewerPage currentResult={liveResult} onNavigate={handleTabChange} />;
       case 'adaptive':
         return (
           <AdaptiveDashboardPage 
             currentResult={liveResult}
-            onNavigate={setActiveTab}
+            onNavigate={handleTabChange}
             onOpenPatientInViewer={(patientId) => {
               setLiveResult({ session_id: patientId });
-              setActiveTab('viewer');
+              handleTabChange('viewer');
             }}
           />
         );
       case 'models':
-        return <ModelLabPage onNavigate={setActiveTab} />;
+        return <ModelLabPage onNavigate={handleTabChange} />;
       case 'analytics':
-        return <AnalyticsPage onNavigate={setActiveTab} />;
+        return <AnalyticsPage onNavigate={handleTabChange} />;
       case 'reports':
         return (
           <ReportPage 
             currentResult={liveResult} 
-            onNavigate={setActiveTab} 
+            onNavigate={handleTabChange} 
           />
         );
       case 'settings':
-        return <SettingsPage onNavigate={setActiveTab} />;
+        return <SettingsPage onNavigate={handleTabChange} />;
       case 'results':
         return (
           <ResultsPage 
             currentResult={liveResult} 
-            onNavigate={setActiveTab} 
+            onNavigate={handleTabChange} 
             onClearLiveResult={() => setLiveResult(null)}
           />
         );
       case 'about':
-        return <AboutPage onNavigate={setActiveTab} />;
+        return <AboutPage onNavigate={handleTabChange} />;
       case 'faq':
-        return <FAQPage onNavigate={setActiveTab} />;
+        return <FAQPage onNavigate={handleTabChange} />;
       case 'security':
-        return <SecurityPrivacyPage onNavigate={setActiveTab} />;
+        return <SecurityPrivacyPage onNavigate={handleTabChange} />;
       default:
-        return <OverviewPage onNavigate={setActiveTab} />;
+        return <OverviewPage onNavigate={handleTabChange} />;
     }
   };
 
   return (
     <ErrorBoundary>
-      <VoiceProvider
-        activeTab={activeTab}
-        onNavigate={handleTabChange}
-      >
-        <AppLayout 
-          activeTab={activeTab} 
-          onTabChange={handleTabChange}
-        >
-          <ErrorBoundary>
-            <Suspense fallback={<ClinicalLoadingFallback activeTab={activeTab} />}>
-              <PageTransition pageKey={activeTab}>
-                {renderActivePage()}
-              </PageTransition>
-            </Suspense>
-          </ErrorBoundary>
-        </AppLayout>
-      </VoiceProvider>
+      <AuthenticationProvider>
+        <ClinicalProfileProvider>
+          <AppLayout 
+            activeTab={activeTab} 
+            onTabChange={handleTabChange}
+          >
+            <ErrorBoundary>
+              <Suspense fallback={<ClinicalLoadingFallback activeTab={activeTab} />}>
+                <PageTransition pageKey={activeTab}>
+                  {renderActivePage()}
+                </PageTransition>
+              </Suspense>
+            </ErrorBoundary>
+          </AppLayout>
+          <DoctorHospitalProfileModal />
+          <EditDoctorHospitalProfileModal />
+          <AccountSecurityModal />
+        </ClinicalProfileProvider>
+      </AuthenticationProvider>
     </ErrorBoundary>
   );
 }

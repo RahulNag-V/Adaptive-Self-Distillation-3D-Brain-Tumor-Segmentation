@@ -9,7 +9,6 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { fetchModelComparison } from '../api/benchmarks';
-import { useVoice } from '../voice/VoiceContext';
 import {
   VERIFIED_STAGE3_MODEL,
   VERIFIED_STAGE3_PROGRESSION,
@@ -187,18 +186,6 @@ export default function ModelLabPage({ onNavigate }) {
   const [selectedPilotModel, setSelectedPilotModel] = useState('Adaptive MOD');
   const [activeMetricTab, setActiveMetricTab] = useState('dice'); // 'dice' | 'hd95' | 'architecture'
   const [loading, setLoading] = useState(true);
-
-  const { registerPageActionHandler } = useVoice();
-
-  useEffect(() => {
-    if (!registerPageActionHandler) return;
-    const unregister = registerPageActionHandler((action) => {
-      if (action.type === 'SET_MODEL_METRIC_TAB') {
-        setActiveMetricTab(action.tab);
-      }
-    });
-    return unregister;
-  }, [registerPageActionHandler]);
 
   useEffect(() => {
     async function loadData() {

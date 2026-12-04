@@ -244,6 +244,7 @@ export default function ClassificationPage({ onNavigate }) {
               >
                 <input
                   type="file"
+                  aria-label="Upload 2D brain MRI slice (JPG or PNG)"
                   ref={fileInputRef}
                   onChange={(e) => handleFileSelect(e.target.files?.[0])}
                   accept=".jpg,.jpeg,.png,image/jpeg,image/png"

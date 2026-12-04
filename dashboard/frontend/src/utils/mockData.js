@@ -92,24 +92,24 @@ export const REGION_LEGEND = [
     code: "WT",
     name: "Whole Tumor",
     description: "Entire abnormal tissue (Edema + Necrotic Core + Enhancing Tumor)",
-    color: "#10B981", // Emerald Green
-    hexRgb: "rgb(16, 185, 129)",
-    labels: [1, 2, 3]
+    color: "#EAB308", // Clinical Gold / Yellow
+    hexRgb: "rgb(234, 179, 8)",
+    labels: [1, 2, 3, 4]
   },
   {
     code: "TC",
     name: "Tumor Core",
     description: "Necrotic Core + Active Enhancing Tumor",
-    color: "#F59E0B", // Amber Orange
-    hexRgb: "rgb(245, 158, 11)",
-    labels: [1, 3]
+    color: "#EF4444", // Clinical Red
+    hexRgb: "rgb(239, 68, 68)",
+    labels: [1, 3, 4]
   },
   {
     code: "ET",
     name: "Enhancing Tumor",
     description: "Hyper-intense Gadolinium contrast-enhancing active malignancy",
-    color: "#EF4444", // Coral Red
-    hexRgb: "rgb(239, 68, 68)",
-    labels: [3]
+    color: "#38BDF8", // Clinical Cyan / Sky Blue
+    hexRgb: "rgb(56, 189, 248)",
+    labels: [3, 4]
   }
 ];

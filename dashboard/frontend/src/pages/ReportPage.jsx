@@ -1,15 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Printer,
+  Download,
   FileText,
   Eye,
-  ChevronDown,
   X,
 } from 'lucide-react';
 import { client } from '../api/client';
 import { getPatientTumorBurden, getSliceUrl } from '../api/segmentation';
 import { fetchModelComparison } from '../api/benchmarks';
 import { VERIFIED_STAGE3_MODEL, VERIFIED_STAGE3_PROGRESSION, formatHd95Value } from '../utils/verifiedModelStats';
+import ReportExportController from '../clinical-report-export/ReportExportController';
+import { fetchAnatomicalLocalization } from '../anatomical-localization/localizationService';
 
 export default function ReportPage({ currentResult, onNavigate }) {
   const [patients, setPatients] = useState([]);
@@ -22,15 +24,20 @@ export default function ReportPage({ currentResult, onNavigate }) {
   const [selectedModality, setSelectedModality] = useState('flair');
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [verifiedStats, setVerifiedStats] = useState(null);
+  const [authorizedPrintData, setAuthorizedPrintData] = useState(null);
+  const [localizationData, setLocalizationData] = useState(null);
+  const [sliceErrors, setSliceErrors] = useState({ axial: false, coronal: false, sagittal: false });
+  const exportControllerRef = useRef(null);
 
-  // Sync if a new live segmentation result arrives
+  // Sync with the currently active patient or research case (never fall back to a default validation patient)
   useEffect(() => {
-    if (currentResult?.session_id) {
-      setSelectedPatientId(currentResult.session_id);
-    }
+    setSelectedPatientId(currentResult?.session_id || '');
+    setAuthorizedPrintData(null);
+    setBurdenData(null);
+    setBurdenError(null);
   }, [currentResult?.session_id]);
 
-  // Load patients list + verified Stage 3 cohort stats
+  // Load patients metadata + verified Stage 3 cohort stats
   useEffect(() => {
     async function loadInitial() {
       try {
@@ -41,10 +48,6 @@ export default function ReportPage({ currentResult, onNavigate }) {
         const list = patRes?.data?.patients || [];
         if (list.length > 0) {
           setPatients(list);
-          if (!currentResult?.session_id && !selectedPatientId) {
-            const firstVal = list.find((p) => p.is_validation) || list[0];
-            setSelectedPatientId(firstVal.id);
-          }
         }
         if (compRes?.active_model_verified_stats) {
           setVerifiedStats(compRes.active_model_verified_stats);
@@ -91,16 +94,58 @@ export default function ReportPage({ currentResult, onNavigate }) {
     }
   }, [selectedPatientId, segSource]);
 
+  // Load optional anatomical localization when active patient/source changes (non-blocking)
+  useEffect(() => {
+    if (!selectedPatientId) {
+      setLocalizationData(null);
+      return undefined;
+    }
+    const controller = new AbortController();
+    fetchAnatomicalLocalization(selectedPatientId, {
+      segSource,
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (!controller.signal.aborted && res?.success && res?.reliable && res?.has_tumor) {
+          setLocalizationData(res);
+        } else if (!controller.signal.aborted) {
+          setLocalizationData(null);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLocalizationData(null);
+      });
+    return () => controller.abort();
+  }, [selectedPatientId, segSource]);
+
+  // Clear temporary authorized print patient details after printing finishes
+  useEffect(() => {
+    const handleAfterPrint = () => {
+      setAuthorizedPrintData(null);
+    };
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => window.removeEventListener('afterprint', handleAfterPrint);
+  }, []);
+
   const handlePrint = () => {
-    window.print();
+    exportControllerRef.current?.startPrint();
   };
 
-  const dims = burdenData?.dimensions || burdenData?.volume_dimensions || [240, 240, 155];
+  const handleDownloadPdf = () => {
+    exportControllerRef.current?.startDownloadPdf();
+  };
+
+  useEffect(() => {
+    setSliceErrors({ axial: false, coronal: false, sagittal: false });
+  }, [selectedPatientId, selectedModality, segSource]);
+
+  const dims = burdenData?.dimensions || burdenData?.volume_dimensions || null;
   const peakAxialSlice =
     burdenData?.whole_tumor?.maximum_cross_sectional_area?.peak_axial_slice_index ??
-    Math.floor((dims[2] || 155) / 2);
-  const coronalSlice = Math.floor((dims[1] || 240) / 2);
-  const sagittalSlice = Math.floor((dims[0] || 240) / 2);
+    (dims ? Math.floor((dims[2] || 0) / 2) : null);
+  const coronalSlice = dims ? Math.floor((dims[1] || 0) / 2) : null;
+  const sagittalSlice = dims ? Math.floor((dims[0] || 0) / 2) : null;
+  const canExportReport = Boolean(selectedPatientId && burdenData?.success && !loading && !burdenError);
 
   const fmtVol = (v) => (v !== null && v !== undefined && !Number.isNaN(Number(v)) ? `${Number(v).toFixed(3)} cm³` : (loading ? 'Loading...' : 'Unavailable'));
   const fmtInt = (v) => (v !== null && v !== undefined && !Number.isNaN(Number(v)) ? Number(v).toLocaleString() : (loading ? '...' : 'N/A'));
@@ -122,15 +167,38 @@ export default function ReportPage({ currentResult, onNavigate }) {
   const liveCaseMetrics = isLiveSession && currentResult?.ground_truth_available ? currentResult.metrics : null;
   const liveCaseHd95 = liveCaseMetrics ? formatHd95Value(liveCaseMetrics.mean_hd95 ?? liveCaseMetrics.mean_hd95_finite_only, 'voxels', 2) : null;
 
-  const axialImgUrl = selectedPatientId
-    ? getSliceUrl({ patientId: selectedPatientId, plane: 'axial', index: peakAxialSlice, modality: selectedModality, segSource, opacity: 0.75, showOverlay: true })
-    : '';
-  const coronalImgUrl = selectedPatientId
-    ? getSliceUrl({ patientId: selectedPatientId, plane: 'coronal', index: coronalSlice, modality: selectedModality, segSource, opacity: 0.75, showOverlay: true })
-    : '';
-  const sagittalImgUrl = selectedPatientId
-    ? getSliceUrl({ patientId: selectedPatientId, plane: 'sagittal', index: sagittalSlice, modality: selectedModality, segSource, opacity: 0.75, showOverlay: true })
-    : '';
+  const axialImgUrl =
+    selectedPatientId && burdenData?.success && peakAxialSlice !== null
+      ? getSliceUrl({ patientId: selectedPatientId, plane: 'axial', index: peakAxialSlice, modality: selectedModality, segSource, opacity: 0.75, showOverlay: true })
+      : '';
+  const coronalImgUrl =
+    selectedPatientId && burdenData?.success && coronalSlice !== null
+      ? getSliceUrl({ patientId: selectedPatientId, plane: 'coronal', index: coronalSlice, modality: selectedModality, segSource, opacity: 0.75, showOverlay: true })
+      : '';
+  const sagittalImgUrl =
+    selectedPatientId && burdenData?.success && sagittalSlice !== null
+      ? getSliceUrl({ patientId: selectedPatientId, plane: 'sagittal', index: sagittalSlice, modality: selectedModality, segSource, opacity: 0.75, showOverlay: true })
+      : '';
+
+  const renderSliceBox = (planeKey, imgUrl, altLabel) => {
+    if (!imgUrl || sliceErrors[planeKey]) {
+      return (
+        <div className="aspect-square bg-slate-100 flex flex-col items-center justify-center p-4 text-center text-xs font-mono text-slate-600">
+          <span>MRI slice image unavailable</span>
+        </div>
+      );
+    }
+    return (
+      <div className="aspect-square bg-black flex items-center justify-center relative">
+        <img
+          src={imgUrl}
+          alt={altLabel}
+          className="w-full h-full object-contain"
+          onError={() => setSliceErrors((prev) => ({ ...prev, [planeKey]: true }))}
+        />
+      </div>
+    );
+  };
 
   return (
     <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 print:p-0 print:m-0 print:max-w-none print:w-full space-y-6 print:space-y-4 text-[#111827]">
@@ -151,33 +219,6 @@ export default function ReportPage({ currentResult, onNavigate }) {
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
-          {/* Patient Selector */}
-          <div className="relative">
-            <select
-              value={selectedPatientId}
-              onChange={(e) => setSelectedPatientId(e.target.value)}
-              className="appearance-none bg-white/40 border border-[#111111] rounded-xl px-3 py-2 text-xs font-mono text-[#103B5C] font-bold focus:outline-none focus:ring-1 focus:ring-[#103B5C] cursor-pointer pr-8 shadow-xs"
-              aria-label="Select Cohort Patient"
-            >
-              {currentResult?.session_id && !patients.some((p) => p.id === currentResult.session_id) && (
-                <option value={currentResult.session_id} className="text-[#103B5C] bg-white py-1">
-                  {currentResult.session_id} (Live Session Prediction)
-                </option>
-              )}
-              {patients.map((p) => (
-                <option key={p.id} value={p.id} className="text-[#103B5C] bg-white py-1">
-                  {p.id} {p.is_validation ? '(Validation)' : ''}
-                </option>
-              ))}
-              {patients.length === 0 && !currentResult?.session_id && (
-                <option value="" className="text-[#103B5C] bg-white py-1">
-                  No Case Loaded
-                </option>
-              )}
-            </select>
-            <ChevronDown className="w-3.5 h-3.5 text-[#103B5C] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div>
-
           {/* Open In 3D Viewer */}
           <button
             onClick={() => onNavigate && onNavigate('viewer')}
@@ -190,27 +231,117 @@ export default function ReportPage({ currentResult, onNavigate }) {
           {/* Centered In-App Preview Button */}
           <button
             type="button"
+            disabled={!canExportReport}
             onClick={() => setShowPreviewModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/20 hover:bg-[rgba(226,247,242,0.65)] border border-[#111111] text-[#103B5C] text-xs font-mono font-bold transition-all cursor-pointer shadow-xs"
-            title="Preview report centered in application"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/20 hover:bg-[rgba(226,247,242,0.65)] border border-[#111111] text-[#103B5C] text-xs font-mono font-bold transition-all cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+            title={canExportReport ? 'Preview report centered in application' : 'Load an active MRI case to preview report'}
           >
             <Eye className="w-3.5 h-3.5 text-[#103B5C]" />
             <span className="hidden sm:inline">Preview in Center</span>
           </button>
 
-          {/* Print / PDF Button */}
+          {/* Protected Download PDF & Print Buttons */}
           <button
+            type="button"
+            disabled={!canExportReport}
+            onClick={handleDownloadPdf}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0d645d] border border-[#111111] text-white text-xs font-bold shadow-[0_4px_12px_rgba(0,0,0,0.10)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Download className="w-4 h-4" />
+            <span>Download PDF</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={!canExportReport}
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#103B5C] hover:bg-[#0c2c45] border border-[#111111] text-white text-xs font-bold shadow-[0_4px_12px_rgba(0,0,0,0.10)] transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#103B5C] hover:bg-[#0c2c45] border border-[#111111] text-white text-xs font-bold shadow-[0_4px_12px_rgba(0,0,0,0.10)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Printer className="w-4 h-4" />
-            <span>Print to PDF</span>
+            <span>Print Report</span>
           </button>
         </div>
       </div>
 
-      {/* 2. PRINTABLE ACADEMIC & CLINICAL REPORT DOCUMENT */}
-      <div className="bg-white text-[#111827] border border-[#111111] print:bg-white print:text-black print:border-none rounded-2xl print:rounded-none p-6 sm:p-10 print:p-0 space-y-8 print:space-y-4 shadow-[0_4px_12px_rgba(0,0,0,0.10)] print:shadow-none font-sans">
+      {/* EMPTY STATE WHEN NO ACTIVE PATIENT SESSION IS LOADED */}
+      {!selectedPatientId ? (
+        <div className="card-transparent rounded-2xl p-8 sm:p-12 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-white/30 border border-[#111111]/30 flex items-center justify-center mx-auto text-[#103B5C]">
+            <FileText className="w-6 h-6" />
+          </div>
+          <h2 className="text-lg font-bold text-[#103B5C]">
+            No Active MRI Patient Session Selected
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-700 max-w-xl mx-auto leading-relaxed">
+            Clinical reports require an active authenticated MRI segmentation session or selected BraTS cohort subject.
+            No patient-specific volumes or slice previews are displayed until a valid case is loaded.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => onNavigate && onNavigate('upload')}
+              className="px-4 py-2 rounded-xl bg-[#103B5C] hover:bg-[#0c2c45] border border-[#111111] text-white text-xs font-bold cursor-pointer"
+            >
+              Upload MRI Scan
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate && onNavigate('viewer')}
+              className="px-4 py-2 rounded-xl bg-white/30 hover:bg-[rgba(226,247,242,0.65)] border border-[#111111] text-[#103B5C] text-xs font-bold cursor-pointer"
+            >
+              Open 3D Workspace
+            </button>
+          </div>
+        </div>
+      ) : (
+      /* 2. PRINTABLE ACADEMIC & CLINICAL REPORT DOCUMENT */
+      <div className="bg-white text-[#111827] border border-[#111111] print:bg-white print:text-black print:border-none rounded-2xl print:rounded-none p-6 sm:p-10 print:p-0 space-y-8 print:space-y-4 shadow-[0_4px_12px_rgba(0,0,0,0.10)] print:shadow-none font-sans print:flex print:flex-col print:min-h-[268mm]">
+
+        {/* AUTHORIZED INSTITUTIONAL & PERSONALIZED HEADER (Shown when authorized for export/print) */}
+        {authorizedPrintData && (
+          <div className="border-b-2 border-[#103B5C] pb-4 space-y-3">
+            <div className="text-center space-y-0.5">
+              <div className="text-lg font-bold text-[#103B5C] print:text-black">
+                {authorizedPrintData.prepared_by?.institution_name}
+              </div>
+              <div className="text-xs text-slate-600 print:text-zinc-700">
+                {authorizedPrintData.prepared_by?.institution_location}
+              </div>
+              <div className="text-base font-bold text-black pt-2">
+                Clinical MRI Analysis Report
+              </div>
+              <div className="text-xs italic text-[#0F766E] print:text-zinc-700">
+                Powered by Neuro Resonence AI
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-lg bg-slate-50 border border-slate-300 space-y-0.5">
+                <div className="font-bold text-[#103B5C] uppercase text-[10px]">Patient Information</div>
+                <div><strong>Name:</strong> {authorizedPrintData.patient_details?.patient_name}</div>
+                <div><strong>Age:</strong> {authorizedPrintData.patient_details?.patient_age} years</div>
+                <div><strong>Gender:</strong> {authorizedPrintData.patient_details?.patient_gender}</div>
+                <div><strong>Report Date &amp; Time:</strong> {authorizedPrintData.generated_at}</div>
+              </div>
+              <div className="p-3 rounded-lg bg-slate-50 border border-slate-300 space-y-0.5">
+                <div className="font-bold text-[#103B5C] uppercase text-[10px]">Prepared By (Self-Reported)</div>
+                <div><strong>Full Name:</strong> {authorizedPrintData.prepared_by?.full_name}</div>
+                <div><strong>Designation:</strong> {authorizedPrintData.prepared_by?.designation}</div>
+                <div><strong>Specialization:</strong> {authorizedPrintData.prepared_by?.specialization}</div>
+                {authorizedPrintData.prepared_by?.department && (
+                  <div><strong>Department:</strong> {authorizedPrintData.prepared_by.department}</div>
+                )}
+                {authorizedPrintData.prepared_by?.qualifications && (
+                  <div><strong>Qualifications:</strong> {authorizedPrintData.prepared_by.qualifications} (Self-Reported)</div>
+                )}
+                {authorizedPrintData.prepared_by?.medical_registration_number && (
+                  <div><strong>Reg. No. (Self-Reported):</strong> {authorizedPrintData.prepared_by.medical_registration_number}</div>
+                )}
+                <div><strong>Hospital / Institution:</strong> {authorizedPrintData.prepared_by?.institution_name}</div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* DOCUMENT HEADER */}
         <div className="border-b border-[#111111]/20 print:border-zinc-300 pb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -251,7 +382,9 @@ export default function ReportPage({ currentResult, onNavigate }) {
 
           <div className="space-y-0.5">
             <span className="text-[10px] text-[#64748B] print:text-zinc-500 uppercase font-bold block">Voxel Dimensions</span>
-            <div className="font-bold text-[#111827] print:text-black">{dims[0]} &times; {dims[1]} &times; {dims[2]}</div>
+            <div className="font-bold text-[#111827] print:text-black">
+              {dims ? `${dims[0]} × ${dims[1]} × ${dims[2]}` : (loading ? 'Loading...' : 'Unavailable')}
+            </div>
           </div>
 
           <div className="space-y-0.5">
@@ -387,50 +520,23 @@ export default function ReportPage({ currentResult, onNavigate }) {
                 <span className="font-bold text-[#103B5C] print:text-black">Axial (Z: {peakAxialSlice})</span>
                 <span className="text-[#103B5C] print:text-teal-700 text-[10px] font-bold">Peak Tumor Area</span>
               </div>
-              <div className="aspect-square bg-black flex items-center justify-center relative">
-                {axialImgUrl && (
-                  <img
-                    src={axialImgUrl}
-                    alt="Axial Snapshot"
-                    className="w-full h-full object-contain"
-                    onError={(e) => { e.target.style.display = 'none'; }}
-                  />
-                )}
-              </div>
+              {renderSliceBox('axial', axialImgUrl, 'Axial Snapshot')}
             </div>
 
             <div className="rounded-xl bg-white print:bg-zinc-100 border border-[#98D9CE]/60 print:border-zinc-300 overflow-hidden flex flex-col shadow-xs">
               <div className="p-2.5 border-b border-[#98D9CE]/60 print:border-zinc-300 flex items-center justify-between text-xs font-mono bg-[#F8FCFB]">
-                <span className="font-bold text-[#103B5C] print:text-black">Coronal (Y: {coronalSlice})</span>
+                <span className="font-bold text-[#103B5C] print:text-black">Coronal (Y: {coronalSlice ?? 'N/A'})</span>
                 <span className="text-[#64748B] print:text-zinc-500 text-[10px] font-bold">Center Ventricles</span>
               </div>
-              <div className="aspect-square bg-black flex items-center justify-center relative">
-                {coronalImgUrl && (
-                  <img
-                    src={coronalImgUrl}
-                    alt="Coronal Snapshot"
-                    className="w-full h-full object-contain"
-                    onError={(e) => { e.target.style.display = 'none'; }}
-                  />
-                )}
-              </div>
+              {renderSliceBox('coronal', coronalImgUrl, 'Coronal Snapshot')}
             </div>
 
             <div className="rounded-xl bg-white print:bg-zinc-100 border border-[#98D9CE]/60 print:border-zinc-300 overflow-hidden flex flex-col shadow-xs">
               <div className="p-2.5 border-b border-[#98D9CE]/60 print:border-zinc-300 flex items-center justify-between text-xs font-mono bg-[#F8FCFB]">
-                <span className="font-bold text-[#103B5C] print:text-black">Sagittal (X: {sagittalSlice})</span>
+                <span className="font-bold text-[#103B5C] print:text-black">Sagittal (X: {sagittalSlice ?? 'N/A'})</span>
                 <span className="text-[#64748B] print:text-zinc-500 text-[10px] font-bold">Mid-Hemisphere</span>
               </div>
-              <div className="aspect-square bg-black flex items-center justify-center relative">
-                {sagittalImgUrl && (
-                  <img
-                    src={sagittalImgUrl}
-                    alt="Sagittal Snapshot"
-                    className="w-full h-full object-contain"
-                    onError={(e) => { e.target.style.display = 'none'; }}
-                  />
-                )}
-              </div>
+              {renderSliceBox('sagittal', sagittalImgUrl, 'Sagittal Snapshot')}
             </div>
           </div>
         </section>
@@ -493,6 +599,63 @@ export default function ReportPage({ currentResult, onNavigate }) {
           </div>
         </section>
 
+        {/* OPTIONAL: TUMOR ANATOMICAL LOCALIZATION ANALYSIS */}
+        {localizationData?.success && localizationData?.reliable && localizationData?.has_tumor && (() => {
+          const wtLoc = localizationData.compartments?.wt;
+          if (!wtLoc) return null;
+          const topRegions = (wtLoc.regions || []).slice(0, 8);
+          return (
+            <section className="space-y-3 pt-2 print:space-y-2 print:break-inside-avoid">
+              <div className="flex items-center justify-between border-b border-[#98D9CE]/60 print:border-zinc-300 pb-1.5">
+                <h3 className="text-xs font-mono font-bold uppercase text-[#103B5C] print:text-black">
+                  Tumor Anatomical Localization Analysis
+                </h3>
+                <span className="text-[10px] font-mono text-[#64748B] print:text-zinc-600">
+                  {localizationData.atlas?.atlas_version} · Quality: {localizationData.registration?.quality_status} (Dice {localizationData.registration?.brain_mask_dice})
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                <div className="p-3 rounded-lg bg-[#F8FCFB] print:bg-zinc-50 border border-[#98D9CE]/60 print:border-zinc-300">
+                  <span className="text-[10px] text-[#64748B] uppercase block">Primary Anatomical Region (WT)</span>
+                  <strong className="text-[#103B5C] print:text-black">{wtLoc.primary_region || 'Unmapped'}</strong>
+                </div>
+                <div className="p-3 rounded-lg bg-[#F8FCFB] print:bg-zinc-50 border border-[#98D9CE]/60 print:border-zinc-300">
+                  <span className="text-[10px] text-[#64748B] uppercase block">Hemisphere Involvement</span>
+                  <strong className="text-[#103B5C] print:text-black">{wtLoc.hemisphere_involvement}</strong>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto rounded-lg border border-[#98D9CE]/60 print:border-zinc-300">
+                <table className="w-full text-left border-collapse text-[11px] font-mono">
+                  <thead className="bg-[#EBF8F6] print:bg-zinc-100 border-b border-[#98D9CE]/60 print:border-zinc-300">
+                    <tr className="text-[#103B5C] print:text-black">
+                      <th className="py-1.5 px-2.5">Anatomical Region</th>
+                      <th className="py-1.5 px-2.5">Hemisphere</th>
+                      <th className="py-1.5 px-2.5 text-right">Overlap (cm³)</th>
+                      <th className="py-1.5 px-2.5 text-right">Tumor Overlap (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#98D9CE]/40 print:divide-zinc-200">
+                    {topRegions.map((reg) => (
+                      <tr key={reg.region_id}>
+                        <td className="py-1.5 px-2.5 font-semibold text-[#103B5C] print:text-black">{reg.region_name}</td>
+                        <td className="py-1.5 px-2.5 text-[#475569] print:text-zinc-700">{reg.hemisphere}</td>
+                        <td className="py-1.5 px-2.5 text-right tabular-nums">{Number(reg.overlap_cm3).toFixed(3)}</td>
+                        <td className="py-1.5 px-2.5 text-right tabular-nums font-bold">{Number(reg.tumor_overlap_pct).toFixed(2)}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="text-[10px] font-mono text-[#64748B] print:text-zinc-600 italic">
+                Anatomical localization is estimated using atlas-based image registration and AI-generated segmentation. Results are intended for research and educational purposes and require qualified professional review.
+              </p>
+            </section>
+          );
+        })()}
+
         {/* CLINICAL SUMMARY & SIGN-OFF */}
         <section className="space-y-4 pt-2 print:space-y-3 print:pt-1 print:break-inside-avoid">
           <div className="p-4 rounded-xl bg-[#F8FCFB] print:bg-zinc-50 border border-[#98D9CE]/60 print:border-zinc-300 text-xs text-[#111827] print:text-zinc-700 font-sans leading-relaxed space-y-2">
@@ -513,7 +676,7 @@ export default function ReportPage({ currentResult, onNavigate }) {
           </div>
 
           {/* Radiologist Sign-off Block */}
-          <div className="pt-6 border-t border-[#98D9CE]/60 print:border-zinc-300 grid grid-cols-2 gap-8 text-xs font-mono">
+          <div className="pt-6 print:mt-auto print:pt-8 print:pb-2 print:break-inside-avoid border-t border-[#98D9CE]/60 print:border-zinc-300 grid grid-cols-2 gap-8 text-xs font-mono">
             <div>
               <span className="text-[#64748B] print:text-zinc-500 block text-[10px] uppercase font-bold">Evaluating Researcher / Radiologist</span>
               <div className="h-10 border-b border-[#98D9CE]/60 print:border-zinc-400 mt-2" />
@@ -527,6 +690,7 @@ export default function ReportPage({ currentResult, onNavigate }) {
           </div>
         </section>
       </div>
+      )}
 
       {/* 3. CENTERED IN-APP REPORT & PRINT PREVIEW MODAL */}
       {showPreviewModal && (
@@ -603,7 +767,7 @@ export default function ReportPage({ currentResult, onNavigate }) {
                   </div>
                   <div>
                     <span className="text-[9px] text-slate-400 uppercase font-bold block">Dimensions</span>
-                    <span>{dims[0]} × {dims[1]} × {dims[2]}</span>
+                    <span>{dims ? `${dims[0]} × ${dims[1]} × ${dims[2]}` : (loading ? 'Loading...' : 'Unavailable')}</span>
                   </div>
                   <div>
                     <span className="text-[9px] text-slate-400 uppercase font-bold block">Resolution</span>
@@ -674,48 +838,21 @@ export default function ReportPage({ currentResult, onNavigate }) {
                         <span className="text-[#103B5C]">Axial (Z: {peakAxialSlice})</span>
                         <span className="text-teal-700 text-[9px]">Peak Tumor</span>
                       </div>
-                      <div className="aspect-square bg-black flex items-center justify-center">
-                        {axialImgUrl && (
-                          <img
-                            src={axialImgUrl}
-                            alt="Axial"
-                            className="w-full h-full object-contain"
-                            onError={(e) => { e.target.style.display = 'none'; }}
-                          />
-                        )}
-                      </div>
+                      {renderSliceBox('axial', axialImgUrl, 'Axial')}
                     </div>
                     <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs">
                       <div className="bg-slate-50 px-2.5 py-1.5 border-b border-slate-200 text-[10px] font-mono flex items-center justify-between font-bold">
-                        <span className="text-[#103B5C]">Coronal (Y: {coronalSlice})</span>
+                        <span className="text-[#103B5C]">Coronal (Y: {coronalSlice ?? 'N/A'})</span>
                         <span className="text-slate-500 text-[9px]">Ventricles</span>
                       </div>
-                      <div className="aspect-square bg-black flex items-center justify-center">
-                        {coronalImgUrl && (
-                          <img
-                            src={coronalImgUrl}
-                            alt="Coronal"
-                            className="w-full h-full object-contain"
-                            onError={(e) => { e.target.style.display = 'none'; }}
-                          />
-                        )}
-                      </div>
+                      {renderSliceBox('coronal', coronalImgUrl, 'Coronal')}
                     </div>
                     <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs">
                       <div className="bg-slate-50 px-2.5 py-1.5 border-b border-slate-200 text-[10px] font-mono flex items-center justify-between font-bold">
-                        <span className="text-[#103B5C]">Sagittal (X: {sagittalSlice})</span>
+                        <span className="text-[#103B5C]">Sagittal (X: {sagittalSlice ?? 'N/A'})</span>
                         <span className="text-slate-500 text-[9px]">Mid-Hemisphere</span>
                       </div>
-                      <div className="aspect-square bg-black flex items-center justify-center">
-                        {sagittalImgUrl && (
-                          <img
-                            src={sagittalImgUrl}
-                            alt="Sagittal"
-                            className="w-full h-full object-contain"
-                            onError={(e) => { e.target.style.display = 'none'; }}
-                          />
-                        )}
-                      </div>
+                      {renderSliceBox('sagittal', sagittalImgUrl, 'Sagittal')}
                     </div>
                   </div>
                 </div>
@@ -772,6 +909,13 @@ export default function ReportPage({ currentResult, onNavigate }) {
           </div>
         </div>
       )}
+      <ReportExportController
+        ref={exportControllerRef}
+        patientId={selectedPatientId}
+        segSource={segSource}
+        modality={selectedModality}
+        onAuthorizedPrint={(authPayload) => setAuthorizedPrintData(authPayload)}
+      />
     </div>
   );
 }

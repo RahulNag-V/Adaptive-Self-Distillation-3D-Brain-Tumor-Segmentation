@@ -55,8 +55,8 @@ export const FAQS = [
   },
   {
     id: 'item-9',
-    q: 'Does Neuro Resonence AI support voice commands?',
-    a: 'Yes. Neuro Resonence AI includes an integrated Web Speech API voice control engine supporting hands-free clinical navigation, including commands such as "go to viewer", "open model lab", "scroll down", "toggle dark mode", and "export report".',
+    q: 'Are voice commands supported?',
+    a: 'No. Hands-free voice controls are not enabled in the current release. All workspace views, MPR slice navigation, and report exports are operated through the workspace menu, interactive panels, and keyboard/mouse controls.',
   },
   {
     id: 'item-10',
@@ -66,7 +66,7 @@ export const FAQS = [
   {
     id: 'item-11',
     q: 'Which technologies are used to develop Neuro Resonence AI?',
-    a: 'The frontend is constructed using React 18, Vite, Tailwind CSS, Lucide Icons, GSAP, and Three.js. The backend is built in Python with FastAPI, PyTorch 2.11 + CUDA, MONAI 1.6.1, and VTK.js, running 3D UNETR inference on NVIDIA RTX GPUs. A secondary 2D EfficientNet-B0 pathology classifier (95.00% test accuracy on 1,600 images) operates alongside the 3D pipeline.',
+    a: 'The frontend is constructed using React 18, Vite, Tailwind CSS, Lucide Icons, GSAP, and Three.js. The backend is built in Python with FastAPI, PyTorch, and MONAI, running 3D UNETR inference on CUDA GPUs (with CPU fallback). A secondary 2D EfficientNet-B0 pathology classifier (95.00% test accuracy on 1,600 images) operates alongside the 3D pipeline.',
   },
   {
     id: 'item-12',
@@ -89,10 +89,10 @@ export default function Faq05({ onNavigate }) {
             <span>KNOWLEDGE BASE &amp; FAQ</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#111827] dark:text-white leading-[1.08] text-center">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#111827] dark:text-white leading-[1.08] text-center">
             Questions, <br className="hidden sm:inline" />
             answered.
-          </h2>
+          </h1>
 
           <p className="text-sm sm:text-base text-[#25313D] dark:text-slate-200 leading-relaxed text-center max-w-md mx-auto">
             Explore common questions about Neuro Resonence AI, our research architecture, 3D brain visualization, and medical imaging workflow.

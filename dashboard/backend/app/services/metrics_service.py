@@ -17,9 +17,9 @@ class MetricsService:
     ) -> Dict[str, Any]:
         """
         Calculates voxel counts and volumetric measurements (mm³ and cm³) for:
-        - WT: labels {1, 2, 3}
-        - TC: labels {1, 3}
-        - ET: label {3}
+        - WT: labels {1, 2, 3, 4}
+        - TC: labels {1, 3, 4}
+        - ET: labels {3, 4} (supports both model-internal label 3 and native BraTS label 4)
         """
         # Ensure single integer label map (can be 3D [H, W, D] or 4D [1, H, W, D])
         if prediction_tensor.ndim == 4:
@@ -29,9 +29,9 @@ class MetricsService:
 
         voxel_vol_mm3 = float(voxel_spacing[0] * voxel_spacing[1] * voxel_spacing[2])
 
-        wt_mask = (pred_map == 1) | (pred_map == 2) | (pred_map == 3)
-        tc_mask = (pred_map == 1) | (pred_map == 3)
-        et_mask = (pred_map == 3)
+        wt_mask = (pred_map == 1) | (pred_map == 2) | (pred_map == 3) | (pred_map == 4)
+        tc_mask = (pred_map == 1) | (pred_map == 3) | (pred_map == 4)
+        et_mask = (pred_map == 3) | (pred_map == 4)
 
         wt_voxels = int(torch.sum(wt_mask).item())
         tc_voxels = int(torch.sum(tc_mask).item())
@@ -96,9 +96,9 @@ class MetricsService:
         t_t = t.unsqueeze(0).unsqueeze(0) if t.ndim == 3 else (t.unsqueeze(1) if t.ndim == 4 else t)
 
         pred_regions = {
-            "WT": (p_t == 1) | (p_t == 2) | (p_t == 3),
-            "TC": (p_t == 1) | (p_t == 3),
-            "ET": (p_t == 3),
+            "WT": (p_t == 1) | (p_t == 2) | (p_t == 3) | (p_t == 4),
+            "TC": (p_t == 1) | (p_t == 3) | (p_t == 4),
+            "ET": (p_t == 3) | (p_t == 4),
         }
         target_regions = {
             "WT": (t_t == 1) | (t_t == 2) | (t_t == 3) | (t_t == 4),
@@ -171,6 +171,7 @@ class MetricsService:
             "TC_hd95": round(tc_h, 4) if tc_h is not None else None,
             "ET_hd95": round(et_h, 4) if et_h is not None else None,
             "mean_hd95": round(mean_h, 4) if mean_h is not None else None,
+            "hd95_units": "voxels",
         }
         if return_status:
             return metrics_dict, region_statuses

@@ -7,7 +7,7 @@ import os
 import time
 from pathlib import Path
 from typing import Dict, Any
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 import torch
 
 from src.classifier.model import build_model
@@ -50,10 +50,24 @@ class ClassificationService:
 
     @classmethod
     def classify_image_bytes(cls, image_bytes: bytes) -> Dict[str, Any]:
+        if not image_bytes:
+            raise ValueError("Uploaded image file is empty.")
+
+        try:
+            with Image.open(io.BytesIO(image_bytes)) as probe:
+                img_format = (probe.format or "").upper()
+                probe.verify()
+            if img_format not in {"JPEG", "JPG", "PNG"}:
+                raise ValueError(f"Unsupported image format '{img_format or 'unknown'}'. Expected JPEG or PNG.")
+            with Image.open(io.BytesIO(image_bytes)) as opened:
+                img = opened.convert("RGB")
+        except ValueError:
+            raise
+        except (UnidentifiedImageError, OSError, SyntaxError) as exc:
+            raise ValueError("Invalid or corrupted image file. Please upload a valid JPG or PNG scan.") from exc
+
         model, device = cls.get_model()
-        
-        # Load image via PIL
-        img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+
         transform = get_val_transforms(image_size=224)
         tensor_input = transform(img).unsqueeze(0).to(device)
         

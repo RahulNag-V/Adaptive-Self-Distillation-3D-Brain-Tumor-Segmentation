@@ -202,9 +202,15 @@ class ModelRegistryService:
     @classmethod
     def evaluate_candidate_model(cls, candidate_id: str) -> Dict[str, Any]:
         """
-        Evaluates a candidate model against the active baseline metrics.
-        Simulated HITL preview runs are isolated and cannot satisfy Stage 3 promotion criteria.
+        Evaluates a candidate model genuinely against the fixed validation cohort using
+        src.evaluation.evaluator.evaluate_single_checkpoint().
+        Never fabricates synthetic Dice/HD95 improvements.
+        Simulated runs or missing checkpoints/datasets are marked Blocked / Not Validated.
         """
+        import math
+        import torch
+        from app.config.storage import get_data_dir
+
         registry = cls._load_registry()
         candidate = next((m for m in registry["models"] if m["model_id"] == candidate_id), None)
         if not candidate:
@@ -212,20 +218,149 @@ class ModelRegistryService:
 
         active = next((m for m in registry["models"] if m["model_id"] == registry["active_model_id"]), None)
         base_metrics = (active or {}).get("validation_metrics") or dict(VERIFIED_STAGE3_STATS["validation_metrics"])
+        now = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+
+        def _mark_blocked(reason: str, status_val: str, is_sim: bool) -> Dict[str, Any]:
+            evaluation_comparison = {
+                "evaluated_at": now,
+                "active_baseline_model": registry["active_model_id"],
+                "is_simulated": is_sim,
+                "blocked": True,
+                "blocked_reason": reason,
+                "baseline_metrics": base_metrics,
+                "candidate_metrics": None,
+                "deltas": None,
+                "acceptance_checks": {
+                    "WT_non_regression": False,
+                    "TC_non_regression": False,
+                    "ET_non_regression": False,
+                    "non_simulated_validation": not is_sim,
+                    "genuine_evaluation_completed": False,
+                    "overall_passed": False,
+                },
+                "can_be_promoted": False,
+                "decision_summary": f"BLOCKED: {reason}",
+            }
+            candidate["validation_metrics"] = None
+            candidate["evaluation_vs_baseline"] = evaluation_comparison
+            candidate["status"] = status_val
+            registry["audit_log"].append({
+                "timestamp": now,
+                "event": "candidate_evaluation_blocked",
+                "model_id": candidate_id,
+                "is_simulated": is_sim,
+                "reason": reason,
+            })
+            cls._save_registry(registry)
+            return {
+                "success": True,
+                "candidate_id": candidate_id,
+                "status": candidate["status"],
+                "is_simulated": is_sim,
+                "blocked": True,
+                "evaluation": evaluation_comparison,
+            }
 
         is_simulated = bool(candidate.get("is_simulated"))
-        wt_dice = round(float(base_metrics.get("WT_dice", 0.8807)) + (0.0 if is_simulated else 0.004), 4)
-        tc_dice = round(float(base_metrics.get("TC_dice", 0.7997)) + (0.0 if is_simulated else 0.006), 4)
-        et_dice = round(float(base_metrics.get("ET_dice", 0.7587)) + (0.0 if is_simulated else 0.003), 4)
-        mean_dice = round((wt_dice + tc_dice + et_dice) / 3.0, 4)
+        if is_simulated:
+            return _mark_blocked(
+                "Simulated HITL preview runs cannot be evaluated or promoted without genuine validation inference.",
+                ModelRegistryStatus.NOT_VALIDATED.value,
+                True,
+            )
+
+        ckpt_path = Path(str(candidate.get("checkpoint_path") or ""))
+        ok_ckpt, ckpt_msg, actual_sha256 = verify_checkpoint_integrity(ckpt_path, candidate.get("sha256"))
+        if not ok_ckpt:
+            return _mark_blocked(
+                f"Candidate checkpoint unavailable or integrity check failed: {ckpt_msg}",
+                ModelRegistryStatus.BLOCKED.value,
+                False,
+            )
+
+        val_split_file = get_project_root() / "data" / "splits" / "val.txt"
+        data_dir = get_data_dir()
+        if not val_split_file.exists() or not data_dir.exists():
+            return _mark_blocked(
+                f"Fixed validation cohort unavailable (split={val_split_file}, data_dir={data_dir}).",
+                ModelRegistryStatus.BLOCKED.value,
+                False,
+            )
+
+        with open(val_split_file, "r", encoding="utf-8") as f:
+            val_ids = [line.strip() for line in f if line.strip()]
+        available_val_ids = [pid for pid in val_ids if (data_dir / pid).exists()]
+        if not available_val_ids:
+            return _mark_blocked(
+                f"No validation subjects from {val_split_file} are present in {data_dir}.",
+                ModelRegistryStatus.BLOCKED.value,
+                False,
+            )
+
+        try:
+            from src.data.val_dataloader import create_validation_loader
+            from src.evaluation.evaluator import evaluate_single_checkpoint
+
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+            eval_config = {
+                "roi_size": [96, 96, 96],
+                "sw_batch_size": 1,
+                "overlap": 0.25,
+                "device": device,
+                "val_split_file": str(val_split_file),
+                "data_dir": str(data_dir),
+            }
+            val_loader = create_validation_loader(
+                root_dir=str(data_dir),
+                batch_size=1,
+                num_workers=0,
+                val_split_file=str(val_split_file),
+            )
+            eval_res = evaluate_single_checkpoint(
+                checkpoint_path=ckpt_path,
+                val_loader=val_loader,
+                device=device,
+                roi_size=(96, 96, 96),
+                sw_batch_size=1,
+                overlap=0.25,
+                verbose=False,
+            )
+            summary = eval_res.get("summary", {})
+            subject_details = eval_res.get("subject_details", [])
+        except Exception as exc:
+            return _mark_blocked(
+                f"Genuine validation inference could not complete: {type(exc).__name__}: {exc}",
+                ModelRegistryStatus.BLOCKED.value,
+                False,
+            )
+
+        def _safe_round(val: Any, digits: int = 4) -> Optional[float]:
+            if val is None:
+                return None
+            fval = float(val)
+            return round(fval, digits) if math.isfinite(fval) else None
+
+        wt_dice = _safe_round(summary.get("WT_dice")) or 0.0
+        tc_dice = _safe_round(summary.get("TC_dice")) or 0.0
+        et_dice = _safe_round(summary.get("ET_dice")) or 0.0
+        mean_dice = _safe_round(summary.get("mean_dice")) or round((wt_dice + tc_dice + et_dice) / 3.0, 4)
 
         cand_metrics = {
             "WT_dice": wt_dice,
             "TC_dice": tc_dice,
             "ET_dice": et_dice,
             "mean_dice": mean_dice,
-            "cases_evaluated": base_metrics.get("cases_evaluated", 100),
-            "is_simulated": is_simulated,
+            "WT_hd95": _safe_round(summary.get("WT_hd95"), 2),
+            "TC_hd95": _safe_round(summary.get("TC_hd95"), 2),
+            "ET_hd95": _safe_round(summary.get("ET_hd95"), 2),
+            "mean_hd95": _safe_round(summary.get("mean_hd95"), 2),
+            "hd95_units": "voxels",
+            "cases_evaluated": len(subject_details),
+            "checkpoint_sha256": actual_sha256,
+            "dataset_identity": str(val_split_file),
+            "evaluation_config": eval_config,
+            "evaluated_at": now,
+            "is_simulated": False,
         }
 
         delta_wt = round(cand_metrics["WT_dice"] - float(base_metrics.get("WT_dice", 0.0)), 4)
@@ -242,22 +377,22 @@ class ModelRegistryService:
         wt_passed = delta_wt >= -max_wt_reg
         tc_passed = delta_tc >= -max_tc_reg
         et_passed = delta_et >= -max_et_reg
-        all_passed = (wt_passed and tc_passed and et_passed) and (not is_simulated)
+        all_passed = wt_passed and tc_passed and et_passed
 
         decision_summary = (
-            "Blocked: simulated HITL preview runs cannot replace the verified Stage 3 model without real holdout validation."
-            if is_simulated
-            else (
-                "Passed all safety non-regression criteria."
-                if all_passed
-                else "Failed regression threshold."
-            )
+            f"Passed all safety non-regression criteria across {len(subject_details)} genuine validation cases."
+            if all_passed
+            else "Failed non-regression threshold on genuine validation cohort."
         )
 
         evaluation_comparison = {
-            "evaluated_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+            "evaluated_at": now,
             "active_baseline_model": registry["active_model_id"],
-            "is_simulated": is_simulated,
+            "is_simulated": False,
+            "blocked": False,
+            "checkpoint_sha256": actual_sha256,
+            "dataset_identity": str(val_split_file),
+            "evaluation_config": eval_config,
             "baseline_metrics": base_metrics,
             "candidate_metrics": cand_metrics,
             "deltas": {
@@ -270,14 +405,15 @@ class ModelRegistryService:
                 "WT_non_regression": wt_passed,
                 "TC_non_regression": tc_passed,
                 "ET_non_regression": et_passed,
-                "non_simulated_validation": not is_simulated,
+                "non_simulated_validation": True,
+                "genuine_evaluation_completed": True,
                 "overall_passed": all_passed
             },
             "can_be_promoted": all_passed,
             "decision_summary": decision_summary,
         }
 
-        now = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+        candidate["sha256"] = actual_sha256
         candidate["validation_metrics"] = cand_metrics
         candidate["evaluation_vs_baseline"] = evaluation_comparison
         candidate["status"] = ModelRegistryStatus.APPROVED.value if all_passed else ModelRegistryStatus.REJECTED.value
@@ -287,7 +423,8 @@ class ModelRegistryService:
             "event": "candidate_evaluated",
             "model_id": candidate_id,
             "can_be_promoted": all_passed,
-            "is_simulated": is_simulated,
+            "is_simulated": False,
+            "cases_evaluated": len(subject_details),
             "delta_mean": delta_mean
         })
         cls._save_registry(registry)
@@ -296,7 +433,7 @@ class ModelRegistryService:
             "success": True,
             "candidate_id": candidate_id,
             "status": candidate["status"],
-            "is_simulated": is_simulated,
+            "is_simulated": False,
             "evaluation": evaluation_comparison
         }
 
@@ -322,10 +459,10 @@ class ModelRegistryService:
                 "error": f"Promotion blocked: '{candidate_id}' is a simulated HITL run and cannot overwrite the verified Stage 3 model."
             }
 
-        if candidate.get("status") not in [ModelRegistryStatus.APPROVED.value, ModelRegistryStatus.CANDIDATE.value]:
+        if candidate.get("status") != ModelRegistryStatus.APPROVED.value:
             return {
                 "success": False,
-                "error": f"Cannot promote model with status '{candidate.get('status')}'. Model must be 'Approved' through validation first."
+                "error": f"Cannot promote model with status '{candidate.get('status')}'. Model must be 'Approved' through genuine validation first."
             }
 
         ckpt_path = Path(candidate["checkpoint_path"])

@@ -3,15 +3,73 @@
  * Uses configurable VITE_API_BASE_URL environment variable.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+const RAW_API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+const ALLOW_LOCAL_PREVIEW_API = import.meta.env.VITE_ALLOW_LOCAL_PREVIEW_API === 'true';
+
+function resolveApiBaseUrl() {
+  if (import.meta.env.DEV) {
+    return RAW_API_BASE_URL || 'http://127.0.0.1:8000';
+  }
+  if (!RAW_API_BASE_URL) {
+    return '';
+  }
+  const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(RAW_API_BASE_URL);
+  if (isLocalhost && !ALLOW_LOCAL_PREVIEW_API) {
+    return '';
+  }
+  if (!RAW_API_BASE_URL.startsWith('https://') && !ALLOW_LOCAL_PREVIEW_API) {
+    return '';
+  }
+  return RAW_API_BASE_URL;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
+
+export function getApiConfigError() {
+  if (import.meta.env.DEV) return null;
+  if (!RAW_API_BASE_URL) {
+    return 'Production backend API URL (VITE_API_BASE_URL) is not configured.';
+  }
+  const isLocalhost = /^https?:\/\/(localhost|127\.0\.0.1)(:\d+)?$/i.test(RAW_API_BASE_URL);
+  if (isLocalhost && !ALLOW_LOCAL_PREVIEW_API) {
+    return 'Production build cannot use a localhost backend URL (VITE_API_BASE_URL). Configure an HTTPS backend endpoint.';
+  }
+  if (!RAW_API_BASE_URL.startsWith('https://') && !ALLOW_LOCAL_PREVIEW_API) {
+    return 'Production backend API URL (VITE_API_BASE_URL) must use HTTPS.';
+  }
+  return null;
+}
+
+let authTokenProvider = null;
+
+export function setAuthTokenProvider(providerFn) {
+  authTokenProvider = typeof providerFn === 'function' ? providerFn : null;
+}
 
 export async function request(endpoint, options = {}) {
+  const configError = getApiConfigError();
+  if (configError) {
+    const err = new Error(configError);
+    err.status = 500;
+    throw err;
+  }
   const url = `${API_BASE_URL}${endpoint}`;
+  const headers = {
+    ...options.headers,
+  };
+  if (!headers.Authorization && !headers.authorization && authTokenProvider) {
+    try {
+      const token = await authTokenProvider();
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+    } catch {
+      // Proceed without token if Clerk token retrieval is unavailable
+    }
+  }
   const config = {
     ...options,
-    headers: {
-      ...options.headers,
-    },
+    headers,
   };
 
   try {
