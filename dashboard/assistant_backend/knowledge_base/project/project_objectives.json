@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "nrai-project-objectives",
+  "title": "Neuro Resonence AI (NRAI) — Project Objectives & Motivation",
+  "organization": "Neuro Resonence AI Project Documentation",
+  "url": "https://neuro-resonence-ai.local/docs/project-objectives",
+  "publication_date": "2026-12-06",
+  "last_updated": "2026-12-06",
+  "verification_status": "confirmed_project_scope",
+  "topic": "project_objectives",
+  "structured_facts": {
+    "primary_objective": "Assist with automated 3D brain tumor segmentation, interactive visualization, quantitative volumetric analysis, anatomical localization, and understandable presentation of MRI analysis results.",
+    "distinctive_aspects": [
+      "Integrates 3D UNETR segmentation with 2D EfficientNet-B0 pathology classification",
+      "Explores Adaptive Self-Distillation (ASD) to improve segmentation generalization",
+      "Combines interactive 3D Workspace and orthogonal 2D slice views (axial, coronal, sagittal)",
+      "Maps segmented tumor masks to anatomical brain regions",
+      "Pairs quantitative analysis with a grounded, multilingual Neuro AI Assistant"
+    ]
+  },
+  "sections": [
+    {
+      "section_id": "objectives-primary",
+      "title": "Primary Project Objectives",
+      "verification_status": "confirmed_project_scope",
+      "content": "The primary objective of Neuro Resonence AI (NRAI) is to provide an integrated AI-powered research and educational platform for multimodal brain MRI analysis. It aims to automate 3D brain tumor segmentation (Whole Tumor, Tumor Core, Enhancing Tumor), offer interactive 3D and orthogonal slice visualization, compute quantitative tumor measurements, localize affected brain structures, and present findings in an understandable format alongside the Neuro AI Assistant."
+    },
+    {
+      "section_id": "objectives-distinctiveness",
+      "title": "What Makes Neuro Resonence AI Distinctive",
+      "verification_status": "confirmed_project_scope",
+      "content": "Neuro Resonence AI brings together multiple stages of brain MRI analysis in one unified workflow: Adaptive Self-Distillation research with UNETR 3D segmentation, EfficientNet-B0 2D pathology classification, interactive 3D Workspace visualization, anatomical localization, structured clinical/research report generation, and a privacy-aware, multilingual Neuro AI Assistant grounded in curated medical and project knowledge."
+    }
+  ]
+}

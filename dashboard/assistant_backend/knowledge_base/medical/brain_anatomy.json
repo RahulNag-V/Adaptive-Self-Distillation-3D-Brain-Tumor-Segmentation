@@ -1,0 +1,275 @@
+[
+  {
+    "topic_id": "anat_frontal_lobe",
+    "topic_name": "Frontal Lobe",
+    "category": "brain_anatomy",
+    "alternative_names": ["frontal lobe", "frontal cortex", "prefrontal cortex"],
+    "abbreviations": [],
+    "question_variations": ["what is the frontal lobe", "what does the frontal lobe do", "frontal lobe function"],
+    "concise_answer": "The frontal lobe is the largest brain lobe located at the front of each cerebral hemisphere, responsible for executive planning, decision-making, personality, voluntary movement, and expressive speech (Broca's area).",
+    "standard_explanation": "Situated anterior to the central sulcus and superior to the lateral sulcus, the frontal lobe coordinates higher-order cognition, motor control via the precentral gyrus, and speech production.",
+    "technical_explanation": "Encompasses the prefrontal cortex, premotor cortex, primary motor cortex (M1 / precentral gyrus), and Broca's area (inferior frontal gyrus, typically dominant left hemisphere).",
+    "related_topics": ["anat_parietal_lobe", "anat_temporal_lobe"],
+    "medical_limitations": "Anatomical overlap of a lesion with the frontal lobe on MRI does not by itself confirm functional impairment in an individual patient.",
+    "verified_sources": [{"name": "NINDS Brain Basics", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"}],
+    "translations": {
+      "en": "The frontal lobe is located at the front of each cerebral hemisphere and coordinates executive planning, decision-making, voluntary movement, and speech production.",
+      "kn": "ಫ್ರಂಟಲ್ ಲೋಬ್ (Frontal Lobe) ಮೆದುಳಿನ ಮುಂಭಾಗದಲ್ಲಿದ್ದು, ನಿರ್ಧಾರ ತೆಗೆದುಕೊಳ್ಳುವಿಕೆ, ಯೋಜನೆ, ಸ್ವಯಂಪ್ರೇರಿತ ಚಲನೆ ಮತ್ತು ಮಾತುಗಾರಿಕೆಯನ್ನು ನಿಯಂತ್ರಿಸುತ್ತದೆ.",
+      "ta": "முன் மடல் (Frontal Lobe) மூளையின் முன்புறத்தில் உள்ளது; இது திட்டமிடல், முடிவெடுத்தல், தன்னிச்சை இயக்கம் மற்றும் பேச்சு உற்பத்தியைக் கட்டுப்படுத்துகிறது.",
+      "te": "ఫ్రంటల్ లోబ్ (Frontal Lobe) మెదడు ముందు భాగంలో ఉండి, ప్రణాళిక, నిర్ణయాలు తీసుకోవడం, స్వచ్ఛంద కదలిక మరియు మాట్లాడే సామర్థ్యాన్ని నియంత్రిస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "anat_parietal_lobe",
+    "topic_name": "Parietal Lobe",
+    "category": "brain_anatomy",
+    "alternative_names": ["parietal lobe", "somatosensory cortex"],
+    "abbreviations": [],
+    "question_variations": ["what is the parietal lobe", "what does the parietal lobe do", "parietal lobe function"],
+    "concise_answer": "The parietal lobe sits behind the frontal lobe at the upper-back of the cerebrum and processes touch, temperature, pain, spatial awareness, and visuomotor coordination.",
+    "standard_explanation": "Located posterior to the central sulcus and anterior to the occipital lobe, the parietal lobe integrates sensory signals from the body and helps navigate 3D space.",
+    "technical_explanation": "Includes the primary somatosensory cortex (postcentral gyrus) and posterior parietal association cortex.",
+    "related_topics": ["anat_frontal_lobe", "anat_occipital_lobe"],
+    "medical_limitations": "Anatomical overlap on MRI does not automatically establish sensory or spatial deficits.",
+    "verified_sources": [{"name": "NINDS Brain Basics", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"}],
+    "translations": {
+      "en": "The parietal lobe lies at the upper-back of the cerebrum and processes touch, pain, temperature, and spatial awareness.",
+      "kn": "ಪ್ಯಾರೈಟಲ್ ಲೋಬ್ (Parietal Lobe) ಸ್ಪರ್ಶ, ನೋವು, ತಾಪಮಾನ ಮತ್ತು ಸ್ಥಳೀಯ ಅರಿವನ್ನು (spatial awareness) ಸಂಸ್ಕರಿಸುತ್ತದೆ.",
+      "ta": "பரைட்டல் மடல் (Parietal Lobe) தொடுதல், வலி, வெப்பநிலை மற்றும் இடஞ்சார்ந்த உணர்வைச் செயலாக்குகிறது.",
+      "te": "పెరైటల్ లోబ్ (Parietal Lobe) స్పర్శ, నొప్పి, ఉష్ణోగ్రత మరియు ప్రాదేశిక అవగాహనను ప్రాసెస్ చేస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "anat_temporal_lobe",
+    "topic_name": "Temporal Lobe",
+    "category": "brain_anatomy",
+    "alternative_names": ["temporal lobe", "temporal cortex"],
+    "abbreviations": [],
+    "question_variations": ["what is the temporal lobe", "what does the temporal lobe do", "temporal lobe function"],
+    "concise_answer": "The temporal lobe sits along the lower sides of the brain near the temples and processes hearing, language comprehension, and memory formation.",
+    "standard_explanation": "Located beneath the lateral (Sylvian) fissure, the temporal lobe houses auditory cortex, Wernicke's language comprehension region, and deep medial structures like the hippocampus and amygdala.",
+    "technical_explanation": "Comprises superior, middle, and inferior temporal gyri plus medial temporal lobe memory circuits (hippocampal formation and parahippocampal gyrus).",
+    "related_topics": ["anat_hippocampus", "anat_amygdala", "anat_frontal_lobe"],
+    "medical_limitations": "Anatomical overlap on MRI does not confirm memory or language impairment without clinical evaluation.",
+    "verified_sources": [{"name": "NINDS Brain Basics", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"}],
+    "translations": {
+      "en": "The temporal lobe sits on the lower sides of the brain and coordinates hearing, language comprehension, and memory.",
+      "kn": "ಟೆಂಪೋರಲ್ ಲೋಬ್ (Temporal Lobe) ಮೆದುಳಿನ ಕೆಳ ಬದಿಗಳಲ್ಲಿದ್ದು ಶ್ರವಣ, ಭಾಷಾ ಗ್ರಹಿಕೆ ಮತ್ತು ಸ್ಮರಣೆಯನ್ನು ನಿಯಂತ್ರಿಸುತ್ತದೆ.",
+      "ta": "டெம்போரல் மடல் (Temporal Lobe) மூளையின் பக்கவாட்டில் அமைந்துள்ளது; இது கேட்டல், மொழிப் புரிதல் மற்றும் நினைவாற்றலுக்கு உதவுகிறது.",
+      "te": "టెంపోరల్ లోబ్ (Temporal Lobe) మెదడు వైపులా ఉండి వినికిడి, భాషా అవగాహన మరియు జ్ఞాపకశక్తిని నియంత్రిస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "anat_occipital_lobe",
+    "topic_name": "Occipital Lobe",
+    "category": "brain_anatomy",
+    "alternative_names": ["occipital lobe", "visual cortex"],
+    "abbreviations": [],
+    "question_variations": ["what is the occipital lobe", "what does the occipital lobe do", "occipital lobe function"],
+    "concise_answer": "The occipital lobe is located at the back of the cerebral hemispheres and is responsible for processing visual information from the eyes.",
+    "standard_explanation": "Sitting superior to the cerebellum and posterior to the parietal and temporal lobes, the occipital lobe interprets color, motion, shape, and visual depth.",
+    "technical_explanation": "Contains primary visual cortex (V1 / calcarine cortex) and extrastriate visual association areas.",
+    "related_topics": ["anat_parietal_lobe", "anat_cerebellum"],
+    "medical_limitations": "Anatomical overlap on MRI does not confirm visual field loss without clinical testing.",
+    "verified_sources": [{"name": "NINDS Brain Basics", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"}],
+    "translations": {
+      "en": "The occipital lobe sits at the back of the brain and processes visual information including color, motion, and shape.",
+      "kn": "ಆಕ್ಸಿಪಿಟಲ್ ಲೋಬ್ (Occipital Lobe) ಮೆದುಳಿನ ಹಿಂಭಾಗದಲ್ಲಿದ್ದು ದೃಶ್ಯ ಮಾಹಿತಿಯನ್ನು (ಬಣ್ಣ, ಚಲನೆ, ಆಕಾರ) ಸಂಸ್ಕರಿಸುತ್ತದೆ.",
+      "ta": "ஆக்சிபிடல் மடல் (Occipital Lobe) மூளையின் பின்புறத்தில் உள்ளது; இது பார்வைத் தகவல்களைச் செயலாக்குகிறது.",
+      "te": "ఆక్సిపిటల్ లోబ్ (Occipital Lobe) మెదడు వెనుక భాగంలో ఉండి దృశ్య సమాచారాన్ని ప్రాసెస్ చేస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "anat_cerebellum",
+    "topic_name": "Cerebellum",
+    "category": "brain_anatomy",
+    "alternative_names": ["cerebellum", "little brain"],
+    "abbreviations": [],
+    "question_variations": ["what is cerebellum", "what does the cerebellum do", "cerebellum function"],
+    "concise_answer": "The cerebellum sits at the lower back of the brain beneath the occipital lobes and coordinates balance, posture, and smooth voluntary movement.",
+    "standard_explanation": "Located in the posterior fossa behind the brainstem, the cerebellum fine-tunes motor timing, equilibrium, and motor learning.",
+    "technical_explanation": "Comprises two cerebellar hemispheres and the midline vermis connected to the brainstem via superior, middle, and inferior cerebellar peduncles.",
+    "related_topics": ["anat_brainstem", "anat_occipital_lobe"],
+    "medical_limitations": "Imaging overlap does not establish clinical ataxia without neurological examination.",
+    "verified_sources": [{"name": "NINDS Brain Basics", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"}],
+    "translations": {
+      "en": "The cerebellum lies beneath the occipital lobes at the lower back of the brain and coordinates balance, posture, and fine motor control.",
+      "kn": "ಸೆರೆಬೆಲ್ಲಮ್ (Cerebellum) ಮೆದುಳಿನ ಕೆಳ ಹಿಂಭಾಗದಲ್ಲಿದ್ದು ದೇಹದ ಸಮತೋಲನ, ಭಂಗಿ ಮತ್ತು ಸೂಕ್ಷ್ಮ ಚಲನೆಗಳನ್ನು ನಿಯಂತ್ರಿಸುತ್ತದೆ.",
+      "ta": "சிறுமூளை (Cerebellum) மூளையின் பின் கீழ்ப் பகுதியில் அமைந்துள்ளது; இது சமநிலை, உடல் தோரணை மற்றும் நுண்ணிய இயக்கங்களை ஒருங்கிணைக்கிறது.",
+      "te": "సెరెబెల్లమ్ (Cerebellum) మెదడు వెనుక క్రింది భాగంలో ఉండి సమతుల్యత, భంగిమ మరియు సూక్ష్మ కదలికలను సమన్వయం చేస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "anat_brainstem",
+    "topic_name": "Brainstem",
+    "category": "brain_anatomy",
+    "alternative_names": ["brainstem", "brain stem", "midbrain pons medulla"],
+    "abbreviations": [],
+    "question_variations": ["what is brainstem", "what does the brainstem do", "brainstem function"],
+    "concise_answer": "The brainstem connects the brain to the spinal cord at the base of the skull and regulates vital autonomic functions including breathing, heart rate, blood pressure, and consciousness.",
+    "standard_explanation": "Composed of the midbrain, pons, and medulla oblongata, the brainstem relays all motor and sensory pathways between the cerebrum and body and houses cranial nerve nuclei.",
+    "technical_explanation": "Consists of mesencephalon (midbrain), pons, and medulla oblongata, containing ascending/descending tracts and reticular activating system.",
+    "related_topics": ["anat_cerebellum", "anat_thalamus"],
+    "medical_limitations": "Anatomical proximity on MRI does not confirm brainstem dysfunction without clinical assessment.",
+    "verified_sources": [{"name": "NINDS Brain Basics", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"}],
+    "translations": {
+      "en": "The brainstem connects the brain to the spinal cord and controls vital functions such as breathing, heart rate, blood pressure, and alertness.",
+      "kn": "ಬ್ರೈನ್‌ಸ್ಟೆಮ್ (Brainstem) ಮೆದುಳನ್ನು ಬೆನ್ನುಹುರಿಗೆ ಸಂಪರ್ಕಿಸುತ್ತದೆ ಮತ್ತು ಉಸಿರಾಟ, ಹೃದಯ ಬಡಿತ ಹಾಗೂ ರಕ್ತದೊತ್ತಡದಂತಹ ಪ್ರಮುಖ ಕಾರ್ಯಗಳನ್ನು ನಿಯಂತ್ರಿಸುತ್ತದೆ.",
+      "ta": "மூளைத்தண்டு (Brainstem) மூளையைத் தண்டுவடத்துடன் இணைக்கிறது; இது சுவாசம், இதயத் துடிப்பு மற்றும் இரத்த அழுத்தத்தைக் கட்டுப்படுத்துகிறது.",
+      "te": "బ్రెయిన్‌స్టెమ్ (Brainstem) మెదడును వెన్నుపాముతో కలుపుతుంది మరియు శ్వాస, హృదయ స్పందన, రక్తపోటు వంటి ముఖ్య విధులను నియంత్రిస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "anat_hippocampus",
+    "topic_name": "Hippocampus",
+    "category": "brain_anatomy",
+    "alternative_names": ["hippocampus", "hippocampal formation"],
+    "abbreviations": [],
+    "question_variations": ["what is hippocampus", "what does the hippocampus do", "hippocampus function"],
+    "concise_answer": "The hippocampus is a seahorse-shaped structure in the medial temporal lobe essential for forming new long-term memories and spatial navigation.",
+    "standard_explanation": "Located deep within each temporal lobe, the hippocampus consolidates short-term experiences into long-term declarative memory.",
+    "technical_explanation": "Archicortical structure of the limbic system comprising CA1–CA4 fields, dentate gyrus, and subiculum.",
+    "related_topics": ["anat_temporal_lobe", "anat_amygdala"],
+    "medical_limitations": "MRI overlap with the hippocampus does not confirm memory loss without neuropsychological testing.",
+    "verified_sources": [{"name": "NINDS Brain Basics", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"}],
+    "translations": {
+      "en": "The hippocampus is a structure inside the medial temporal lobe that plays a central role in forming new memories and spatial navigation.",
+      "kn": "ಹಿಪ್ಪೋಕ್ಯಾಂಪಸ್ (Hippocampus) ಟೆಂಪೋರಲ್ ಲೋಬ್‌ನಲ್ಲಿದ್ದು ಹೊಸ ಸ್ಮರಣೆಗಳನ್ನು (memory) ರೂಪಿಸಲು ಮತ್ತು ಸ್ಥಳೀಯ ದಿಕ್ಕು ಅರಿಯಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
+      "ta": "ஹிப்போகாம்பஸ் (Hippocampus) டெம்போரல் மடலின் உட்பகுதியில் உள்ளது; இது புதிய நினைவுகளை உருவாக்கவும் இடஞ்சார்ந்த வழிகாட்டலுக்கும் முக்கியமானது.",
+      "te": "హిప్పోకాంపస్ (Hippocampus) టెంపోరల్ లోబ్ లోపల ఉండి కొత్త జ్ఞాపకాలను ఏర్పరచడంలో మరియు దిశానిర్దేశంలో కీలక పాత్ర పోషిస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "anat_thalamus",
+    "topic_name": "Thalamus & Hypothalamus",
+    "category": "brain_anatomy",
+    "alternative_names": ["thalamus", "hypothalamus", "diencephalon"],
+    "abbreviations": [],
+    "question_variations": ["what is thalamus", "what is hypothalamus", "what does the thalamus do"],
+    "concise_answer": "The thalamus is a deep paired relay center that routes sensory and motor signals to the cerebral cortex, while the hypothalamus sits just below it to regulate hormones, body temperature, hunger, and sleep.",
+    "standard_explanation": "Located centrally above the brainstem around the third ventricle, the thalamus acts as the brain's sensory gateway, and the hypothalamus links the nervous system to the pituitary endocrine system.",
+    "technical_explanation": "Diencephalic structures bordering the third ventricle: thalamic nuclei relay cortical projections; hypothalamic nuclei regulate homeostasis via the hypothalamic-pituitary axis.",
+    "related_topics": ["anat_brainstem", "anat_ventricles"],
+    "medical_limitations": "Anatomical involvement on MRI does not confirm endocrine or sensory deficits without clinical testing.",
+    "verified_sources": [{"name": "NINDS Brain Basics", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"}],
+    "translations": {
+      "en": "The thalamus relays sensory and motor signals to the cortex, while the hypothalamus beneath it regulates hormones, temperature, hunger, and sleep.",
+      "kn": "ಥಲಾಮಸ್ (Thalamus) ಸಂವೇದನಾ ಮತ್ತು ಚಲನಾ ಸಂಕೇತಗಳನ್ನು ಮೆದುಳಿನ ಕಾರ್ಟೆಕ್ಸ್‌ಗೆ ರವಾನಿಸುತ್ತದೆ; ಹೈಪೋಥಲಾಮಸ್ ಹಾರ್ಮೋನುಗಳು ಮತ್ತು ದೇಹದ ಉಷ್ಣತೆಯನ್ನು ನಿಯಂತ್ರಿಸುತ್ತದೆ.",
+      "ta": "தாலமஸ் (Thalamus) உணர்வு மற்றும் இயக்க சமிக்ஞைகளை மூளைப் புறணிக்கு அனுப்புகிறது; ஹைபோதாலமஸ் ஹார்மோன்கள் மற்றும் உடல் வெப்பநிலையைக் கட்டுப்படுத்துகிறது.",
+      "te": "థాలమస్ (Thalamus) ఇంద్రియ మరియు మోటార్ సంకేతాలను కార్టెక్స్‌కు పంపుతుంది; హైపోథాలమస్ హార్మోన్లు మరియు శరీర ఉష్ణోగ్రతను నియంత్రిస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "anat_amygdala",
+    "topic_name": "Amygdala",
+    "category": "brain_anatomy",
+    "alternative_names": ["amygdala", "amygdaloid body"],
+    "abbreviations": [],
+    "question_variations": ["what is amygdala", "what does the amygdala do"],
+    "concise_answer": "The amygdala is an almond-shaped limbic structure in the medial temporal lobe that processes emotion, fear, threat detection, and emotional memory.",
+    "standard_explanation": "Sitting directly anterior to the hippocampus, the amygdala evaluates emotional significance and interacts with autonomic and memory circuits.",
+    "technical_explanation": "Subcortical nuclear complex in the anteromedial temporal lobe belonging to the limbic system.",
+    "related_topics": ["anat_hippocampus", "anat_temporal_lobe"],
+    "medical_limitations": "MRI overlap does not confirm behavioral or emotional changes.",
+    "verified_sources": [{"name": "NINDS Brain Basics", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"}],
+    "translations": {
+      "en": "The amygdala is a limbic structure in the medial temporal lobe involved in processing emotion, fear, and emotional memory.",
+      "kn": "ಅಮಿಗ್ಡಾಲಾ (Amygdala) ಟೆಂಪೋರಲ್ ಲೋಬ್‌ನಲ್ಲಿದ್ದು ಭಾವನೆಗಳು, ಭಯ ಮತ್ತು ಭಾವನಾತ್ಮಕ ಸ್ಮರಣೆಗಳನ್ನು ಸಂಸ್ಕರಿಸುತ್ತದೆ.",
+      "ta": "அமிக்டாலா (Amygdala) உணர்ச்சிகள், பயம் மற்றும் உணர்ச்சி நினைவுகளைச் செயலாக்கும் மூளைப் பகுதியாகும்.",
+      "te": "అమిగ్డాలా (Amygdala) భావోద్వేగాలు, భయం మరియు భావోద్వేగ జ్ఞాపకాలను ప్రాసెస్ చేసే మెదడు భాగం."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "anat_corpus_callosum",
+    "topic_name": "Corpus Callosum",
+    "category": "brain_anatomy",
+    "alternative_names": ["corpus callosum"],
+    "abbreviations": [],
+    "question_variations": ["what is corpus callosum", "what does the corpus callosum do"],
+    "concise_answer": "The corpus callosum is the largest bundle of white-matter nerve fibers connecting the left and right cerebral hemispheres so both sides can communicate.",
+    "standard_explanation": "Arching across the midline above the lateral ventricles, the corpus callosum coordinates sensory, motor, and cognitive signals between hemispheres.",
+    "technical_explanation": "Commissural white matter tract composed of rostrum, genu, body, and splenium.",
+    "related_topics": ["anat_gray_white_matter", "anat_ventricles"],
+    "medical_limitations": "Imaging overlap does not establish interhemispheric disconnection syndrome.",
+    "verified_sources": [{"name": "NINDS Brain Basics", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"}],
+    "translations": {
+      "en": "The corpus callosum is a thick band of white-matter fibers connecting the left and right cerebral hemispheres to enable communication between them.",
+      "kn": "ಕಾರ್ಪಸ್ ಕ್ಯಾಲೋಸಮ್ (Corpus Callosum) ಎಡ ಮತ್ತು ಬಲ ಮೆದುಳಿನ ಅರ್ಧಗೋಳಗಳನ್ನು ಸಂಪರ್ಕಿಸುವ ಬಿಳಿ ದ್ರವ್ಯದ ನಾರುಗಳ ಬಂಡಲ್ ಆಗಿದೆ.",
+      "ta": "கார்பஸ் கலோசம் (Corpus Callosum) இடது மற்றும் வலது மூளை அரைக்கோளங்களை இணைக்கும் வெள்ளைப் பொருள் நார்களின் தொகுப்பாகும்.",
+      "te": "కార్పస్ కాలోసమ్ (Corpus Callosum) ఎడమ మరియు కుడి మెదడు అర్ధగోళాలను కలిపే తెలుపు పదార్థ నరాల కట్ట."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "anat_basal_ganglia",
+    "topic_name": "Basal Ganglia (Caudate, Putamen, Pallidum, Accumbens)",
+    "category": "brain_anatomy",
+    "alternative_names": ["basal ganglia", "caudate", "putamen", "pallidum", "globus pallidus", "striatum", "nucleus accumbens"],
+    "abbreviations": [],
+    "question_variations": ["what are basal ganglia", "what does the caudate or putamen do", "basal ganglia function"],
+    "concise_answer": "The basal ganglia are deep subcortical nuclei (including the caudate, putamen, globus pallidus/pallidum, and nucleus accumbens) that regulate voluntary movement initiation, motor smoothness, and procedural learning.",
+    "standard_explanation": "Located deep within the cerebral hemispheres lateral to the thalamus, these nuclei work with the cortex and brainstem to prevent unwanted movements and coordinate habits.",
+    "technical_explanation": "Subcortical gray-matter nuclei forming cortico-basal ganglia-thalamo-cortical loops.",
+    "related_topics": ["anat_thalamus", "anat_frontal_lobe"],
+    "medical_limitations": "Anatomical overlap does not confirm movement disorders without clinical examination.",
+    "verified_sources": [{"name": "NINDS Brain Basics", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"}],
+    "translations": {
+      "en": "The basal ganglia (caudate, putamen, pallidum, accumbens) are deep brain nuclei that coordinate smooth voluntary movement and habit learning.",
+      "kn": "ಬೇಸಲ್ ಗ್ಯಾಂಗ್ಲಿಯಾ (Basal Ganglia) ಸುಗಮ ಸ್ವಯಂಪ್ರೇರಿತ ಚಲನೆ ಮತ್ತು ಕಲಿಕೆಯನ್ನು ಸಮನ್ವಯಗೊಳಿಸುವ ಆಳವಾದ ಮೆದುಳಿನ ನ್ಯೂಕ್ಲಿಯಸ್‌ಗಳಾಗಿವೆ.",
+      "ta": "பேசல் கேங்க்லியா (Basal Ganglia) தன்னிச்சை இயக்கங்கள் மற்றும் செயல்முறைக் கற்றலை ஒருங்கிணைக்கும் ஆழமான மூளை மையங்களாகும்.",
+      "te": "బేసల్ గ్యాంగ్లియా (Basal Ganglia) సున్నితమైన స్వచ్ఛంద కదలికలు మరియు అభ్యాసాన్ని సమన్వయం చేసే లోతైన మెదడు భాగాలు."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "anat_ventricles",
+    "topic_name": "Ventricular System & Cerebrospinal Fluid (CSF)",
+    "category": "brain_anatomy",
+    "alternative_names": ["ventricles", "ventricular system", "cerebrospinal fluid", "csf", "lateral ventricle"],
+    "abbreviations": ["CSF"],
+    "question_variations": ["what are ventricles", "what is the ventricular system", "what is csf"],
+    "concise_answer": "The ventricular system is a network of four connected cavities inside the brain (two lateral ventricles, third ventricle, and fourth ventricle) that produce and circulate cerebrospinal fluid (CSF) to cushion the brain.",
+    "standard_explanation": "CSF is produced by the choroid plexus inside the ventricles, surrounds the brain and spinal cord, provides buoyancy, removes metabolic waste, and helps maintain intracranial pressure.",
+    "technical_explanation": "Comprises paired lateral ventricles, foramen of Monro, third ventricle, cerebral aqueduct, and fourth ventricle communicating with the subarachnoid space.",
+    "related_topics": ["seq_flair", "seq_t2", "anat_thalamus"],
+    "medical_limitations": "Ventricular compression or shift on MRI requires clinical radiologist evaluation.",
+    "verified_sources": [{"name": "NINDS Brain Basics", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"}],
+    "translations": {
+      "en": "The ventricular system consists of fluid-filled cavities inside the brain that produce and circulate cerebrospinal fluid (CSF) to cushion and protect the brain.",
+      "kn": "ವೆಂಟ್ರಿಕ್ಯುಲರ್ ವ್ಯವಸ್ಥೆಯು ಮೆದುಳಿನೊಳಗಿನ ದ್ರವ ತುಂಬಿದ ಕುಹರಗಳಾಗಿದ್ದು, ಮೆದುಳನ್ನು ರಕ್ಷಿಸಲು CSF ಅನ್ನು ಉತ್ಪಾದಿಸಿ ಪ್ರಸಾರ ಮಾಡುತ್ತವೆ.",
+      "ta": "மூளை வென்ட்ரிக்கிள் அமைப்பு மூளையைப் பாதுகாக்கும் CSF திரவத்தை உற்பத்தி செய்து சுற்றோட்டம் செய்யும் குழிகளின் தொகுப்பாகும்.",
+      "te": "వెంట్రిక్యులర్ వ్యవస్థ మెదడును రక్షించే CSF ద్రవాన్ని ఉత్పత్తి చేసి ప్రసరింపజేసే మెదడులోని కుహరాల నెట్‌వర్క్."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "anat_gray_white_matter",
+    "topic_name": "Gray Matter, White Matter, CNS & Neurons",
+    "category": "brain_anatomy",
+    "alternative_names": ["gray matter", "white matter", "central nervous system", "cns", "neurons", "cerebral hemispheres", "insula"],
+    "abbreviations": ["CNS"],
+    "question_variations": ["difference between gray matter and white matter", "what is central nervous system", "what are neurons", "what is insula"],
+    "concise_answer": "Gray matter contains neuron cell bodies that process information, while white matter consists of myelinated axons that transmit signals between regions. Together with the spinal cord, the brain forms the central nervous system (CNS).",
+    "standard_explanation": "The cerebral hemispheres are covered by folded gray-matter cortex (including the deep insula) over an interior of white-matter tracts. Neurons communicate electrically and chemically across synapses.",
+    "technical_explanation": "Gray matter comprises neuronal somata, dendrites, and synapses; white matter comprises myelinated axonal bundles; the CNS integrates sensory input and coordinates motor/cognitive output.",
+    "related_topics": ["anat_corpus_callosum", "seq_t1"],
+    "medical_limitations": "Educational neuroanatomy summary only.",
+    "verified_sources": [{"name": "NINDS Brain Basics", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"}],
+    "translations": {
+      "en": "Gray matter houses neuron cell bodies that process information, white matter contains myelinated nerve fibers that carry signals, and the brain and spinal cord form the central nervous system (CNS).",
+      "kn": "ಬೂದು ದ್ರವ್ಯ (Gray matter) ನರಕೋಶಗಳ ಕೋಶಕಾಯಗಳನ್ನು ಹೊಂದಿದ್ದರೆ, ಬಿಳಿ ದ್ರವ್ಯ (White matter) ಸಂಕೇತಗಳನ್ನು ಸಾಗಿಸುವ ನಾರುಗಳನ್ನು ಹೊಂದಿರುತ್ತದೆ. ಮೆದುಳು ಮತ್ತು ಬೆನ್ನುಹುರಿ ಕೇಂದ್ರ ನರವ್ಯೂಹವನ್ನು (CNS) ರೂಪಿಸುತ್ತವೆ.",
+      "ta": "சாம்பல் நிறப் பொருள் நரம்பு செல் உடல்களைக் கொண்டுள்ளது; வெள்ளைப் பொருள் சமிக்ஞைகளைக் கடத்தும் நார் இழைகளைக் கொண்டுள்ளது. மூளையும் தண்டுவடமும் சேர்ந்து மைய நரம்பு மண்டலத்தை (CNS) உருவாக்குகின்றன.",
+      "te": "బూడిద పదార్థం న్యూరాన్ కణ దేహాలను కలిగి ఉంటుంది, తెలుపు పదార్థం సంకేతాలను తీసుకెళ్లే నరాల ఫైబర్లను కలిగి ఉంటుంది. మెదడు మరియు వెన్నుపాము కలిసి కేంద్ర నాడీ వ్యవస్థ (CNS) ను ఏర్పరుస్తాయి."
+    },
+    "last_verified": "2026-12-06"
+  }
+]

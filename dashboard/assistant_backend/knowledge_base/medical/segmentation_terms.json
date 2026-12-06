@@ -1,0 +1,107 @@
+[
+  {
+    "topic_id": "seg_wt",
+    "topic_name": "Whole Tumor (WT)",
+    "category": "segmentation_terms",
+    "alternative_names": ["whole tumor", "wt region", "complete tumor region"],
+    "abbreviations": ["WT"],
+    "question_variations": ["what is wt", "what is whole tumor", "define wt", "wt meaning"],
+    "concise_answer": "WT stands for Whole Tumor, representing the complete segmented tumor-associated region including necrotic core (NCR), peritumoral edema (ED), and enhancing tumor (ET) under BraTS conventions.",
+    "standard_explanation": "Whole Tumor (WT) is the union of all abnormal tumor subregions (Labels 1 + 2 + 3 in Neuro Resonence AI: NCR + ED + ET) and reflects the full spatial footprint visible across FLAIR and T2 MRI.",
+    "technical_explanation": "Under the BraTS / Neuro Resonence AI label schema, WT = Label 1 (NCR) ∪ Label 2 (ED) ∪ Label 3 (ET). Its volume in cm³ is computed by multiplying the total WT voxel count by single-voxel volume in mm³ and dividing by 1000.",
+    "related_topics": ["seg_tc", "seg_et", "seg_edema"],
+    "medical_limitations": "WT includes peritumoral edema and does not represent a histopathological tumor margin.",
+    "verified_sources": [{"name": "BraTS Challenge Documentation", "url": "https://www.med.upenn.edu/cbica/brats2021/"}],
+    "translations": {
+      "en": "WT stands for Whole Tumor, representing the complete segmented tumor-associated region (NCR + Edema + Enhancing Tumor) under BraTS labeling conventions.",
+      "kn": "WT ಎಂದರೆ Whole Tumor (ಸಂಪೂರ್ಣ ಗಡ್ಡೆ). ಇದು BraTS ಮಾನದಂಡದ ಪ್ರಕಾರ ನೆಕ್ರೋಟಿಕ್ ಕೋರ್ (NCR), ಸುತ್ತಲಿನ ಊತ (ED) ಮತ್ತು ಸಕ್ರಿಯ ಗಡ್ಡೆ (ET) ಸೇರಿದ ಒಟ್ಟು ಪ್ರದೇಶವನ್ನು ಪ್ರತಿನಿಧಿಸುತ್ತದೆ.",
+      "ta": "WT என்பது Whole Tumor (முழு கட்டி) ஆகும். இது BraTS முறையின் கீழ் NCR, சுற்றியுள்ள வீக்கம் (ED) மற்றும் Enhancing Tumor (ET) ஆகிய அனைத்தையும் உள்ளடக்கிய முழுப் பகுதியைக் குறிக்கிறது.",
+      "te": "WT అంటే Whole Tumor (సంపూర్ణ కణితి). ఇది BraTS నియమాల ప్రకారం NCR, వాపు (ED), మరియు Enhancing Tumor (ET) అన్నీ కలిసిన మొత్తం ప్రాంతాన్ని సూచిస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "seg_tc",
+    "topic_name": "Tumor Core (TC)",
+    "category": "segmentation_terms",
+    "alternative_names": ["tumor core", "tc region", "core tumor"],
+    "abbreviations": ["TC"],
+    "question_variations": ["what is tc", "what is tumor core", "define tc", "tc meaning"],
+    "concise_answer": "TC stands for Tumor Core, representing the central solid and necrotic portion of the tumor (Necrotic Core + Enhancing Tumor, excluding surrounding edema).",
+    "standard_explanation": "Tumor Core (TC) combines the non-enhancing necrotic/cystic core (Label 1) and the active contrast-enhancing rim (Label 3), excluding the outer peritumoral edema (Label 2).",
+    "technical_explanation": "In BraTS / Neuro Resonence AI, TC = Label 1 (NCR) ∪ Label 3 (ET), typically evaluated on T1ce imaging and important for surgical/radiotherapy target planning research.",
+    "related_topics": ["seg_wt", "seg_et", "tumor_necrosis"],
+    "medical_limitations": "AI-segmented TC volume is a research metric and not a substitute for clinical surgical planning.",
+    "verified_sources": [{"name": "BraTS Challenge Documentation", "url": "https://www.med.upenn.edu/cbica/brats2021/"}],
+    "translations": {
+      "en": "TC stands for Tumor Core, representing the central tumor mass consisting of the necrotic core (NCR) and enhancing tumor (ET), excluding surrounding edema.",
+      "kn": "TC ಎಂದರೆ Tumor Core (ಗಡ್ಡೆಯ ಕೇಂದ್ರ ಭಾಗ). ಇದು ಸುತ್ತಲಿನ ಊತವನ್ನು (edema) ಹೊರತುಪಡಿಸಿ ನೆಕ್ರೋಟಿಕ್ ಕೋರ್ (NCR) ಮತ್ತು ಸಕ್ರಿಯ ಗಡ್ಡೆಯನ್ನು (ET) ಒಳಗೊಂಡಿದೆ.",
+      "ta": "TC என்பது Tumor Core (கட்டியின் மையப் பகுதி) ஆகும். இது சுற்றியுள்ள வீக்கத்தைத் தவிர்த்து, NCR மற்றும் Enhancing Tumor (ET) பகுதிகளை உள்ளடக்கியது.",
+      "te": "TC అంటే Tumor Core (కణితి మధ్య భాగం). ఇది చుట్టుపక్కల వాపును (edema) మినహాయించి NCR మరియు Enhancing Tumor (ET) భాగాలను కలిగి ఉంటుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "seg_et",
+    "topic_name": "Enhancing Tumor (ET)",
+    "category": "segmentation_terms",
+    "alternative_names": ["enhancing tumor", "et region", "active enhancing rim"],
+    "abbreviations": ["ET"],
+    "question_variations": ["what is et", "what is enhancing tumor", "define et", "et meaning"],
+    "concise_answer": "ET stands for Enhancing Tumor, representing tumor tissue that takes up gadolinium contrast brightly on T1ce MRI due to blood-brain barrier disruption.",
+    "standard_explanation": "Enhancing Tumor (ET, Label 3) highlights regions of active neovascularity and contrast leakage on T1ce scans. It is a subset of both Tumor Core (TC) and Whole Tumor (WT).",
+    "technical_explanation": "ET = Label 3 in Neuro Resonence AI. On T1ce MRI, hyperintense regions relative to pre-contrast T1 and normal white matter are segmented as ET.",
+    "related_topics": ["seg_tc", "seg_wt", "seq_t1ce"],
+    "medical_limitations": "Not all brain tumors enhance with contrast; absence of enhancement does not exclude tumor.",
+    "verified_sources": [{"name": "BraTS Challenge Documentation", "url": "https://www.med.upenn.edu/cbica/brats2021/"}],
+    "translations": {
+      "en": "ET stands for Enhancing Tumor, representing regions that brighten after gadolinium contrast on T1ce MRI due to blood-brain barrier disruption.",
+      "kn": "ET ಎಂದರೆ Enhancing Tumor. T1ce MRI ನಲ್ಲಿ ಗ್ಯಾಡೋಲಿನಿಯಮ್ ಕಾಂಟ್ರಾಸ್ಟ್ ಹೀರಿಕೊಂಡು ಪ್ರಕಾಶಮಾನವಾಗಿ ಕಾಣುವ ಸಕ್ರಿಯ ಗಡ್ಡೆಯ ಭಾಗವನ್ನು ಇದು ಸೂಚಿಸುತ್ತದೆ.",
+      "ta": "ET என்பது Enhancing Tumor ஆகும். T1ce MRI-இல் காடோலினியம் கான்ட்ராஸ்ட் காரணமாக பிரகாசமாகத் தெரியும் செயலில் உள்ள கட்டிப் பகுதியாகும்.",
+      "te": "ET అంటే Enhancing Tumor. T1ce MRI లో గాడోలినియం కాంట్రాస్ట్ వల్ల ప్రకాశవంతంగా కనిపించే చురుకైన కణితి ప్రాంతాన్ని ఇది సూచిస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "seg_edema",
+    "topic_name": "Peritumoral Edema (ED)",
+    "category": "segmentation_terms",
+    "alternative_names": ["peritumoral edema", "edema", "swelling around tumor", "ed"],
+    "abbreviations": ["ED"],
+    "question_variations": ["what is edema", "what is peritumoral edema", "define edema"],
+    "concise_answer": "Peritumoral edema (ED) is fluid accumulation and tissue swelling surrounding a brain tumor, visible brightly on FLAIR and T2 MRI.",
+    "standard_explanation": "In brain tumor MRI, Label 2 (ED) represents the edematous and potentially infiltrated zone around the tumor core. It contributes to Whole Tumor (WT) volume but is excluded from Tumor Core (TC).",
+    "technical_explanation": "ED (Label 2) reflects vasogenic edema from leaky tumor vasculature and may harbor microscopic infiltrating tumor cells on FLAIR/T2.",
+    "related_topics": ["seg_wt", "seq_flair"],
+    "medical_limitations": "Edema appearance on MRI cannot distinguish pure vasogenic swelling from microscopic tumor infiltration.",
+    "verified_sources": [{"name": "NCI Dictionary of Cancer Terms", "url": "https://www.cancer.gov/publications/dictionaries/cancer-terms"}],
+    "translations": {
+      "en": "Peritumoral edema (ED) is fluid accumulation and swelling in brain tissue surrounding a tumor, seen brightly on FLAIR and T2 MRI.",
+      "kn": "ಪೆರಿಟ್ಯೂಮರಲ್ ಎಡಿಮಾ (Edema) ಎಂದರೆ ಮೆದುಳಿನ ಗಡ್ಡೆಯ ಸುತ್ತಲೂ ದ್ರವ ಸಂಗ್ರಹವಾಗಿ ಉಂಟಾಗುವ ಊತ. ಇದು FLAIR ಮತ್ತು T2 MRI ನಲ್ಲಿ ಪ್ರಕಾಶಮಾನವಾಗಿ ಕಾಣುತ್ತದೆ.",
+      "ta": "பெரிட்யூமரல் எடிமா (Edema) என்பது மூளைக் கட்டியைச் சுற்றி திரவம் சேர்ந்து ஏற்படும் வீக்கம் ஆகும். இது FLAIR மற்றும் T2 MRI-இல் பிரகாசமாகத் தெரியும்.",
+      "te": "పెరిట్యూమరల్ ఎడెమా (Edema) అంటే మెదడు కణితి చుట్టూ ద్రవం చేరడం వల్ల కలిగే వాపు. ఇది FLAIR మరియు T2 MRI లో ప్రకాశవంతంగా కనిపిస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "seg_mask",
+    "topic_name": "Segmentation Mask (Predicted vs Ground Truth)",
+    "category": "segmentation_terms",
+    "alternative_names": ["segmentation mask", "ground truth mask", "predicted mask", "segmentation overlay", "probability map", "uncertainty map", "confidence threshold"],
+    "abbreviations": ["GT"],
+    "question_variations": ["what is segmentation mask", "difference between predicted mask and ground truth mask", "what is probability map", "what is uncertainty map"],
+    "concise_answer": "A segmentation mask is a 3D label map assigning each MRI voxel to background (0), necrotic core (1), edema (2), or enhancing tumor (3). Ground truth masks are expert-verified references, while predicted masks are generated by the AI model.",
+    "standard_explanation": "Neuro Resonence AI overlays predicted masks onto MRI slices and computes probability/confidence maps so users can adjust confidence thresholds or inspect regions of model uncertainty.",
+    "technical_explanation": "Multi-class softmax outputs yield voxel-wise class probabilities; thresholding produces discrete label masks (0=BG, 1=NCR, 2=ED, 3=ET), and voxel-wise entropy or margin quantifies prediction uncertainty.",
+    "related_topics": ["seg_wt", "seg_tc", "seg_et", "ai_unetr"],
+    "medical_limitations": "Predicted masks require expert clinical review and are not confirmed diagnostic annotations.",
+    "verified_sources": [{"name": "BraTS Challenge Documentation", "url": "https://www.med.upenn.edu/cbica/brats2021/"}],
+    "translations": {
+      "en": "A segmentation mask labels each 3D MRI voxel as background or tumor subregion (1=NCR, 2=ED, 3=ET). Ground truth masks are expert references, while predicted masks are AI-generated.",
+      "kn": "ಸೆಗ್ಮೆಂಟೇಶನ್ ಮಾಸ್ಕ್ ಪ್ರತಿ 3D MRI ವಾಕ್ಸೆಲ್ ಅನ್ನು ಹಿನ್ನೆಲೆ ಅಥವಾ ಗಡ್ಡೆಯ ಉಪ-ಭಾಗಗಳಾಗಿ (1=NCR, 2=ED, 3=ET) ಗುರುತಿಸುತ್ತದೆ.",
+      "ta": "செக்மென்டேஷன் மாஸ்க் என்பது ஒவ்வொரு 3D MRI வோக்சலையும் பின்னணி அல்லது கட்டிப் பகுதிகளாக (1=NCR, 2=ED, 3=ET) வகைப்படுத்தும் வரைபடமாகும்.",
+      "te": "సెగ్మెంటేషన్ మాస్క్ ప్రతి 3D MRI వోక్సెల్‌ను నేపథ్యం లేదా కణితి ఉప-భాగాలుగా (1=NCR, 2=ED, 3=ET) లేబుల్ చేస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  }
+]

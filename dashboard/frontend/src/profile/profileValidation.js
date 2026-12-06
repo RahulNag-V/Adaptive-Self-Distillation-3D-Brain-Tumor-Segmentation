@@ -16,6 +16,7 @@ export const PROFESSIONAL_ROLES = [
   'Professor',
   'Student',
   'Independent Researcher',
+  'Other User',
   'Other',
 ];
 
@@ -52,11 +53,16 @@ export function composeLocationSummary(values) {
 
 export function computeProfileCompletion(values) {
   const composedLoc = composeLocationSummary(values);
+  const isPractitioner = isClinicalPractitionerRole(values.role);
   const checks = [
     (values.full_name || '').trim().length >= 2,
     (values.role || '').trim().length >= 2,
-    (values.designation || '').trim().length >= 2,
-    (values.specialization || '').trim().length >= 2,
+    ...(isPractitioner
+      ? [
+          (values.designation || '').trim().length >= 2,
+          (values.specialization || '').trim().length >= 2,
+        ]
+      : []),
     (values.institution_name || '').trim().length >= 2,
     (values.institution_type || '').trim().length >= 2,
     composedLoc.length >= 2,
@@ -79,10 +85,11 @@ export function validateDoctorHospitalProfile(values) {
   if (!values.role || !PROFESSIONAL_ROLES.includes(values.role)) {
     errors.role = 'Please select a valid professional role.';
   }
-  if (!values.designation || values.designation.trim().length < 2) {
+  const isPractitioner = isClinicalPractitionerRole(values.role);
+  if (isPractitioner && (!values.designation || values.designation.trim().length < 2)) {
     errors.designation = 'Professional designation is required.';
   }
-  if (!values.specialization || values.specialization.trim().length < 2) {
+  if (isPractitioner && (!values.specialization || values.specialization.trim().length < 2)) {
     errors.specialization = 'Specialization or field of study is required.';
   }
   if (values.years_of_experience !== '' && values.years_of_experience !== null && values.years_of_experience !== undefined) {

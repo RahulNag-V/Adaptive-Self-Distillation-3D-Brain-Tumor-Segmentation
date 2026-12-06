@@ -942,5 +942,30 @@ pre {
   font-family: 'Audiowide', cursive, system-ui, sans-serif;
 }
 
+/* ==========================================================================
+   NEURO AI ASSISTANT ISOLATED DESIGN TOKENS & SCROLLBAR
+   ========================================================================== */
+:root {
+  --neuro-bg: #f4fbf8;
+  --neuro-surface: #ffffff;
+  --neuro-mint: #0f766e;
+  --neuro-mint-deep: #0b4f4a;
+  --neuro-mint-soft: #e6f6f2;
+  --neuro-navy: #0b1f2a;
+  --neuro-border: #d4ebe4;
+}
+
+.neuro-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.neuro-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.neuro-scrollbar::-webkit-scrollbar-thumb {
+  background: #b9ddd4;
+  border-radius: 9999px;
+}
+
+
 
 

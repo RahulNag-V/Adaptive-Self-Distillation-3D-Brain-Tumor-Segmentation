@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "nrai-technical-architecture",
+  "title": "Neuro Resonence AI (NRAI) — Technical Architecture",
+  "organization": "Neuro Resonence AI Project Documentation",
+  "url": "https://neuro-resonence-ai.local/docs/architecture",
+  "publication_date": "2026-12-06",
+  "last_updated": "2026-12-06",
+  "verification_status": "partially_verified_pending_main_app_sync",
+  "topic": "technical_architecture",
+  "structured_facts": {
+    "models": [
+      "UNETR (U-Net Transformer) for 3D brain tumor segmentation",
+      "EfficientNet-B0 for 2D pathology classification",
+      "Adaptive Self-Distillation (ASD) training framework"
+    ],
+    "pipeline_stages": [
+      "MRI preprocessing",
+      "3D tumor segmentation pipeline (UNETR)",
+      "Anatomical registration and localization",
+      "3D visualization and orthogonal slice rendering",
+      "Volumetric calculations (WT, TC, ET)",
+      "2D pathology classification (EfficientNet-B0)",
+      "Structured clinical/research report generation"
+    ],
+    "assistant_and_platform": [
+      "Frontend architecture: React + TypeScript",
+      "Backend architecture: Python FastAPI",
+      "RAG architecture: Sentence Transformers + FAISS with lexical fallback and curated JSON knowledge bases",
+      "Neuro AI Assistant: Hybrid Gemini / Groq / Local Fallback orchestrator with domain guard",
+      "Authentication: Clerk authentication and server-side JWT verification",
+      "Privacy and security: Strict report availability checks, PII allowlist filtering, local-only default for real patient reports"
+    ]
+  },
+  "sections": [
+    {
+      "section_id": "arch-models-pipeline",
+      "title": "Deep Learning Models & MRI Processing Pipeline",
+      "verification_status": "partially_verified_pending_main_app_sync",
+      "content": "Neuro Resonence AI uses a UNETR (U-Net Transformer) architecture for 3D brain tumor segmentation and an EfficientNet-B0 architecture for 2D pathology classification, trained with an Adaptive Self-Distillation (ASD) methodology. The imaging pipeline covers MRI preprocessing, 3D tumor segmentation, anatomical registration for localization, interactive 3D visualization, volumetric calculations (WT, TC, ET), and structured report generation, with GPU/CUDA acceleration."
+    },
+    {
+      "section_id": "arch-fullstack-rag-security",
+      "title": "Web Platform, RAG Architecture, Authentication & Privacy",
+      "verification_status": "verified_in_assistant_pending_main_app_sync",
+      "content": "The platform combines a React + TypeScript frontend with a Python FastAPI backend. The Neuro AI Assistant uses a Retrieval-Augmented Generation (RAG) pipeline (Sentence Transformers + FAISS with lexical fallback) grounded in curated medical and project knowledge bases, plus a domain guard and PII allowlist filter. Authentication uses Clerk with server-side JWT verification, and real patient reports default to local-only processing with strict report-availability checks."
+    }
+  ]
+}

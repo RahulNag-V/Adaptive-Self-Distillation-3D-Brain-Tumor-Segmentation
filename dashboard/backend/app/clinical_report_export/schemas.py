@@ -28,7 +28,7 @@ class ProtectedReportExportRequest(BaseModel):
     patient_id: str = Field(..., min_length=1, max_length=128)
     seg_source: Literal["ground_truth", "prediction", "corrected"] = "prediction"
     modality: Literal["flair", "t1", "t1ce", "t2"] = "flair"
-    patient_details: PatientReportDetails
+    patient_details: Optional[PatientReportDetails] = None
 
     @field_validator("patient_id")
     @classmethod

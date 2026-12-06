@@ -1,0 +1,39 @@
+{
+  "manifest_version": "1.2.0",
+  "application_name": "Neuro Resonence AI",
+  "official_abbreviation": "NRAI",
+  "research_title": "Adaptive Self-Distillation for 3D Brain Tumor Segmentation",
+  "sync_status": "standalone_with_structured_project_kb",
+  "last_updated": "2026-12-06",
+  "collections": [
+    {
+      "name": "application",
+      "file": "knowledge_base/app_knowledge.json",
+      "description": "Verified Neuro Resonence AI features, models, workflows, and integration-pending items."
+    },
+    {
+      "name": "application",
+      "directory": "knowledge_base/project",
+      "files": [
+        "knowledge_base/project/project_identity.json",
+        "knowledge_base/project/developer_profile.json",
+        "knowledge_base/project/project_objectives.json",
+        "knowledge_base/project/problem_statement.json",
+        "knowledge_base/project/project_features.json",
+        "knowledge_base/project/technical_architecture.json",
+        "knowledge_base/project/research_methodology.json",
+        "knowledge_base/project/research_benchmarks.json",
+        "knowledge_base/project/application_faq.json",
+        "knowledge_base/project/project_limitations.json",
+        "knowledge_base/project/future_roadmap.json"
+      ],
+      "description": "Structured project identity, developer profile, objectives, problem statement, features, architecture, research methodology/benchmarks, FAQ, limitations, and roadmap."
+    },
+    {
+      "name": "medical",
+      "file": "knowledge_base/sources.json",
+      "description": "Curated NIH, NCI, NINDS, MedlinePlus, and WHO brain & MRI educational references."
+    }
+  ],
+  "laptop_a_sync_instructions": "During main application integration, inspect actual README files, research docs, source code, routes, model configs, training reports, evaluation results, and approved developer details, then update knowledge_base/project/*.json and app_knowledge.json without altering core RAG or orchestrator code."
+}

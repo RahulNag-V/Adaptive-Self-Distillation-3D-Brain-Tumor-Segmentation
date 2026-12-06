@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "RPT-SYNTH-PENDING",
+  "case_id": "CASE-SYNTH-PENDING",
+  "authorized_user_ids": ["dev_user_1"],
+  "analysis_status": "processing",
+  "report_valid": false,
+  "is_synthetic": true,
+  "provenance_label": "SYNTHETIC_PENDING_ANALYSIS",
+  "patient_name": "Pending Case (Synthetic)",
+  "analysis_date": null,
+  "modality": "Multimodal MRI (T1, T1ce, T2, FLAIR)",
+  "existing_summary": null,
+  "missing_fields": ["all_measurements_pending_analysis"],
+  "metadata": {
+    "dataset_origin": "Synthetic Pending-Analysis Fixture",
+    "disclaimer": "Analysis not yet completed."
+  }
+}

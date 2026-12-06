@@ -37,18 +37,11 @@ export default function ReportPage({ currentResult, onNavigate }) {
     setBurdenError(null);
   }, [currentResult?.session_id]);
 
-  // Load patients metadata + verified Stage 3 cohort stats
+  // Load verified Stage 3 cohort stats (never fetch preloaded BraTS patient lists)
   useEffect(() => {
     async function loadInitial() {
       try {
-        const [patRes, compRes] = await Promise.all([
-          client.get('/api/patients').catch(() => null),
-          fetchModelComparison().catch(() => null),
-        ]);
-        const list = patRes?.data?.patients || [];
-        if (list.length > 0) {
-          setPatients(list);
-        }
+        const compRes = await fetchModelComparison().catch(() => null);
         if (compRes?.active_model_verified_stats) {
           setVerifiedStats(compRes.active_model_verified_stats);
         }
@@ -139,7 +132,13 @@ export default function ReportPage({ currentResult, onNavigate }) {
     setSliceErrors({ axial: false, coronal: false, sagittal: false });
   }, [selectedPatientId, selectedModality, segSource]);
 
-  const dims = burdenData?.dimensions || burdenData?.volume_dimensions || null;
+  const spatialDims = burdenData?.spatial_metadata?.dimensions;
+  const dims =
+    burdenData?.dimensions ||
+    burdenData?.volume_dimensions ||
+    (spatialDims
+      ? [spatialDims.sagittal_x, spatialDims.coronal_y, spatialDims.axial_z]
+      : null);
   const peakAxialSlice =
     burdenData?.whole_tumor?.maximum_cross_sectional_area?.peak_axial_slice_index ??
     (dims ? Math.floor((dims[2] || 0) / 2) : null);

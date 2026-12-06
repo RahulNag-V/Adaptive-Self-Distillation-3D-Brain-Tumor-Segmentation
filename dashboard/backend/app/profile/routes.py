@@ -6,6 +6,7 @@ from app.authentication.jwt_verifier import AuthenticatedClerkUser
 from app.profile.schemas import ClinicalProfileResponse, ClinicalProfileUpdateRequest
 from app.profile.service import (
     delete_hospital_logo_file,
+    delete_profile_for_user,
     extract_profile_from_clerk_user,
     get_hospital_logo_path,
     save_hospital_logo_file,
@@ -32,6 +33,15 @@ def update_my_profile(
 ):
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
     return update_clerk_clinical_profile(user, payload)
+
+
+@router.delete("/me")
+def delete_my_profile(
+    response: Response,
+    user: AuthenticatedClerkUser = Depends(require_authenticated_user),
+):
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
+    return delete_profile_for_user(user)
 
 
 @router.post("/hospital-logo")

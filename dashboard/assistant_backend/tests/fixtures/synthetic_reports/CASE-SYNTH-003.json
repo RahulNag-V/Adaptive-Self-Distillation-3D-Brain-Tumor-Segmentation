@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "RPT-SYNTH-2026-003",
+  "case_id": "CASE-SYNTH-003",
+  "authorized_user_ids": ["dev_user_2"],
+  "is_synthetic": true,
+  "provenance_label": "SYNTHETIC_DEMONSTRATION_REPORT",
+  "patient_name": "Rohan Verma (Synthetic - Restricted)",
+  "patient_age": 41,
+  "patient_sex": "Male",
+  "analysis_date": "2026-12-01",
+  "modality": "Multimodal MRI (T1, T1ce, T2, FLAIR)",
+  "total_tumor_volume": {
+    "value": 8.4,
+    "unit": "cm³",
+    "status": "available"
+  },
+  "tumor_dimensions": {
+    "length_mm": 21.0,
+    "width_mm": 18.5,
+    "height_mm": 17.2,
+    "unit": "mm",
+    "status": "available"
+  },
+  "subregions": {
+    "whole_tumor": { "value": 8.4, "unit": "cm³", "status": "available" },
+    "tumor_core": { "value": 5.1, "unit": "cm³", "status": "available" },
+    "enhancing_tumor": { "value": 2.9, "unit": "cm³", "status": "available" }
+  },
+  "anatomical_localization": {
+    "primary_location": "Left Cerebellar Hemisphere",
+    "hemisphere": "Left",
+    "affected_regions": ["Left Cerebellar Cortex"],
+    "localization_confidence": "High (0.91 atlas overlap)",
+    "status": "available"
+  },
+  "classification": {
+    "predicted_label": "Posterior Fossa Lesion Pattern",
+    "confidence_score": 0.78,
+    "model_name": "EfficientNet-B0 (Provisional)",
+    "limitations": "Automated research screening output only; not a clinical diagnosis.",
+    "status": "available"
+  },
+  "segmentation_metrics": {
+    "dice_estimate": 0.85,
+    "uncertainty_score": 0.18,
+    "uncertainty_notes": "Clear margins on FLAIR.",
+    "model_name": "UNETR (Provisional)"
+  },
+  "existing_summary": "Synthetic restricted case belonging to dev_user_2 for authorization isolation testing.",
+  "missing_fields": [],
+  "metadata": {
+    "dataset_origin": "Synthetic Authorization Test Fixture",
+    "disclaimer": "Fictional data only. Not a real patient record."
+  }
+}

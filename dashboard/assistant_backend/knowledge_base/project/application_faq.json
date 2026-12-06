@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "nrai-application-faq",
+  "title": "Neuro Resonence AI (NRAI) — Application FAQ",
+  "organization": "Neuro Resonence AI Project Documentation",
+  "url": "https://neuro-resonence-ai.local/docs/faq",
+  "publication_date": "2026-12-06",
+  "last_updated": "2026-12-06",
+  "verification_status": "confirmed_project_scope",
+  "topic": "application_faq",
+  "structured_facts": {
+    "faqs": [
+      {
+        "q": "What does NRAI stand for?",
+        "a": "Neuro Resonence AI (NRIA is a common typo for NRAI)."
+      },
+      {
+        "q": "Who developed Neuro Resonence AI?",
+        "a": "Rahul Nag V."
+      },
+      {
+        "q": "Do I need a patient report to ask about NRAI or brain anatomy?",
+        "a": "No. General neuroscience, MRI terminology, and Neuro Resonence AI project questions work without a patient report."
+      },
+      {
+        "q": "Is Neuro Resonence AI a clinical diagnostic tool?",
+        "a": "No. It is an AI-powered medical imaging research and educational software tool; qualified medical professionals must review any clinical findings."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "section_id": "faq-general",
+      "title": "Frequently Asked Questions about Neuro Resonence AI",
+      "verification_status": "confirmed_project_scope",
+      "content": "Frequently asked questions: NRAI stands for Neuro Resonence AI (with NRIA recognized as a common typing mistake). Neuro Resonence AI was developed by Rahul Nag V. Users can ask general brain anatomy, MRI, and Neuro Resonence AI project questions without an active patient report. Patient-specific report questions strictly require an authenticated, authorized, completed MRI analysis report for the active case."
+    }
+  ]
+}

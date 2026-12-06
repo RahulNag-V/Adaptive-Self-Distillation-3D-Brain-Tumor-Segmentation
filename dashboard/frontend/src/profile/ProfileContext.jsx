@@ -45,6 +45,7 @@ export function ClinicalProfileProvider({ children }) {
   const [isSecurityModalOpen, setIsSecurityModalOpen] = useState(false);
   const setupCallbackRef = useRef(null);
   const logoObjectUrlRef = useRef(null);
+  const promptedUserIdRef = useRef(null);
 
   const clearLogoUrl = useCallback(() => {
     if (logoObjectUrlRef.current) {
@@ -184,15 +185,25 @@ export function ClinicalProfileProvider({ children }) {
     setIsSecurityModalOpen(false);
   }, []);
 
-  // Automatically open Doctor & Hospital Profile onboarding after new Sign Up if incomplete
+  // Automatically open Doctor & Hospital Profile onboarding on first-time login or registration if incomplete
   useEffect(() => {
-    if (justRegistered && isSignedIn && profile && !profile.is_complete) {
-      clearJustRegistered();
-      setIsSetupModalOpen(true);
-    } else if (justRegistered && profile?.is_complete) {
-      clearJustRegistered();
+    if (!isSignedIn) {
+      promptedUserIdRef.current = null;
+      return;
     }
-  }, [justRegistered, isSignedIn, profile, clearJustRegistered]);
+    if (!isLoaded || !user?.id || !profile) return;
+
+    if (!profile.is_complete) {
+      if (justRegistered || promptedUserIdRef.current !== user.id) {
+        promptedUserIdRef.current = user.id;
+        if (justRegistered) clearJustRegistered();
+        setIsSetupModalOpen(true);
+      }
+    } else {
+      promptedUserIdRef.current = user.id;
+      if (justRegistered) clearJustRegistered();
+    }
+  }, [isLoaded, isSignedIn, user?.id, justRegistered, profile, clearJustRegistered]);
 
   return (
     <ProfileContext.Provider

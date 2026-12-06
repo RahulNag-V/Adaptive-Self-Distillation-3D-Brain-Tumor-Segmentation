@@ -1,0 +1,65 @@
+[
+  {
+    "topic_id": "med_symptoms",
+    "topic_name": "General Brain Tumor Symptoms & Neurological Effects",
+    "category": "general_medical_education",
+    "alternative_names": ["brain tumor symptoms", "why brain tumors affect neurological functions", "how brain tumors are investigated"],
+    "abbreviations": [],
+    "question_variations": ["what are common brain tumor symptoms", "why do brain tumors affect brain functions", "how are brain tumors investigated"],
+    "concise_answer": "Brain tumors can cause symptoms—such as persistent headaches, seizures, vision changes, weakness, balance difficulties, or speech/memory changes—either by pressing on nearby brain structures or increasing pressure inside the skull.",
+    "standard_explanation": "Evaluation typically begins with a neurological exam followed by brain MRI (often with gadolinium contrast) and, when clinically indicated, tissue biopsy or molecular testing by specialists.",
+    "technical_explanation": "Mass effect, peritumoral vasogenic edema, and cortical/subcortical pathway irritation produce focal or generalized neurological signs depending on anatomical location.",
+    "related_topics": ["med_specialists", "med_biopsy"],
+    "medical_limitations": "Symptoms are nonspecific and require evaluation by a qualified physician; seek urgent care for sudden severe symptoms or seizures.",
+    "verified_sources": [{"name": "NINDS / MedlinePlus Brain Tumors", "url": "https://medlineplus.gov/braintumors.html"}],
+    "translations": {
+      "en": "Brain tumors may cause headaches, seizures, vision, speech, memory, or balance changes by compressing nearby brain tissue or raising intracranial pressure. Evaluation requires a medical exam and imaging.",
+      "kn": "ಮೆದುಳಿನ ಗಡ್ಡೆಗಳು ಪಕ್ಕದ ಅಂಗಾಂಶಗಳ ಮೇಲೆ ಒತ್ತಡ ಹೇರುವ ಮೂಲಕ ತಲೆನೋವು, ಸೆಳೆತ, ದೃಷ್ಟಿ ಅಥವಾ ಸಮತೋಲನ ಬದಲಾವಣೆಗಳನ್ನು ಉಂಟುಮಾಡಬಹುದು. ವೈದ್ಯಕೀಯ ಪರೀಕ್ಷೆ ಅಗತ್ಯ.",
+      "ta": "மூளைக் கட்டிகள் அருகிலுள்ள திசுக்களை அழுத்துவதால் தலைவலி, வலிப்பு, பார்வை அல்லது சமநிலை மாற்றங்களை ஏற்படுத்தலாம். மருத்துவப் பரிசோதனை அவசியம்.",
+      "te": "మెదడు కణితులు సమీప కణజాలంపై ఒత్తిడి తేవడం వల్ల తలనొప్పి, మూర్ఛలు, దృష్టి లేదా సమతుల్యత మార్పులను కలిగించవచ్చు. వైద్య పరీక్ష అవసరం."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "med_specialists",
+    "topic_name": "Medical Specialists (Neurologist, Neurosurgeon, Radiologist, Oncologist)",
+    "category": "general_medical_education",
+    "alternative_names": ["neurologist", "neurosurgeon", "radiologist", "oncologist", "which specialists evaluate brain tumors"],
+    "abbreviations": [],
+    "question_variations": ["what does a neurologist do", "what does a neurosurgeon do", "what does a radiologist do", "what does an oncologist do", "which specialists treat brain tumors"],
+    "concise_answer": "Brain tumors are typically evaluated by a multidisciplinary team: a Radiologist interprets MRI scans, a Neurologist evaluates neurological symptoms, a Neurosurgeon performs biopsies or tumor resection, and a Neuro-Oncologist / Radiation Oncologist plans systemic or radiation therapies.",
+    "standard_explanation": "Multispecialty tumor boards combine imaging, clinical exam, and pathology findings to guide individualized care.",
+    "technical_explanation": "Multidisciplinary neuro-oncology care integrates neuroradiology, neurology, neurosurgery, neuropathology, medical neuro-oncology, and radiation oncology.",
+    "related_topics": ["med_biopsy", "med_symptoms"],
+    "medical_limitations": "Educational overview only; consult your physician for specialist referrals.",
+    "verified_sources": [{"name": "NCI Brain Tumor Care Team", "url": "https://www.cancer.gov/types/brain"}],
+    "translations": {
+      "en": "Brain tumors are managed by a multidisciplinary team: Radiologists interpret MRI scans, Neurologists assess nerve function, Neurosurgeons perform surgery/biopsy, and Oncologists guide medical/radiation care.",
+      "kn": "ರೇಡಿಯಾಲಜಿಸ್ಟ್ MRI ಸ್ಕ್ಯಾನ್ ವ್ಯಾಖ್ಯಾನಿಸುತ್ತಾರೆ, ನರವಿಜ್ಞಾನಿ (Neurologist) ಲಕ್ಷಣಗಳನ್ನು ಪರೀಕ್ಷಿಸುತ್ತಾರೆ, ನರಶಸ್ತ್ರಚಿಕಿತ್ಸಕ (Neurosurgeon) ಶಸ್ತ್ರಚಿಕಿತ್ಸೆ ನಡೆಸುತ್ತಾರೆ ಮತ್ತು ಆಂಕೊಲಾಜಿಸ್ಟ್ ಚಿಕಿತ್ಸೆಯನ್ನು ಯೋಜಿಸುತ್ತಾರೆ.",
+      "ta": "ரேடியாலஜிஸ்ட் MRI-ஐ விளக்குகிறார், நரம்பியல் நிபுணர் (Neurologist) அறிகுறிகளை மதிப்பிடுகிறார், நரம்பியல் அறுவை சிகிச்சை நிபுணர் அறுவை சிகிச்சை செய்கிறார், புற்றுநோயியல் நிபுணர் சிகிச்சையைத் திட்டமிடுகிறார்.",
+      "te": "రేడియాలజిస్ట్ MRI ను విశ్లేషిస్తారు, న్యూరాలజిస్ట్ లక్షణాలను పరిశీలిస్తారు, న్యూరోసర్జన్ శస్త్రచికిత్స చేస్తారు, ఆంకాలజిస్ట్ చికిత్సను ప్రణాళిక చేస్తారు."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "med_biopsy",
+    "topic_name": "General Purpose of Biopsy, Surgery, Chemotherapy, Radiotherapy & Targeted Therapy",
+    "category": "general_medical_education",
+    "alternative_names": ["biopsy", "surgery", "chemotherapy", "radiotherapy", "radiation therapy", "targeted therapy", "follow-up mri"],
+    "abbreviations": [],
+    "question_variations": ["what is the purpose of a biopsy", "what is the purpose of surgery", "what is chemotherapy", "what is radiotherapy", "what is targeted therapy", "why are follow-up mri scans done"],
+    "concise_answer": "A biopsy obtains a small tissue sample to confirm tumor type and grade; surgery aims to remove as much tumor safely as possible; radiotherapy and chemotherapy target dividing tumor cells; targeted therapy blocks specific molecular pathways; and follow-up MRIs monitor stability or response over time.",
+    "standard_explanation": "Treatment choices depend on confirmed pathology, molecular markers, tumor location, and overall health—never on an AI MRI report alone.",
+    "technical_explanation": "Histopathologic/molecular confirmation precedes individualized neuro-oncology protocols (maximal safe resection, conformal radiotherapy, alkylating chemotherapy, or targeted inhibitors).",
+    "related_topics": ["class_who_grading", "med_specialists"],
+    "medical_limitations": "Neuro AI Assistant cannot recommend treatments, dosages, or clinical plans.",
+    "verified_sources": [{"name": "NCI Adult CNS Tumors Treatment (PDQ)", "url": "https://www.cancer.gov/types/brain"}],
+    "translations": {
+      "en": "Biopsy confirms tissue diagnosis; surgery removes accessible tumor; radiotherapy and chemotherapy treat remaining tumor cells; targeted therapy addresses specific molecular targets; and follow-up MRIs track changes over time.",
+      "kn": "ಬಯಾಪ್ಸಿ (Biopsy) ಅಂಗಾಂಶ ಪರೀಕ್ಷೆಯ ಮೂಲಕ ರೋಗನಿರ್ಣಯವನ್ನು ದೃಢಪಡಿಸುತ್ತದೆ; ಶಸ್ತ್ರಚಿಕಿತ್ಸೆ, ಕಿಮೋಥೆರಪಿ, ರೇಡಿಯೋಥೆರಪಿ ಮತ್ತು ಫಾಲೋ-ಅಪ್ MRI ಗಳನ್ನು ತಜ್ಞ ವೈದ್ಯರು ನಿರ್ಧರಿಸುತ್ತಾರೆ.",
+      "ta": "பயாப்ஸி (Biopsy) திசு பரிசோதனை மூலம் நோயறிதலை உறுதிப்படுத்துகிறது; அறுவை சிகிச்சை, கீமோதெரபி, கதிர்வீச்சு சிகிச்சை மற்றும் தொடர் MRI ஆகியவற்றை மருத்துவர்கள் தீர்மானிக்கின்றனர்.",
+      "te": "బయాప్సీ (Biopsy) కణజాల పరీక్ష ద్వారా నిర్ధారణ చేస్తుంది; శస్త్రచికిత్స, కీమోథెరపీ, రేడియోథెరపీ మరియు ఫాలో-అప్ MRI లను వైద్యులు నిర్ణయిస్తారు."
+    },
+    "last_verified": "2026-12-06"
+  }
+]

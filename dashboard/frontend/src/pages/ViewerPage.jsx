@@ -105,16 +105,16 @@ function getViewGridArea(viewId, activeView) {
 }
 
 export default function ViewerPage({ currentResult, onNavigate }) {
-  // Patient and Dataset State
+  // Patient and Dataset State (clean startup: no preloaded BraTS cases)
   const [patients, setPatients] = useState([]);
   const [selectedPatientId, setSelectedPatientId] = useState(
-    currentResult?.session_id || 'BraTS2021_01017'
+    currentResult?.session_id || ''
   );
   const [patientMeta, setPatientMeta] = useState(null);
   const [metaLoading, setMetaLoading] = useState(false);
   const [isWorkspaceReady, setIsWorkspaceReady] = useState(() => {
-    const initId = currentResult?.session_id || 'BraTS2021_01017';
-    return sessionCache.isSessionWarm(initId);
+    const initId = currentResult?.session_id || '';
+    return Boolean(initId) && sessionCache.isSessionWarm(initId);
   });
 
   // Dimensions derived from real metadata or fallback
@@ -480,22 +480,10 @@ export default function ViewerPage({ currentResult, onNavigate }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [maximizedViewer, isEditing, selectedPatientId]);
 
-  // Fetch available patients on mount
+  // Sync active case strictly from user-uploaded/segmented session (never auto-load preloaded BraTS datasets)
   useEffect(() => {
-    async function loadPatients() {
-      try {
-        const res = await getPatients();
-        if (res && res.patients && res.patients.length > 0) {
-          setPatients(res.patients);
-          if (!currentResult && !res.patients.some(p => p.id === selectedPatientId)) {
-            setSelectedPatientId(res.patients[0].id);
-          }
-        }
-      } catch (err) {
-        console.warn('Could not fetch patients list, using fallback:', err);
-      }
-    }
-    loadPatients();
+    setSelectedPatientId(currentResult?.session_id || '');
+    setPatients([]);
   }, [currentResult]);
 
   // Load patient metadata whenever selected patient changes
@@ -752,6 +740,38 @@ export default function ViewerPage({ currentResult, onNavigate }) {
         return 'bg-[#F8FCFB] text-[#103B5C] border-[#98D9CE]/60';
     }
   };
+
+  if (!selectedPatientId) {
+    return (
+      <div className="w-full h-full min-h-0 flex items-center justify-center p-6 text-[#111827]">
+        <div className="card-transparent rounded-2xl p-8 sm:p-10 max-w-xl w-full text-center space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-xl bg-[#EBF8F6] border border-[#98D9CE] flex items-center justify-center text-[#103B5C]">
+            <Box className="w-6 h-6" />
+          </div>
+          <div className="space-y-1.5">
+            <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[#EBF8F6] text-[#103B5C] border border-[#98D9CE]/60 uppercase">
+              3D Workspace
+            </span>
+            <h1 className="text-xl sm:text-2xl font-bold text-[#111827]">
+              No MRI Scan Uploaded
+            </h1>
+            <p className="text-sm text-[#475569]">
+              Please upload MRI sequences and run segmentation in AI Segmentation to view the interactive 3D brain tumor model, orthogonal slices, and anatomical localization.
+            </p>
+          </div>
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={() => onNavigate && onNavigate('upload')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#399DBA] hover:bg-[#103B5C] text-white text-xs font-bold transition-colors shadow-sm cursor-pointer"
+            >
+              <span>Upload MRI Sequences</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!isWorkspaceReady) {
     return <ViewerSkeleton />;

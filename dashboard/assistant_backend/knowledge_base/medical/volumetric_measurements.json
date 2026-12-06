@@ -1,0 +1,23 @@
+[
+  {
+    "topic_id": "vol_tumor_volume",
+    "topic_name": "Tumor Volume & Measurement Units (cm³ / mm³)",
+    "category": "volumetric_measurements",
+    "alternative_names": ["tumor volume", "cubic centimeters", "cubic millimeters", "cm3", "mm3", "bounding dimensions", "peak tumor slice"],
+    "abbreviations": ["cm³", "mm³"],
+    "question_variations": ["what is tumor volume", "what is cm3", "what is mm3", "what are bounding dimensions", "what is peak tumor slice"],
+    "concise_answer": "Tumor volume is the 3D physical space occupied by segmented tumor voxels, reported in cubic centimeters (cm³) where 1 cm³ equals 1,000 cubic millimeters (mm³). Bounding dimensions measure the maximum span in millimeters along Sagittal (X), Coronal (Y), and Axial (Z) axes.",
+    "standard_explanation": "Neuro Resonence AI multiplies the number of segmented voxels by the physical voxel spacing from the NIfTI header to compute exact volumes in cm³ for Whole Tumor (WT), Tumor Core (TC), and Enhancing Tumor (ET), and identifies the peak tumor slice with the largest cross-sectional tumor area.",
+    "technical_explanation": "Volume (cm³) = N_voxels * (dx * dy * dz mm³) / 1000. Bounding dimensions = (max_x - min_x + 1)*dx, (max_y - min_y + 1)*dy, (max_z - min_z + 1)*dz in mm.",
+    "related_topics": ["seg_wt", "seg_tc", "seg_et", "mri_voxel"],
+    "medical_limitations": "Volumetric measurements depend on segmentation accuracy and image resolution.",
+    "verified_sources": [{"name": "Neuro Resonence AI Technical Implementation", "url": "https://www.med.upenn.edu/cbica/brats2021/"}],
+    "translations": {
+      "en": "Tumor volume measures the 3D physical space of segmented tumor voxels in cubic centimeters (cm³, 1 cm³ = 1,000 mm³), while bounding dimensions report maximum X × Y × Z extent in mm.",
+      "kn": "ಗಡ್ಡೆಯ ಗಾತ್ರವನ್ನು (Tumor Volume) ಘನ ಸೆಂಟಿಮೀಟರ್ (cm³, 1 cm³ = 1,000 mm³) ನಲ್ಲಿ ಅಳೆಯಲಾಗುತ್ತದೆ.",
+      "ta": "கட்டியின் அளவு (Tumor Volume) கன சென்டிமீட்டரில் (cm³, 1 cm³ = 1,000 mm³) கணக்கிடப்படுகிறது.",
+      "te": "కణితి పరిమాణం (Tumor Volume) క్యూబిక్ సెంటీమీటర్లలో (cm³, 1 cm³ = 1,000 mm³) కొలుస్తారు."
+    },
+    "last_verified": "2026-12-06"
+  }
+]

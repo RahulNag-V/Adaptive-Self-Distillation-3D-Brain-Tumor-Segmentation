@@ -1,7 +1,7 @@
 """Pydantic schemas and strict validation for Doctor & Hospital Profile (self-reported)."""
 import re
 from typing import Literal, Optional
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x1f\x7f]")
@@ -19,8 +19,17 @@ ALLOWED_ROLES = (
     "Professor",
     "Student",
     "Independent Researcher",
+    "Other User",
     "Other",
 )
+
+CLINICAL_PRACTITIONER_ROLES = {
+    "Doctor",
+    "Radiologist",
+    "Neurologist",
+    "Neurosurgeon",
+    "Healthcare Professional",
+}
 
 ALLOWED_INSTITUTION_TYPES = (
     "Government Hospital",
@@ -102,12 +111,21 @@ class ClinicalProfileUpdateRequest(BaseModel):
     @field_validator("designation")
     @classmethod
     def validate_designation(cls, v: str) -> str:
-        return sanitize_profile_text(v, "Designation", min_len=2, max_len=100, required=True)
+        return sanitize_profile_text(v, "Designation", min_len=2, max_len=100, required=False)
 
     @field_validator("specialization")
     @classmethod
     def validate_specialization(cls, v: str) -> str:
-        return sanitize_profile_text(v, "Specialization / Field of study", min_len=2, max_len=120, required=True)
+        return sanitize_profile_text(v, "Specialization / Field of study", min_len=2, max_len=120, required=False)
+
+    @model_validator(mode="after")
+    def validate_role_conditional_fields(self) -> "ClinicalProfileUpdateRequest":
+        if self.role in CLINICAL_PRACTITIONER_ROLES:
+            if not self.designation or len(self.designation.strip()) < 2:
+                raise ValueError("Professional designation is required for clinical roles.")
+            if not self.specialization or len(self.specialization.strip()) < 2:
+                raise ValueError("Medical specialization is required for clinical roles.")
+        return self
 
     @field_validator("department")
     @classmethod

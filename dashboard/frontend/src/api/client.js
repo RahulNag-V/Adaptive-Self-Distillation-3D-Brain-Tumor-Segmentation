@@ -96,6 +96,11 @@ export async function request(endpoint, options = {}) {
     }
     return await response.json();
   } catch (err) {
+    if (err.name === 'AbortError' || err.name === 'TimeoutError') {
+      const timeoutErr = new Error('Request timed out while communicating with the Neuro Resonence AI backend server.');
+      timeoutErr.status = 408;
+      throw timeoutErr;
+    }
     if (err.name === 'TypeError' && err.message.includes('Failed to fetch')) {
       const connErr = new Error('Cannot connect to Neuro Resonence AI backend server. Please verify backend is running on ' + API_BASE_URL);
       connErr.status = 503;

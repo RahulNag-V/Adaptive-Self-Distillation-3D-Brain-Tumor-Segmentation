@@ -488,7 +488,7 @@ function applyBrainMeshAppearance(mesh, nodeName, preset) {
 
 export default function MedicalViewer({
   viewMode = '3d', // '3d' | 'axial' | 'coronal' | 'sagittal'
-  patientId = 'BraTS2021_01017',
+  patientId = '',
   segSource = 'ground_truth',
   confidenceThreshold = 0.90,
   axialSlice = 75,

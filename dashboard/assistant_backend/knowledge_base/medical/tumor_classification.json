@@ -1,0 +1,26 @@
+[
+  {
+    "topic_id": "class_who_grading",
+    "topic_name": "WHO Brain Tumor Grading, Histopathology & Molecular Classification",
+    "category": "tumor_classification",
+    "alternative_names": ["who grading", "tumor grade", "tumor stage", "histopathology", "molecular classification", "brain tumor classification"],
+    "abbreviations": ["WHO"],
+    "question_variations": ["what is who tumor grading", "difference between tumor grade and stage", "what is histopathology", "what is molecular classification"],
+    "concise_answer": "WHO grading (Grades 1–4) describes how abnormal brain tumor cells look under a microscope and how fast they tend to grow. Unlike body cancers, primary brain tumors generally use WHO grade rather than TNM stage, and require histopathology and molecular testing (e.g., IDH, 1p/19q) for confirmation.",
+    "standard_explanation": "Histopathology examines biopsied tissue under a microscope, while molecular classification tests DNA/genetic markers. AI MRI segmentation and classification predictions are research aids and cannot establish a confirmed WHO grade or diagnosis.",
+    "technical_explanation": "WHO CNS5 (2021) integrates histological grading with molecular biomarkers (IDH1/2, 1p/19q, MGMT, TERT, EGFR, CDKN2A/B) to define tumor entities.",
+    "related_topics": ["tumor_glioma", "med_biopsy"],
+    "medical_limitations": "AI segmentation reports cannot determine tumor grade, malignancy, or clinical stage.",
+    "verified_sources": [
+      {"name": "WHO Classification of CNS Tumours", "url": "https://www.who.int/"},
+      {"name": "NCI Brain Tumor Grading", "url": "https://www.cancer.gov/types/brain"}
+    ],
+    "translations": {
+      "en": "WHO grading (Grades 1–4) classifies brain tumors by microscopic and molecular features. Primary brain tumors rely on histopathology and molecular testing rather than TNM staging.",
+      "kn": "WHO ಗ್ರೇಡಿಂಗ್ (ಹಂತ 1–4) ಸೂಕ್ಷ್ಮದರ್ಶಕ ಮತ್ತು ಆಣ್ವಿಕ ಪರೀಕ್ಷೆಗಳ ಆಧಾರದ ಮೇಲೆ ಮೆದುಳಿನ ಗಡ್ಡೆಗಳನ್ನು ವರ್ಗೀಕರಿಸುತ್ತದೆ.",
+      "ta": "WHO தரம் (Grades 1–4) நுண்ணோக்கி மற்றும் மூலக்கூறு சோதனைகளின் அடிப்படையில் மூளைக் கட்டிகளை வகைப்படுத்துகிறது.",
+      "te": "WHO గ్రేడింగ్ (గ్రేడ్ 1–4) మైక్రోస్కోపిక్ మరియు మాలిక్యులర్ పరీక్షల ఆధారంగా మెదడు కణితులను వర్గీకరిస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  }
+]

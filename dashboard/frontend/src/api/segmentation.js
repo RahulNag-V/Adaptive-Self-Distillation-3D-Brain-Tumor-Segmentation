@@ -34,7 +34,7 @@ export async function checkReady() {
  * Uploads multimodal MRI scans (FLAIR, T1, T1ce, T2) and optional ground truth (seg).
  * POST /api/upload
  */
-export async function uploadMRI(files) {
+export async function uploadMRI(files, patientCaseId = null) {
   const formData = new FormData();
   if (files.flair) formData.append('flair', files.flair);
   if (files.t1) formData.append('t1', files.t1);
@@ -42,10 +42,57 @@ export async function uploadMRI(files) {
   if (files.t2) formData.append('t2', files.t2);
   if (files.seg) formData.append('seg', files.seg);
   if (files.ct) formData.append('ct', files.ct);
+  if (patientCaseId && patientCaseId !== 'mri' && patientCaseId !== 'ct') {
+    formData.append('patient_case_id', patientCaseId);
+  }
 
   return request('/api/upload', {
     method: 'POST',
     body: formData,
+  });
+}
+
+/**
+ * Save patient information for a new MRI case before scan upload.
+ * POST /api/cases/patient-info
+ */
+export async function savePatientCaseInfo(payload) {
+  return request('/api/cases/patient-info', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+}
+
+/**
+ * Retrieve saved patient information for an authorized case.
+ * GET /api/cases/{caseId}/patient-info
+ */
+export async function getPatientCaseInfo(caseId) {
+  return request(`/api/cases/${encodeURIComponent(caseId)}/patient-info`, {
+    method: 'GET',
+  });
+}
+
+/**
+ * Update saved patient information for an authorized case.
+ * PUT /api/cases/{caseId}/patient-info
+ */
+export async function updatePatientCaseInfo(caseId, payload) {
+  return request(`/api/cases/${encodeURIComponent(caseId)}/patient-info`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+}
+
+/**
+ * Delete saved patient information for an authorized case.
+ * DELETE /api/cases/{caseId}/patient-info
+ */
+export async function deletePatientCaseInfo(caseId) {
+  return request(`/api/cases/${encodeURIComponent(caseId)}/patient-info`, {
+    method: 'DELETE',
   });
 }
 

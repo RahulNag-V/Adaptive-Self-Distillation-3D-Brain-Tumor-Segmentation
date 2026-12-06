@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "nrai-future-roadmap",
+  "title": "Neuro Resonence AI (NRAI) — Future Improvements & Integration Roadmap",
+  "organization": "Neuro Resonence AI Project Documentation",
+  "url": "https://neuro-resonence-ai.local/docs/roadmap",
+  "publication_date": "2026-12-06",
+  "last_updated": "2026-12-06",
+  "verification_status": "confirmed_project_scope",
+  "topic": "future_roadmap",
+  "structured_facts": {
+    "planned_improvements": [
+      "Full synchronization with the main Neuro Resonence AI repository (README, routes, model configs, training reports, evaluation results)",
+      "Verification and addition of approved developer biography links, skills, and project guide attributions",
+      "Continued research on Adaptive Self-Distillation for 3D brain tumor segmentation generalization",
+      "Expanded validated dataset and benchmark documentation once confirmed from training artifacts"
+    ]
+  },
+  "sections": [
+    {
+      "section_id": "roadmap-overview",
+      "title": "Future Improvements & Main Application Synchronization",
+      "verification_status": "confirmed_project_scope",
+      "content": "Planned future improvements for Neuro Resonence AI (NRAI) include full synchronization with the main Neuro Resonence AI codebase during integration—incorporating verified README files, application routes, model configurations, training reports, and evaluation metrics—as well as adding further developer-approved biography details and continuing research into Adaptive Self-Distillation for 3D brain tumor segmentation."
+    }
+  ]
+}

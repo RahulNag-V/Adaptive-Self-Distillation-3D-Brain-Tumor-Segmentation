@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "nrai-research-benchmarks",
+  "title": "Neuro Resonence AI (NRAI) — Research Benchmarks & Model Performance",
+  "organization": "Neuro Resonence AI Project Documentation",
+  "url": "https://neuro-resonence-ai.local/docs/research-benchmarks",
+  "publication_date": "2026-12-06",
+  "last_updated": "2026-12-06",
+  "verification_status": "verified_main_app_sync",
+  "topic": "research_benchmarks",
+  "structured_facts": {
+    "metrics_tracked": [
+      "Dice Similarity Coefficient (DSC) for WT, TC, ET",
+      "95th Percentile Hausdorff Distance (HD95)"
+    ],
+    "verified_numeric_benchmarks_available": true,
+    "evaluation_protocol": "Single Authoritative Protocol: 10 validation subjects, sliding window inference (96^3, overlap 0.25)",
+    "models": {
+      "Baseline UNETR": {"wt_dice": 0.7525, "tc_dice": 0.6520, "et_dice": 0.6615, "mean_dice": 0.6887, "mean_hd95": 83.2071},
+      "Online Tokenizer": {"wt_dice": 0.5324, "tc_dice": 0.7022, "et_dice": 0.7454, "mean_dice": 0.6600, "mean_hd95": 77.4759},
+      "Dense Predictor": {"wt_dice": 0.4815, "tc_dice": 0.6714, "et_dice": 0.6706, "mean_dice": 0.6078, "mean_hd95": 81.6347},
+      "Full MOD": {"wt_dice": 0.6180, "tc_dice": 0.5866, "et_dice": 0.5309, "mean_dice": 0.5785, "mean_hd95": 83.3490},
+      "Adaptive MOD": {"wt_dice": 0.5139, "tc_dice": 0.6690, "et_dice": 0.6808, "mean_dice": 0.6213, "mean_hd95": 80.4479}
+    }
+  },
+  "sections": [
+    {
+      "section_id": "benchmarks-status",
+      "title": "Verified Performance & Benchmark Status",
+      "verification_status": "verified_main_app_sync",
+      "content": "Neuro Resonence AI evaluates 3D brain tumor segmentation using Dice Similarity Coefficient (DSC) and 95th Percentile Hausdorff Distance (HD95) across Whole Tumor (WT), Tumor Core (TC), and Enhancing Tumor (ET) regions. Under the Single Authoritative Protocol (10 validation subjects, sliding window inference 96^3, overlap 0.25): Baseline UNETR achieved Mean Dice 0.6887 (WT 0.7525, TC 0.6520, ET 0.6615; Mean HD95 83.2071), Online Tokenizer achieved Mean Dice 0.6600 (ET 0.7454; Mean HD95 77.4759), Dense Predictor achieved Mean Dice 0.6078 (Mean HD95 81.6347), Full MOD achieved Mean Dice 0.5785 (Mean HD95 83.3490), and Adaptive MOD achieved Mean Dice 0.6213 (WT 0.5139, TC 0.6690, ET 0.6808; Mean HD95 80.4479)."
+    }
+  ]
+}

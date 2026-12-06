@@ -1,0 +1,136 @@
+[
+  {
+    "topic_id": "plane_axial",
+    "topic_name": "Axial Plane",
+    "category": "anatomical_planes",
+    "alternative_names": ["axial view", "transverse plane", "horizontal plane", "axial slice"],
+    "abbreviations": ["AX"],
+    "question_variations": ["what is axial", "define axial", "axial view means", "explain axial mri", "axial plane"],
+    "concise_answer": "An axial (transverse) view is an anatomical imaging plane that divides the brain or body into superior (top) and inferior (bottom) portions.",
+    "standard_explanation": "An axial view slices horizontally through the brain from top to bottom. It is the primary orientation used in brain MRI to inspect symmetry between the left and right hemispheres, ventricles, and deep structures.",
+    "technical_explanation": "The axial plane corresponds to the XY plane in standard RAS neurological coordinates, orthogonal to the superior-inferior (Z) axis, dividing the brain into superior (+S) and inferior (-I) sections.",
+    "related_topics": ["plane_coronal", "plane_sagittal", "mri_multiplanar_reconstruction"],
+    "medical_limitations": "Anatomical viewing planes describe slice orientation only and do not establish a clinical diagnosis.",
+    "verified_sources": [
+      {"name": "RadiologyInfo (RSNA/ACR)", "url": "https://www.radiologyinfo.org/"},
+      {"name": "NCI Dictionary of Cancer Terms", "url": "https://www.cancer.gov/publications/dictionaries/cancer-terms"}
+    ],
+    "translations": {
+      "en": "An axial (transverse) view is an anatomical imaging plane that divides the brain into superior (top) and inferior (bottom) portions.",
+      "kn": "ಆಕ್ಸಿಯಲ್ (Axial / ಅಡ್ಡ) ವೀಕ್ಷಣೆಯು ಮೆದುಳನ್ನು ಮೇಲ್ಭಾಗ (superior) ಮತ್ತು ಕೆಳಭಾಗ (inferior) ಎಂದು ವಿಭಜಿಸುವ ಅಂಗರಚನಾ ಚಿತ್ರಣ ತಲವಾಗಿದೆ.",
+      "ta": "ஆக்சியல் (Axial / குறுக்கு) தளம் என்பது மூளையை மேல் பகுதி (superior) மற்றும் கீழ் பகுதி (inferior) எனப் பிரிக்கும் உடற்கூறியல் படமெடுப்பு தளமாகும்.",
+      "te": "యాక్సియల్ (Axial / అడ్డు) విభాగం అనేది మెదడును పై భాగం (superior) మరియు క్రింది భాగం (inferior) గా విభజించే శరీర నిర్మాణ చిత్రీకరణ తలం."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "plane_coronal",
+    "topic_name": "Coronal Plane",
+    "category": "anatomical_planes",
+    "alternative_names": ["coronal view", "frontal plane", "coronal slice", "coronel view"],
+    "abbreviations": ["COR"],
+    "question_variations": ["what is coronal", "define coronal", "coronal meaning", "coronal view means", "explain coronal mri", "coronel view"],
+    "concise_answer": "A coronal view is an anatomical imaging plane that divides the brain or body into anterior (front) and posterior (back) portions.",
+    "standard_explanation": "A coronal view slices vertically from ear to ear, dividing the brain into front and back sections. Clinicians use it to evaluate vertical extent, left-right symmetry, temporal lobes, and brainstem alignment.",
+    "technical_explanation": "The coronal plane corresponds to the XZ plane in standard RAS coordinates, orthogonal to the anterior-posterior (Y) axis, separating anterior (+A) from posterior (-P) structures.",
+    "related_topics": ["plane_axial", "plane_sagittal", "mri_multiplanar_reconstruction"],
+    "medical_limitations": "Anatomical viewing planes describe slice orientation only and do not establish a clinical diagnosis.",
+    "verified_sources": [
+      {"name": "RadiologyInfo (RSNA/ACR)", "url": "https://www.radiologyinfo.org/"},
+      {"name": "NCI Dictionary of Cancer Terms", "url": "https://www.cancer.gov/publications/dictionaries/cancer-terms"}
+    ],
+    "translations": {
+      "en": "A coronal view is an anatomical imaging plane that divides the brain into anterior (front) and posterior (back) portions.",
+      "kn": "ಕರೋನಲ್ (Coronal) ವೀಕ್ಷಣೆಯು ಮೆದುಳನ್ನು ಮುಂಭಾಗ (anterior) ಮತ್ತು ಹಿಂಭಾಗ (posterior) ಎಂದು ವಿಭಜಿಸುವ ಅಂಗರಚನಾ ಚಿತ್ರಣ ತಲವಾಗಿದೆ.",
+      "ta": "கொரோனல் (Coronal) தளம் என்பது மூளையை முன்புறம் (anterior) மற்றும் பின்புறம் (posterior) எனப் பிரிக்கும் உடற்கூறியல் படமெடுப்பு தளமாகும்.",
+      "te": "కొరోనల్ (Coronal) విభాగం అనేది మెదడును ముందు భాగం (anterior) మరియు వెనుక భాగం (posterior) గా విభజించే శరీర నిర్మాణ చిత్రీకరణ తలం."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "plane_sagittal",
+    "topic_name": "Sagittal Plane",
+    "category": "anatomical_planes",
+    "alternative_names": ["sagittal view", "sagittal slice", "lateral plane"],
+    "abbreviations": ["SAG"],
+    "question_variations": ["what is sagittal", "define sagittal", "sagittal view means", "explain sagittal mri"],
+    "concise_answer": "A sagittal view is an anatomical imaging plane that divides the brain or body into left and right portions.",
+    "standard_explanation": "A sagittal view slices vertically from front to back, separating left and right sides. It is especially useful for examining midline structures such as the corpus callosum, pituitary region, and brainstem.",
+    "technical_explanation": "The sagittal plane corresponds to the YZ plane in standard RAS coordinates, orthogonal to the left-right (X) axis, separating left (-L) and right (+R) hemispheres.",
+    "related_topics": ["plane_axial", "plane_coronal", "plane_midsagittal", "plane_parasagittal"],
+    "medical_limitations": "Anatomical viewing planes describe slice orientation only and do not establish a clinical diagnosis.",
+    "verified_sources": [
+      {"name": "RadiologyInfo (RSNA/ACR)", "url": "https://www.radiologyinfo.org/"}
+    ],
+    "translations": {
+      "en": "A sagittal view is an anatomical imaging plane that divides the brain into left and right portions.",
+      "kn": "ಸಜಿಟ್ಟಲ್ (Sagittal) ವೀಕ್ಷಣೆಯು ಮೆದುಳನ್ನು ಎಡ ಮತ್ತು ಬಲ ಭಾಗಗಳಾಗಿ ವಿಭಜಿಸುವ ಅಂಗರಚನಾ ಚಿತ್ರಣ ತಲವಾಗಿದೆ.",
+      "ta": "சஜிட்டல் (Sagittal) தளம் என்பது மூளையை இடது மற்றும் வலது பகுதிகளாகப் பிரிக்கும் உடற்கூறியல் படமெடுப்பு தளமாகும்.",
+      "te": "సాజిటల్ (Sagittal) విభాగం అనేది మెదడును ఎడమ మరియు కుడి భాగాలుగా విభజించే శరీర నిర్మాణ చిత్రీకరణ తలం."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "plane_midsagittal",
+    "topic_name": "Midsagittal Plane",
+    "category": "anatomical_planes",
+    "alternative_names": ["median plane", "midline sagittal plane"],
+    "abbreviations": [],
+    "question_variations": ["what is midsagittal plane", "define midsagittal", "median plane"],
+    "concise_answer": "The midsagittal (median) plane is the exact midline sagittal plane that divides the brain into equal left and right halves.",
+    "standard_explanation": "Passing directly down the longitudinal fissure, the midsagittal plane clearly displays midline structures including the corpus callosum, third and fourth ventricles, and brainstem.",
+    "technical_explanation": "In stereotactic and RAS coordinates, the midsagittal plane lies at X = 0 mm along the interhemispheric midline.",
+    "related_topics": ["plane_sagittal", "plane_parasagittal"],
+    "medical_limitations": "Describes anatomical geometry only.",
+    "verified_sources": [{"name": "NCI Dictionary of Cancer Terms", "url": "https://www.cancer.gov/publications/dictionaries/cancer-terms"}],
+    "translations": {
+      "en": "The midsagittal (median) plane is the exact midline sagittal plane that divides the brain into equal left and right halves.",
+      "kn": "ಮಿಡ್‌ಸಜಿಟ್ಟಲ್ (Midsagittal) ತಲವು ಮೆದುಳನ್ನು ಸಮಾನ ಎಡ ಮತ್ತು ಬಲ ಅರ್ಧಗಳಾಗಿ ವಿಭಜಿಸುವ ಮಧ್ಯರೇಖೆಯ ತಲವಾಗಿದೆ.",
+      "ta": "மிட்சஜிட்டல் (Midsagittal) தளம் என்பது மூளையைச் சமமான இடது மற்றும் வலது பகுதிகளாகப் பிரிக்கும் மையத் தளமாகும்.",
+      "te": "మిడ్‌సాజిటల్ (Midsagittal) తలం అనేది మెదడును సమాన ఎడమ మరియు కుడి భాగాలుగా విభజించే మధ్య తలం."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "plane_parasagittal",
+    "topic_name": "Parasagittal Plane",
+    "category": "anatomical_planes",
+    "alternative_names": ["parasagittal view", "off-midline sagittal"],
+    "abbreviations": [],
+    "question_variations": ["what is parasagittal plane", "define parasagittal", "explain parasagittal"],
+    "concise_answer": "A parasagittal plane is any sagittal plane parallel to the midline that divides the brain into unequal left and right portions.",
+    "standard_explanation": "Unlike the midsagittal plane at the center, parasagittal slices are offset to the left or right, allowing detailed inspection of structures within one cerebral hemisphere.",
+    "technical_explanation": "Any YZ plane at X != 0 mm parallel to the midsagittal plane.",
+    "related_topics": ["plane_sagittal", "plane_midsagittal"],
+    "medical_limitations": "Describes anatomical geometry only.",
+    "verified_sources": [{"name": "NCI Dictionary of Cancer Terms", "url": "https://www.cancer.gov/publications/dictionaries/cancer-terms"}],
+    "translations": {
+      "en": "A parasagittal plane is any sagittal plane parallel to the midline that divides the brain into unequal left and right portions.",
+      "kn": "ಪ್ಯಾರಾಸಜಿಟ್ಟಲ್ (Parasagittal) ತಲವು ಮಧ್ಯರೇಖೆಗೆ ಸಮಾನಾಂತರವಾಗಿದ್ದು, ಮೆದುಳನ್ನು ಅಸಮಾನ ಎಡ ಮತ್ತು ಬಲ ಭಾಗಗಳಾಗಿ ವಿಭಜಿಸುವ ತಲವಾಗಿದೆ.",
+      "ta": "பாராசஜிட்டல் (Parasagittal) தளம் என்பது மையக் கோட்டிற்கு இணையாக மூளையைச் சமமற்ற இடது மற்றும் வலது பகுதிகளாகப் பிரிக்கும் தளமாகும்.",
+      "te": "పారాసాజిటల్ (Parasagittal) తలం అనేది మధ్య రేఖకు సమాంతరంగా ఉండి మెదడును అసమాన ఎడమ మరియు కుడి భాగాలుగా విభజించే తలం."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "plane_oblique",
+    "topic_name": "Oblique Plane",
+    "category": "anatomical_planes",
+    "alternative_names": ["oblique view", "angled plane"],
+    "abbreviations": [],
+    "question_variations": ["what is oblique plane", "define oblique view", "oblique mri plane"],
+    "concise_answer": "An oblique plane is an angled imaging plane that is not parallel to the standard axial, coronal, or sagittal planes.",
+    "standard_explanation": "Radiologists occasionally prescribe oblique MRI slices to align with curved or angled anatomical structures such as the hippocampus, optic nerves, or specific cranial nerves.",
+    "technical_explanation": "An arbitrary 3D cross-sectional plane oriented at non-orthogonal angles relative to the canonical RAS axes.",
+    "related_topics": ["plane_axial", "plane_coronal", "plane_sagittal"],
+    "medical_limitations": "Describes imaging orientation only.",
+    "verified_sources": [{"name": "RadiologyInfo (RSNA/ACR)", "url": "https://www.radiologyinfo.org/"}],
+    "translations": {
+      "en": "An oblique plane is an angled imaging plane that is not parallel to the standard axial, coronal, or sagittal planes.",
+      "kn": "ಒಬ್ಲಿಕ್ (Oblique) ತಲವು ಆಕ್ಸಿಯಲ್, ಕರೋನಲ್ ಅಥವಾ ಸಜಿಟ್ಟಲ್ ತಲಗಳಿಗೆ ಸಮಾನಾಂತರವಾಗಿಲ್ಲದ ಓರೆಯಾದ ಚಿತ್ರಣ ತಲವಾಗಿದೆ.",
+      "ta": "சாய்வுத் தளம் (Oblique plane) என்பது ஆக்சியல், கொரோனல் அல்லது சஜிட்டல் தளங்களுக்கு இணையாக இல்லாத சாய்வான படமெடுப்பு தளமாகும்.",
+      "te": "ఒబ్లిక్ (Oblique) తలం అనేది యాక్సియల్, కొరోనల్ లేదా సాజిటల్ తలాలకు సమాంతరంగా లేని కోణీయ చిత్రీకరణ తలం."
+    },
+    "last_verified": "2026-12-06"
+  }
+]

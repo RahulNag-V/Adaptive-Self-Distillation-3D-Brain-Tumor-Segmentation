@@ -1,0 +1,62 @@
+[
+  {
+    "source_id": "ninds-brain-basics",
+    "title": "Brain Basics: Know Your Brain",
+    "organization": "National Institute of Neurological Disorders and Stroke (NINDS / NIH)",
+    "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain",
+    "publication_date": "2024-07-01",
+    "license": "Public Domain (U.S. Government / NIH)",
+    "topic": "brain_anatomy",
+    "content": "The human brain is divided into major regions with specialized functions. The cerebrum is the largest part and consists of two hemispheres, each divided into four lobes. The frontal lobe is responsible for executive functions, planning, decision-making, problem-solving, voluntary movement (motor cortex), and expressive speech (Broca's area, typically in the left hemisphere). The parietal lobe processes sensory information such as touch, temperature, pain, and spatial awareness. The temporal lobe processes auditory information, memory formation (including the hippocampus), and language comprehension (Wernicke's area). The occipital lobe at the back of the brain is primarily responsible for visual processing. Beneath the cerebrum lies the cerebellum, which coordinates balance, posture, and fine motor control. The brainstem (midbrain, pons, medulla) connects the brain to the spinal cord and regulates vital involuntary functions such as breathing, heart rate, and blood pressure."
+  },
+  {
+    "source_id": "nci-brain-tumors-overview",
+    "title": "Adult Central Nervous System Tumors Treatment (PDQ) - Patient Version",
+    "organization": "National Cancer Institute (NCI / NIH)",
+    "url": "https://www.cancer.gov/types/brain/patient/adult-brain-treatment-pdq",
+    "publication_date": "2025-01-15",
+    "license": "Public Domain (U.S. Government / NCI)",
+    "topic": "brain_tumors",
+    "content": "A brain tumor is an abnormal growth of cells inside the skull. Primary brain tumors originate in the brain tissue or nearby structures, whereas metastatic (secondary) brain tumors spread from cancers elsewhere in the body. Gliomas are primary tumors arising from glial cells, which support and protect neurons; astrocytomas, oligodendrogliomas, and glioblastomas are types of gliomas. Meningiomas arise from the meninges, the protective membranes surrounding the brain and spinal cord, and are often extra-axial (outside the brain parenchyma). Symptoms depend heavily on tumor size, growth rate, and anatomical location, and may include headaches, seizures, focal weakness, vision changes, or cognitive and speech difficulties. Definitive diagnosis and tumor grading require evaluation by qualified specialists, typically integrating neuroimaging with histopathological and molecular testing of tissue."
+  },
+  {
+    "source_id": "medlineplus-brain-mri",
+    "title": "Brain MRI Scan",
+    "organization": "MedlinePlus (U.S. National Library of Medicine / NIH)",
+    "url": "https://medlineplus.gov/ency/article/003791.htm",
+    "publication_date": "2024-05-01",
+    "license": "Public Domain (U.S. Government / NLM)",
+    "topic": "mri_technology",
+    "content": "Magnetic Resonance Imaging (MRI) uses strong magnetic fields and radio waves to produce detailed cross-sectional images of the brain without ionizing radiation. Different MRI sequences highlight distinct tissue properties. T1-weighted (T1) images show normal anatomical detail clearly, with cerebrospinal fluid appearing dark. T1-weighted contrast-enhanced (T1ce or T1+C) images use a gadolinium-based contrast agent; regions where the blood-brain barrier is disrupted appear bright (enhancing), which helps delineate active or vascularized tumor regions. T2-weighted (T2) images highlight fluid and water content as bright, making swelling (edema) and cysts easier to see. FLAIR (Fluid-Attenuated Inversion Recovery) suppresses the bright signal of normal cerebrospinal fluid on T2-like images, making periventricular and cortical edema or infiltrative lesions stand out clearly."
+  },
+  {
+    "source_id": "brats-segmentation-subregions",
+    "title": "Multimodal Brain Tumor Image Segmentation Concepts (WT, TC, ET)",
+    "organization": "NIH / Medical Imaging Research Consensus (BraTS Framework)",
+    "url": "https://www.cancerimagingarchive.net/",
+    "publication_date": "2024-03-01",
+    "license": "Educational Summary of Open Scientific Consensus",
+    "topic": "tumor_segmentation",
+    "content": "Automated brain tumor segmentation divides an MRI scan into standardized anatomical subregions to help quantify lesion extent. Whole Tumor (WT) represents the entire abnormal region visible on T2 and FLAIR sequences, including the tumor core plus surrounding peritumoral edema (swelling). Tumor Core (TC) represents the bulk of the tumor mass itself, excluding surrounding edema; it combines the necrotic/non-enhancing core and the contrast-enhancing tumor. Enhancing Tumor (ET) represents the region that absorbs gadolinium contrast on T1ce MRI, often reflecting areas of active blood-brain barrier disruption or increased vascularity. Volumetric measurements are typically reported in cubic centimeters (cm³) or milliliters (mL), where 1 cm³ equals 1 mL, and 3D bounding dimensions are reported in millimeters (mm). Segmentation quality in research benchmarks is often summarized by the Dice Similarity Coefficient (0 to 1, higher indicates greater spatial overlap with reference annotations), alongside model uncertainty scores."
+  },
+  {
+    "source_id": "who-cns-classification-concepts",
+    "title": "WHO Classification of Tumours of the Central Nervous System (Educational Overview)",
+    "organization": "World Health Organization (WHO) / IARC",
+    "url": "https://www.who.int/health-topics/cancer",
+    "publication_date": "2024-01-10",
+    "license": "Educational Reference Summary",
+    "topic": "classification_limitations",
+    "content": "The World Health Organization (WHO) CNS tumor classification integrates histology and molecular genetics (such as IDH mutation and 1p/19q codeletion status) to assign tumor types and grades from Grade 1 to Grade 4. AI-based MRI classification models, such as convolutional neural networks analyzing imaging features alone, cannot directly measure molecular markers or microscopic cellular features. Therefore, an AI model's classification label and confidence score are screening or research aids only—they do not establish malignancy, tumor grade, or prognosis, and cannot replace pathology or a physician's clinical evaluation."
+  },
+  {
+    "source_id": "nih-neuro-terminology-guide",
+    "title": "Understanding Neurological & MRI Report Terminology",
+    "organization": "National Institutes of Health (NIH)",
+    "url": "https://www.nih.gov/health-information",
+    "publication_date": "2024-09-01",
+    "license": "Public Domain (U.S. Government / NIH)",
+    "topic": "medical_terminology",
+    "content": "Common terms in brain MRI reports include: Lesion (any abnormal area of tissue), Edema (fluid accumulation or swelling around a lesion), Necrosis (non-viable or dead tissue within a tumor core), Contrast enhancement (bright appearance after gadolinium dye indicating blood-brain barrier breakdown), Mass effect (pressure exerted by a lesion on adjacent brain structures), Midline shift (displacement of brain structures across the center line), Extra-axial (located outside the brain tissue itself, such as from the meninges), and Intra-axial (located within the brain parenchyma). When reviewing an AI-assisted MRI report with a doctor, helpful questions include: What do these measurements mean in the context of my symptoms? Are additional sequences or specialist consultations recommended? How do the radiologist's findings compare with the automated summary?"
+  }
+]

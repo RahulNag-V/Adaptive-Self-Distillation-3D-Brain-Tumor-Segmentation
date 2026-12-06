@@ -1,0 +1,62 @@
+[
+  {
+    "source_id": "nrai-app-overview",
+    "title": "Neuro Resonence AI (NRAI) — Introduction, Objectives & Purpose",
+    "organization": "Neuro Resonence AI Documentation (Provisional)",
+    "url": "https://neuro-resonence-ai.local/docs/overview",
+    "publication_date": "2026-12-06",
+    "license": "Project Documentation (Requires Laptop A Verification)",
+    "topic": "app_overview",
+    "content": "Neuro Resonence AI (official abbreviation: NRAI) is an AI-powered medical imaging research and visualization application for automated 3D brain tumor segmentation, 2D pathology pattern classification, volumetric analysis, anatomical localization, and structured clinical/research report generation. Its primary objective is to assist authorized researchers and clinicians in exploring multimodal brain MRI scans interactively while keeping AI outputs clearly separated from confirmed clinical diagnoses. Who can use it: authorized authenticated users (e.g., researchers and clinicians) for patient-specific analysis, while guests can access general brain and application education."
+  },
+  {
+    "source_id": "nrai-app-upload-formats",
+    "title": "MRI Upload, Validation, Supported Sequences & File Formats",
+    "organization": "Neuro Resonence AI Documentation (Provisional)",
+    "url": "https://neuro-resonence-ai.local/docs/upload",
+    "publication_date": "2026-12-06",
+    "license": "Project Documentation (Requires Laptop A Verification)",
+    "topic": "app_upload_formats",
+    "content": "To upload an MRI scan in Neuro Resonence AI (NRAI), open the MRI upload workflow, select the multimodal brain MRI sequences (T1, T1ce contrast-enhanced, T2, and FLAIR), and wait for input validation and automated analysis to complete. Supported file formats include NIfTI (.nii and .nii.gz) volumetric scans; any additional formats such as DICOM or archive bundles require verification against Laptop A during integration. Analysis Results appear once segmentation and classification complete."
+  },
+  {
+    "source_id": "nrai-app-workspace-3d",
+    "title": "3D Workspace, Axial/Coronal/Sagittal Views, Volumetric Analysis & Anatomical Localization",
+    "organization": "Neuro Resonence AI Documentation (Provisional)",
+    "url": "https://neuro-resonence-ai.local/docs/workspace",
+    "publication_date": "2026-12-06",
+    "license": "Project Documentation (Requires Laptop A Verification)",
+    "topic": "app_workspace_localization",
+    "content": "The 3D Workspace in Neuro Resonence AI allows users to interactively visualize and explore segmented brain and tumor regions in three dimensions, alongside orthogonal 2D slice views (axial, coronal, and sagittal views). Volumetric Analysis quantifies Whole Tumor (WT), Tumor Core (TC), and Enhancing Tumor (ET) volumes in cm³ and bounding dimensions in mm. Anatomical Localization maps segmented tumor masks onto brain lobes and structures to identify affected regions. The Neuro AI Assistant launcher is intentionally hidden on the Homepage and inside the 3D Workspace so it never obstructs 3D rendering."
+  },
+  {
+    "source_id": "nrai-app-models-lab",
+    "title": "UNETR, EfficientNet-B0, Adaptive Self-Distillation (ASD), Model Lab & Training Dynamics",
+    "organization": "Neuro Resonence AI Documentation (Provisional)",
+    "url": "https://neuro-resonence-ai.local/docs/models",
+    "publication_date": "2026-12-06",
+    "license": "Project Documentation (Requires Laptop A Verification)",
+    "topic": "app_models_lab",
+    "content": "Neuro Resonence AI uses a UNETR (U-Net Transformer) architecture for 3D brain tumor segmentation, an EfficientNet-B0 architecture for 2D pathology pattern classification, and Adaptive Self-Distillation (ASD) / Adaptive Learning in its research methodology to improve model generalization and efficiency. Segmentation benchmarks commonly use Dice Similarity Coefficient (DSC) and 95th Percentile Hausdorff Distance (HD95), with GPU/CUDA acceleration for training and inference. Model Lab and Training Dynamics provide workspace views for inspecting model behavior and training metrics; exact model performance figures and Model Lab controls are pending verification on Laptop A during integration."
+  },
+  {
+    "source_id": "nrai-app-reports-settings",
+    "title": "Clinical Reports, PDF Download/Printing, Profiles, Settings, Help & Navigation",
+    "organization": "Neuro Resonence AI Documentation (Provisional)",
+    "url": "https://neuro-resonence-ai.local/docs/reports-settings",
+    "publication_date": "2026-12-06",
+    "license": "Project Documentation (Requires Laptop A Verification)",
+    "topic": "app_reports_settings",
+    "content": "After MRI analysis completes, Neuro Resonence AI generates structured Clinical Reports with options for PDF downloading and printing (exact export controls pending verification on Laptop A). Application navigation connects the Homepage, MRI Upload, 3D Workspace, Analysis Results, Model Lab, Clinical Reports, Doctor & Hospital Profile, Workstation Settings, and Help and FAQ pages. Neuro AI Assistant integrates across supported pages as a read-only educational and report-explanation companion using Retrieval-Augmented Generation (RAG)."
+  },
+  {
+    "source_id": "nrai-app-auth-privacy",
+    "title": "Authentication, Account Security, Privacy & Limitations",
+    "organization": "Neuro Resonence AI Documentation (Provisional)",
+    "url": "https://neuro-resonence-ai.local/docs/privacy",
+    "publication_date": "2026-12-06",
+    "license": "Project Documentation (Requires Laptop A Verification)",
+    "topic": "app_auth_privacy",
+    "content": "Neuro Resonence AI uses Clerk authentication and server-side JWT verification for account security and case-level access control. Neuro AI Assistant enforces strict report availability (blocking patient-specific answers when no completed authorized report exists), PII allowlist filtering before cloud AI calls, temporary session memory that clears on case switch or sign-out, and local-only default processing for real patient reports. Verified model accuracy statistics and clinical limitations must be confirmed against Laptop A during integration; AI outputs are research aids and never replace specialist medical diagnosis."
+  }
+]

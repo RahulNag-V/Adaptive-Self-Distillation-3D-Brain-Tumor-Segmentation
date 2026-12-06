@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "nrai-research-methodology",
+  "title": "Neuro Resonence AI (NRAI) — Research Methodology",
+  "organization": "Neuro Resonence AI Project Documentation",
+  "url": "https://neuro-resonence-ai.local/docs/research-methodology",
+  "publication_date": "2026-12-06",
+  "last_updated": "2026-12-06",
+  "verification_status": "partially_verified_pending_main_app_sync",
+  "topic": "research_methodology",
+  "structured_facts": {
+    "research_title": "Adaptive Self-Distillation for 3D Brain Tumor Segmentation",
+    "core_segmentation_model": "UNETR (U-Net Transformer)",
+    "core_classification_model": "EfficientNet-B0",
+    "distillation_method": "Adaptive Self-Distillation (ASD)",
+    "evaluation_metrics": [
+      "Dice Similarity Coefficient (DSC)",
+      "95th Percentile Hausdorff Distance (HD95)"
+    ],
+    "dataset_and_training_stages_status": "Exact dataset split counts, training epochs, and stage hyperparameters await verification against the main Neuro Resonence AI repository during integration."
+  },
+  "sections": [
+    {
+      "section_id": "research-objectives-method",
+      "title": "Research Objectives & Adaptive Self-Distillation Methodology",
+      "verification_status": "partially_verified_pending_main_app_sync",
+      "content": "The research behind Neuro Resonence AI focuses on 'Adaptive Self-Distillation for 3D Brain Tumor Segmentation'. It investigates how Adaptive Self-Distillation (ASD) can transfer knowledge within a 3D UNETR segmentation framework across training stages to improve segmentation quality and generalization on multimodal brain MRI (T1, T1ce, T2, FLAIR), alongside EfficientNet-B0 for 2D pathology classification."
+    },
+    {
+      "section_id": "research-metrics-dataset",
+      "title": "Evaluation Metrics & Dataset Information",
+      "verification_status": "pending_main_app_sync",
+      "content": "Segmentation quality is evaluated using standard neuroimaging metrics: Dice Similarity Coefficient (DSC) for spatial overlap of Whole Tumor (WT), Tumor Core (TC), and Enhancing Tumor (ET), and 95th Percentile Hausdorff Distance (HD95) for boundary accuracy. Exact dataset composition, preprocessing parameters, and training stage schedules will be synchronized from the main Neuro Resonence AI codebase during integration."
+    }
+  ]
+}

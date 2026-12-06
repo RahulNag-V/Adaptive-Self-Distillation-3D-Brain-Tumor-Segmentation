@@ -1,0 +1,107 @@
+[
+  {
+    "topic_id": "ai_fundamentals",
+    "topic_name": "Artificial Intelligence, Machine Learning & Deep Learning",
+    "category": "medical_ai",
+    "alternative_names": ["artificial intelligence", "machine learning", "deep learning", "neural networks", "cnn", "convolutional neural network", "transformers"],
+    "abbreviations": ["AI", "ML", "DL", "CNN"],
+    "question_variations": ["what is artificial intelligence", "what is machine learning", "what is deep learning", "what is a cnn", "what are transformers"],
+    "concise_answer": "Artificial Intelligence (AI) enables computers to perform tasks requiring human-like pattern recognition. Machine Learning (ML) learns patterns from data, and Deep Learning (DL) uses multi-layer neural networks—such as CNNs and Vision Transformers—for medical image segmentation and classification.",
+    "standard_explanation": "Convolutional Neural Networks (CNNs) extract local spatial features like edges and textures, while Transformers use self-attention to model long-range 3D context across the whole brain volume.",
+    "technical_explanation": "Deep learning architectures optimize parameterized weights via backpropagation on labeled datasets; hybrid CNN-Transformer models (e.g., UNETR) combine global multi-head self-attention with U-shaped multi-scale skip connections.",
+    "related_topics": ["ai_unetr", "ai_asd", "ai_efficientnet"],
+    "medical_limitations": "AI models are decision-support and research tools, not autonomous clinical diagnosticians.",
+    "verified_sources": [{"name": "NIH / NCI AI in Medical Imaging", "url": "https://www.cancer.gov/"}],
+    "translations": {
+      "en": "AI enables computers to recognize complex patterns; Machine Learning learns from data, and Deep Learning uses multi-layer neural networks (CNNs and Transformers) for medical image analysis.",
+      "kn": "ಕೃತಕ ಬುದ್ಧಿಮತ್ತೆ (AI), ಮೆಷಿನ್ ಲರ್ನಿಂಗ್ (ML) ಮತ್ತು ಡೀಪ್ ಲರ್ನಿಂಗ್ (DL) ವೈದ್ಯಕೀಯ ಚಿತ್ರಗಳನ್ನು ವಿಶ್ಲೇಷಿಸಲು ನರ ಜಾಲಗಳನ್ನು (neural networks) ಬಳಸುತ್ತವೆ.",
+      "ta": "செயற்கை நுண்ணறிவு (AI), இயந்திரக் கற்றல் (ML) மற்றும் ஆழ்கற்றல் (DL) ஆகியவை மருத்துவப் படங்களைப் பகுப்பாய்வு செய்ய நரம்பியல் வலையமைப்புகளைப் பயன்படுத்துகின்றன.",
+      "te": "ఆర్టిఫిషియల్ ఇంటెలిజెన్స్ (AI), మెషిన్ లెర్నింగ్ (ML) మరియు డీప్ లెర్నింగ్ (DL) వైద్య చిత్రాలను విశ్లేషించడానికి న్యూరల్ నెట్‌వర్క్‌లను ఉపయోగిస్తాయి."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "ai_unetr",
+    "topic_name": "UNETR, U-Net, Swin UNETR & nnU-Net",
+    "category": "medical_ai",
+    "alternative_names": ["unetr", "u-net", "unet", "swin unetr", "nnunet", "nnu-net"],
+    "abbreviations": ["UNETR", "U-Net", "nnU-Net"],
+    "question_variations": ["what is unetr", "define unetr", "what is u-net", "what is swin unetr", "what is nnu-net"],
+    "concise_answer": "UNETR (U-Net Transformers) is a 3D medical image segmentation architecture that replaces the traditional CNN encoder with a Vision Transformer (ViT) to capture global 3D brain context, connected via skip connections to a U-Net decoder.",
+    "standard_explanation": "U-Net introduced symmetric encoder-decoder skip connections for biomedical segmentation; nnU-Net automates U-Net configuration; Swin UNETR uses hierarchical shifted-window Transformers; and Neuro Resonence AI uses Stage 3 Adaptive Self-Distillation UNETR on 96×96×96 patches.",
+    "technical_explanation": "UNETR projects 3D input patches (4×96×96×96 for FLAIR/T1/T1ce/T2) into sequence tokens, extracts multi-scale Transformer representations, and upsamples through convolutional decoder stages to predict 4 classes (BG, NCR, ED, ET).",
+    "related_topics": ["ai_asd", "ai_fundamentals", "metric_dice"],
+    "medical_limitations": "Architecture choice does not guarantee clinical accuracy on out-of-distribution scans.",
+    "verified_sources": [{"name": "UNETR (Hatamizadeh et al., WACV 2022)", "url": "https://arxiv.org/abs/2103.10504"}],
+    "translations": {
+      "en": "UNETR (U-Net Transformers) is a 3D medical segmentation architecture combining a Vision Transformer encoder for global 3D context with a U-Net decoder.",
+      "kn": "UNETR (U-Net Transformers) ಎಂಬುದು 3D ವೈದ್ಯಕೀಯ ಚಿತ್ರಣ ವಿಭಜನೆಗಾಗಿ (segmentation) Vision Transformer ಎನ್‌ಕೋಡರ್ ಮತ್ತು U-Net ಡಿಕೋಡರ್ ಅನ್ನು ಸಂಯೋಜಿಸುವ ಆಳವಾದ ಕಲಿಕೆಯ ಮಾದರಿಯಾಗಿದೆ.",
+      "ta": "UNETR (U-Net Transformers) என்பது 3D மருத்துவப் படப் பிரிப்பிற்காக Vision Transformer மற்றும் U-Net டிகோடரை இணைக்கும் ஆழ்கற்றல் கட்டமைப்பாகும்.",
+      "te": "UNETR (U-Net Transformers) అనేది 3D వైద్య చిత్రాల విభజన కోసం Vision Transformer ఎన్‌కోడర్ మరియు U-Net డీకోడర్‌ను కలిపే డీప్ లెర్నింగ్ ఆర్కిテク్చర్."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "ai_asd",
+    "topic_name": "Adaptive Self-Distillation (Knowledge Distillation, Teacher & Student Models)",
+    "category": "medical_ai",
+    "alternative_names": ["adaptive self-distillation", "knowledge distillation", "teacher model", "student model", "self-distillation"],
+    "abbreviations": ["ASD"],
+    "question_variations": ["what is adaptive self-distillation", "what is knowledge distillation", "what are teacher and student models"],
+    "concise_answer": "Adaptive Self-Distillation (ASD) is a training strategy where a model transfers soft probability knowledge from earlier or deeper teacher representations to a student network dynamically, improving boundary generalization and calibration.",
+    "standard_explanation": "In knowledge distillation, a teacher model guides a student model using softened probability distributions. In Adaptive Self-Distillation, the network distills knowledge across its own training stages or multi-scale branches without needing a separate larger external teacher.",
+    "technical_explanation": "Combines supervised segmentation loss (Dice + Cross-Entropy) with adaptive KL-divergence / feature distillation weights between teacher and student logits across training epochs.",
+    "related_topics": ["ai_unetr", "ai_inference"],
+    "medical_limitations": "Training methodology improves benchmark generalization but still requires clinical verification.",
+    "verified_sources": [{"name": "Neuro Resonence AI Technical Documentation", "url": "https://arxiv.org/"}],
+    "translations": {
+      "en": "Adaptive Self-Distillation (ASD) transfers soft probability knowledge from teacher to student representations during training to improve segmentation accuracy and boundary calibration.",
+      "kn": "Adaptive Self-Distillation (ASD) ತರಬೇತಿಯ ಸಮಯದಲ್ಲಿ ಶಿಕ್ಷಕ-ವಿದ್ಯಾರ್ಥಿ (teacher-student) ಜ್ಞಾನ ವರ್ಗಾವಣೆಯ ಮೂಲಕ ಗಡ್ಡೆಯ ಗಡಿ ನಿಖರತೆಯನ್ನು ಸುಧಾರಿಸುತ್ತದೆ.",
+      "ta": "Adaptive Self-Distillation (ASD) பயிற்சியின் போது ஆசிரியர்-மாணவர் அறிவுப் பரிமாற்றம் மூலம் பிரிப்பு துல்லியத்தை மேம்படுத்துகிறது.",
+      "te": "Adaptive Self-Distillation (ASD) శిక్షణ సమయంలో టీచర్-స్టూడెంట్ నాలెడ్జ్ బదిలీ ద్వారా సెగ్మెంటేషన్ ఖచ్చితత్వాన్ని మెరుగుపరుస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "ai_efficientnet",
+    "topic_name": "EfficientNet-B0 & Medical Image Classification",
+    "category": "medical_ai",
+    "alternative_names": ["efficientnet", "efficientnet-b0", "image classification", "transfer learning"],
+    "abbreviations": [],
+    "question_variations": ["what is efficientnet-b0", "what is medical image classification", "what is transfer learning"],
+    "concise_answer": "EfficientNet-B0 is a lightweight Convolutional Neural Network that uses compound scaling of depth, width, and resolution for fast image classification, often initialized via transfer learning.",
+    "standard_explanation": "While segmentation outlines where a tumor is in 3D, image classification assigns a category label (such as tumor subtype screening). Transfer learning reuses pretrained visual features to speed up training on medical datasets.",
+    "technical_explanation": "Built on mobile inverted bottleneck (MBConv) blocks with squeeze-and-excitation attention, balancing high classification accuracy with low parameter count.",
+    "related_topics": ["ai_unetr", "class_who_grading"],
+    "medical_limitations": "AI classification outputs are screening aids and do not constitute a confirmed clinical diagnosis.",
+    "verified_sources": [{"name": "EfficientNet (Tan & Le, ICML 2019)", "url": "https://arxiv.org/abs/1905.11946"}],
+    "translations": {
+      "en": "EfficientNet-B0 is a compact Convolutional Neural Network designed for fast, parameter-efficient image classification using compound scaling and transfer learning.",
+      "kn": "EfficientNet-B0 ವೇಗವಾದ ವೈದ್ಯಕೀಯ ಚಿತ್ರ ವರ್ಗೀಕರಣಕ್ಕಾಗಿ ವಿನ್ಯಾಸಗೊಳಿಸಲಾದ ಹಗುರವಾದ Convolutional Neural Network (CNN) ಮಾದರಿಯಾಗಿದೆ.",
+      "ta": "EfficientNet-B0 என்பது வேகமான மருத்துவப் பட வகைப்பாட்டிற்காக வடிவமைக்கப்பட்ட இலகுவான CNN மாதிரியாகும்.",
+      "te": "EfficientNet-B0 అనేది వేగవంతమైన వైద్య చిత్ర వర్గీకరణ కోసం రూపొందించబడిన తేలికపాటి CNN మోడల్."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "ai_inference",
+    "topic_name": "Model Inference, Checkpoints, GPU/CUDA, Confidence & Uncertainty",
+    "category": "medical_ai",
+    "alternative_names": ["model inference", "training checkpoint", "gpu acceleration", "cuda", "model confidence", "model uncertainty"],
+    "abbreviations": ["GPU", "CUDA"],
+    "question_variations": ["what is model inference", "what is cuda", "what is a training checkpoint", "what is model uncertainty"],
+    "concise_answer": "Model inference is running a trained neural network (loaded from a verified training checkpoint) on new MRI data to generate predictions. GPU acceleration via CUDA runs thousands of tensor operations in parallel for fast 3D inference.",
+    "standard_explanation": "Model confidence reflects the predicted probability for a voxel class, while model uncertainty highlights boundary voxels where predictions are less certain and merit closer human review.",
+    "technical_explanation": "Checkpoints store learned PyTorch state_dict weights verified by SHA-256 in Neuro Resonence AI; CUDA executes sliding-window 3D tensor inference on NVIDIA GPUs.",
+    "related_topics": ["ai_unetr", "seg_mask"],
+    "medical_limitations": "High model confidence does not guarantee clinical correctness.",
+    "verified_sources": [{"name": "NVIDIA CUDA & PyTorch Documentation", "url": "https://pytorch.org/"}],
+    "translations": {
+      "en": "Model inference runs a trained checkpoint on new MRI scans—accelerated by GPU/CUDA—to produce predictions along with confidence and uncertainty estimates.",
+      "kn": "ಮಾಡೆಲ್ ಇನ್‌ಫರೆನ್ಸ್ (Model inference) ತರಬೇತಿ ಪಡೆದ ಚೆಕ್‌ಪಾಯಿಂಟ್ ಅನ್ನು GPU/CUDA ಸಹಾಯದಿಂದ ಹೊಸ MRI ಸ್ಕ್ಯಾನ್‌ಗಳ ಮೇಲೆ ಚಲಾಯಿಸಿ ಫಲಿತಾಂಶಗಳನ್ನು ನೀಡುತ್ತದೆ.",
+      "ta": "மாடல் இன்ஃபரன்ஸ் (Model inference) என்பது GPU/CUDA உதவியுடன் புதிய MRI ஸ்கேன்களில் பயிற்சி பெற்ற மாதிரியை இயக்கி கணிப்புகளை உருவாக்குவதாகும்.",
+      "te": "మోడల్ ఇన్ఫరెన్స్ (Model inference) GPU/CUDA సహాయంతో కొత్త MRI స్కాన్‌లపై శిక్షణ పొందిన మోడల్‌ను అమలు చేసి అంచనాలను అందిస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  }
+]

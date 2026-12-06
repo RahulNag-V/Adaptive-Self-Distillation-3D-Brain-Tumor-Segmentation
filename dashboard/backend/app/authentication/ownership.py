@@ -14,6 +14,7 @@ from typing import Optional
 
 from fastapi import HTTPException, status
 
+from app.authentication.config import is_research_dataset_browsing_enabled
 from app.authentication.dependencies import is_admin_user
 from app.authentication.jwt_verifier import AuthenticatedClerkUser
 from app.utils.nifti_utils import (
@@ -104,7 +105,7 @@ def verify_case_ownership(
     - Legacy sessions without ownership metadata are NEVER auto-claimed by first requester.
     """
     clean_id = sanitize_filename(patient_id)
-    if allow_brats_public and is_brats_benchmark_case(clean_id):
+    if allow_brats_public and is_research_dataset_browsing_enabled() and is_brats_benchmark_case(clean_id):
         return
 
     if allow_admin and is_admin_user(user):

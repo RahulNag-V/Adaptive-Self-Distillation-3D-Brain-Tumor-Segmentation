@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "nrai-project-identity",
+  "title": "Neuro Resonence AI (NRAI) — Official Project Identity",
+  "organization": "Neuro Resonence AI Project Documentation",
+  "url": "https://neuro-resonence-ai.local/docs/project-identity",
+  "publication_date": "2026-12-06",
+  "last_updated": "2026-12-06",
+  "verification_status": "confirmed_core_identity",
+  "topic": "project_identity",
+  "structured_facts": {
+    "application_name": "Neuro Resonence AI",
+    "official_abbreviation": "NRAI",
+    "common_aliases_and_typos": [
+      "Neuro Resonence AI",
+      "NRAI",
+      "NRIA (common typo for NRAI)",
+      "Neuro AI",
+      "Neuro Resonence"
+    ],
+    "research_title": "Adaptive Self-Distillation for 3D Brain Tumor Segmentation",
+    "application_category": "AI-powered medical imaging research and educational software",
+    "primary_capabilities": [
+      "3D brain tumor segmentation",
+      "Interactive 3D and orthogonal slice visualization",
+      "Quantitative volumetric analysis (WT, TC, ET)",
+      "Anatomical localization",
+      "2D pathology pattern classification",
+      "Understandable presentation of MRI analysis results"
+    ],
+    "developer_name": "Rahul Nag V."
+  },
+  "sections": [
+    {
+      "section_id": "identity-core",
+      "title": "Official Identity & Branding",
+      "verification_status": "confirmed_core_identity",
+      "content": "Neuro Resonence AI (official abbreviation: NRAI) is an AI-powered medical imaging research and educational software application. Its associated research title is 'Adaptive Self-Distillation for 3D Brain Tumor Segmentation'. The application assists with brain tumor segmentation, 3D visualization, quantitative volumetric analysis, anatomical localization, and understandable presentation of MRI analysis results. Common typos such as 'NRIA' refer to NRAI (Neuro Resonence AI)."
+    },
+    {
+      "section_id": "identity-intended-audience",
+      "title": "Intended Audience & Educational Role",
+      "verification_status": "confirmed_core_identity",
+      "content": "Neuro Resonence AI is designed for medical imaging researchers, clinicians, students, and authorized users exploring multimodal brain MRI scans. It serves strictly as a research, visualization, and educational aid—AI-generated outputs are not a clinical diagnosis and must be reviewed by qualified healthcare professionals."
+    }
+  ]
+}

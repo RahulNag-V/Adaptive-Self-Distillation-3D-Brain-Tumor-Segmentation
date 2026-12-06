@@ -21,9 +21,11 @@ import {
   Database,
   Crosshair
 } from 'lucide-react';
-import { uploadMRI, validateMRI, runSegmentation, loadValidationSubject, preloadSessionAnalysis } from '../api/segmentation';
+import { uploadMRI, validateMRI, runSegmentation, preloadSessionAnalysis } from '../api/segmentation';
 import { getCatalog } from '../api/adaptive';
 import { useServerStatus } from '../hooks/useServerStatus';
+import { useAuthentication } from '../authentication/AuthenticationContext';
+import PatientInformationCard from '../components/PatientInformationCard';
 import { VERIFIED_STAGE3_MODEL, isModelUnavailableError } from '../utils/verifiedModelStats';
 import sessionCache from '../utils/sessionCache';
 
@@ -98,7 +100,7 @@ const MRI_MODALITIES = [
   },
 ];
 
-export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenViewer }) {
+export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenViewer, onPatientCaseChange }) {
   // Modality Selection: 'mri' | 'ct'
   const [selectedModality, setSelectedModality] = useState('mri');
 
@@ -120,7 +122,10 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
   const [ctFile, setCtFile] = useState(null);
   const [ctSegFile, setCtSegFile] = useState(null);
 
+  const { isSignedIn, user } = useAuthentication();
+  const [patientCase, setPatientCase] = useState(null);
   const [sessionId, setSessionId] = useState(null);
+  const prevUserIdRef = useRef(user?.id || null);
 
   const {
     status: serverStatus,
@@ -264,46 +269,45 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
     setPipelineState({ stage: 'idle', message: '', error: null });
   };
 
-  // --- Preload MRI Validation Case ---
-  const handleLoadValidationCase = async () => {
-    try {
+  // Clear patient case & scan state on sign-out or account switch
+  useEffect(() => {
+    const currentUserId = user?.id || null;
+    if (!isSignedIn || (prevUserIdRef.current && prevUserIdRef.current !== currentUserId)) {
       sessionCache.clearAll();
-      setSelectedModality('mri');
-      setPipelineState({ stage: 'uploading', message: 'Preloading verified validation subject BraTS2021_01069...', error: null });
-      const upRes = await loadValidationSubject('BraTS2021_01069');
-      
-      setSessionId(upRes.session_id);
-      setMriFiles({
-        flair: { name: 'BraTS2021_01069_flair.nii.gz', size: '2.40 MB', isServerLoaded: true },
-        t1: { name: 'BraTS2021_01069_t1.nii.gz', size: '2.20 MB', isServerLoaded: true },
-        t1ce: { name: 'BraTS2021_01069_t1ce.nii.gz', size: '2.50 MB', isServerLoaded: true },
-        t2: { name: 'BraTS2021_01069_t2.nii.gz', size: '2.30 MB', isServerLoaded: true },
-        seg: { name: 'BraTS2021_01069_seg.nii.gz', size: '0.80 MB', isServerLoaded: true },
-      });
-
-      setPipelineState({ stage: 'validating', message: 'Validating BraTS2021_01069 geometry and orientation...', error: null });
-      const valRes = await validateMRI(upRes.session_id);
-      setValidationResult(valRes);
-      setPipelineState({ 
-        stage: 'idle', 
-        message: `Validation subject BraTS2021_01069 verified. Dimensions [240, 240, 155], 1.0mm isotropic resolution, Ground Truth seg attached.`, 
-        error: null 
-      });
-    } catch (err) {
-      if (isModelUnavailableError(err, err?.status)) {
-        refreshServerStatus();
-      }
-      setPipelineState({ 
-        stage: 'error', 
-        message: 'Failed to preload validation case.', 
-        error: err.message || 'Backend service unavailable',
-        errorStatus: err?.status || null,
-      });
+      setPatientCase(null);
+      setSessionId(null);
+      setValidationResult(null);
+      setMriFiles({ flair: null, t1: null, t1ce: null, t2: null, seg: null });
+      setCtFile(null);
+      setCtSegFile(null);
+      setPipelineState({ stage: 'idle', message: '', error: null });
+      onPatientCaseChange?.(null);
     }
+    prevUserIdRef.current = currentUserId;
+  }, [isSignedIn, user?.id, onPatientCaseChange]);
+
+  const handleClearPatientCase = () => {
+    sessionCache.clearAll();
+    setPatientCase(null);
+    setSessionId(null);
+    setValidationResult(null);
+    setMriFiles({ flair: null, t1: null, t1ce: null, t2: null, seg: null });
+    setCtFile(null);
+    setCtSegFile(null);
+    setPipelineState({ stage: 'idle', message: '', error: null });
+    onPatientCaseChange?.(null);
   };
 
   // --- Validate Scans ---
   const handleValidate = async () => {
+    if (!patientCase?.case_id) {
+      setPipelineState({
+        stage: 'error',
+        message: 'Patient Information required.',
+        error: 'Please complete and save Step 0 (Patient Information) before uploading MRI scans.',
+      });
+      return;
+    }
     if (selectedModality === 'mri') {
       const required = ['flair', 't1', 't1ce', 't2'];
       const missing = required.filter(k => !mriFiles[k]);
@@ -326,6 +330,7 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
       }
     }
 
+    let currentPhase = 'upload';
     try {
       let currentSessionId = sessionId;
 
@@ -352,11 +357,12 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
           };
         }
 
-        const upRes = await uploadMRI(filePayload, selectedModality);
+        const upRes = await uploadMRI(filePayload, patientCase.case_id);
         currentSessionId = upRes.session_id;
         setSessionId(currentSessionId);
       }
 
+      currentPhase = 'validate';
       setPipelineState({ 
         stage: 'validating', 
         message: `Validating 3D ${selectedModality.toUpperCase()} geometry, headers, orientation, and PHI de-identification...`, 
@@ -379,21 +385,56 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
           });
         }
       } else {
+        const missingList = valRes.missing_modalities || [];
+        const notesText = valRes.notes?.join('; ') || 'Image geometry or orientation is invalid.';
+        const errCategory = missingList.length > 0 ? 'missing_sequences' : 'invalid_geometry';
         setPipelineState({ 
           stage: 'error', 
-          message: 'Scan validation failed.', 
-          error: valRes.notes?.join('; ') || 'Image geometry or orientation is invalid.' 
+          errorCategory: errCategory,
+          message: missingList.length > 0
+            ? `Missing required MRI sequences: ${missingList.join(', ')}.`
+            : 'Scan geometry or orientation validation failed.', 
+          error: notesText,
         });
       }
     } catch (err) {
       if (isModelUnavailableError(err, err?.status)) {
         refreshServerStatus();
       }
+      const status = err?.status || null;
+      const msg = err?.message || '';
+      const lower = msg.toLowerCase();
+      let errorCategory = 'server_error';
+      let headline = 'We encountered an issue processing your scan files.';
+      if (status === 401 || status === 403 || lower.includes('authentication') || lower.includes('sign in') || lower.includes('token')) {
+        errorCategory = 'auth_error';
+        headline = 'Authentication is required to upload and validate MRI scans.';
+      } else if (status === 408 || status === 504 || lower.includes('timed out') || lower.includes('timeout')) {
+        errorCategory = 'timeout_error';
+        headline = 'The scan upload or validation request timed out.';
+      } else if (status === 503 || lower.includes('cannot connect') || lower.includes('failed to fetch')) {
+        errorCategory = 'connection_error';
+        headline = 'Unable to connect to the Neuro Resonence AI backend server.';
+      } else if (lower.includes('missing') && (lower.includes('modality') || lower.includes('sequence'))) {
+        errorCategory = 'missing_sequences';
+        headline = 'One or more required MRI sequences are missing.';
+      } else if (lower.includes('dimension') || lower.includes('shape') || lower.includes('geometry') || lower.includes('spacing') || lower.includes('affine')) {
+        errorCategory = 'invalid_geometry';
+        headline = 'Uploaded MRI sequences have incompatible 3D scan geometry.';
+      } else if (status === 400 || lower.includes('gzip') || lower.includes('nifti') || lower.includes('extension') || lower.includes('corrupt') || lower.includes('empty')) {
+        errorCategory = 'invalid_file';
+        headline = "We couldn't read one or more of your MRI scan files.";
+      } else if (currentPhase === 'upload') {
+        headline = 'MRI upload failed on the backend server.';
+      } else {
+        headline = 'Scan validation failed on the backend server.';
+      }
       setPipelineState({
         stage: 'error',
-        message: 'Validation failed.',
-        error: err.message || 'Backend API error during scan validation',
-        errorStatus: err?.status || null,
+        errorCategory,
+        message: headline,
+        error: msg || 'Backend API error during scan processing.',
+        errorStatus: status,
       });
     }
   };
@@ -514,17 +555,19 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
             Ingest volumetric MRI or CT scans, verify spatial geometry and PHI de-identification, and verify AI model compatibility.
           </p>
         </div>
-
-        {/* Load Demo Scan Helper */}
-        <button
-          onClick={handleLoadValidationCase}
-          disabled={isRunning}
-          className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/15 hover:bg-[rgba(226,247,242,0.70)] border border-[#111111] text-xs font-mono font-bold text-[#111111] transition-all duration-250 disabled:opacity-50 shadow-[0_4px_12px_rgba(0,0,0,0.10)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] cursor-pointer"
-        >
-          <Database className="w-3.5 h-3.5 text-[#111111]" />
-          <span>Load Validation Subject: BraTS2021_01069</span>
-        </button>
       </div>
+
+      {/* STEP 0: PATIENT INFORMATION (REQUIRED BEFORE MRI UPLOAD) */}
+      <PatientInformationCard
+        isSignedIn={isSignedIn}
+        patientCase={patientCase}
+        onPatientCaseSaved={(saved) => {
+          setPatientCase(saved);
+          onPatientCaseChange?.(saved?.case_id || null);
+        }}
+        onClearPatientCase={handleClearPatientCase}
+        disabled={isRunning}
+      />
 
       {/* MODALITY & TASK SELECTOR TABS */}
       <div className="card-transparent rounded-xl p-5 space-y-4">
@@ -657,7 +700,16 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
       </div>
 
       {/* SCAN UPLOAD WORKSPACE */}
-      {selectedModality === 'mri' ? (
+      {!patientCase?.case_id ? (
+        <div className="card-transparent rounded-xl p-6 text-center space-y-2 border border-dashed border-[#103B5C]/35">
+          <p className="text-sm font-bold text-[#103B5C]">
+            Step 1: Scan Upload Locked Until Patient Information Is Saved
+          </p>
+          <p className="text-xs text-[#475569]">
+            Complete and save Step 0 (Patient Information) above to unlock multimodal MRI / CT scan upload.
+          </p>
+        </div>
+      ) : selectedModality === 'mri' ? (
         /* 4-SEQUENCE MRI UPLOAD CARDS */
         <div className="space-y-3">
           <div className="flex items-center justify-between">
@@ -1048,18 +1100,42 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
               <div className="flex-1 space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-xs uppercase tracking-wider font-mono text-red-900 bg-red-200/70 px-2 py-0.5 rounded border border-red-300">
-                    {isModelDownError ? 'Model Unavailable' : 'Upload Error'}
+                    {isModelDownError
+                      ? 'Model Unavailable'
+                      : pipelineState.errorCategory === 'auth_error'
+                        ? 'Authentication Required'
+                        : pipelineState.errorCategory === 'connection_error'
+                          ? 'Connection Error'
+                          : pipelineState.errorCategory === 'timeout_error'
+                            ? 'Request Timeout'
+                            : pipelineState.errorCategory === 'missing_sequences'
+                              ? 'Missing Sequences'
+                              : pipelineState.errorCategory === 'invalid_geometry'
+                                ? 'Geometry Mismatch'
+                                : pipelineState.errorCategory === 'invalid_file'
+                                  ? 'Invalid MRI File'
+                                  : 'Upload Error'}
                   </span>
                   <span className="text-[11px] font-mono text-red-800 font-bold">
-                    {isModelDownError ? 'Storage / Integrity Check Required' : 'Scan Validation Failed'}
+                    {isModelDownError
+                      ? 'Storage / Integrity Check Required'
+                      : pipelineState.errorCategory === 'auth_error'
+                        ? 'Sign In Required'
+                        : pipelineState.errorCategory === 'connection_error'
+                          ? 'Backend Unreachable'
+                          : pipelineState.errorCategory === 'timeout_error'
+                            ? 'Server Timeout'
+                            : pipelineState.errorCategory === 'missing_sequences'
+                              ? 'Incomplete MRI Sequences'
+                              : pipelineState.errorCategory === 'invalid_geometry'
+                                ? 'Scan Geometry Check Failed'
+                                : 'Scan Validation Failed'}
                   </span>
                 </div>
                 <h3 className="text-sm font-bold text-red-950">
                   {isModelDownError
                     ? 'The verified Stage 3 AI model is currently unavailable.'
-                    : pipelineState.error?.includes('gzip') || pipelineState.error?.includes('NIFTI') || pipelineState.message?.includes('validation')
-                      ? "We couldn’t read one or more of your MRI scan files."
-                      : pipelineState.message || "We encountered an issue processing your scan files."}
+                    : pipelineState.message || "We encountered an issue processing your scan files."}
                 </h3>
               </div>
             </div>
@@ -1072,7 +1148,7 @@ export default function UploadPage({ onNavigate, onSegmentationComplete, onOpenV
                   ? (pipelineState.error || readyData?.error || `The Stage 3 checkpoint (${VERIFIED_STAGE3_MODEL.checkpointFilename}) could not be loaded or failed SHA-256 verification on drive N:.`)
                   : pipelineState.error?.includes('gzip') || pipelineState.error?.includes('NIFTI')
                     ? "The uploaded file is not a valid .nii.gz MRI file, or it may be incorrectly compressed, renamed, or damaged."
-                    : pipelineState.message || "The uploaded scan files failed pre-flight geometry checks or format requirements."}
+                    : pipelineState.error || pipelineState.message || "The uploaded scan files failed pre-flight geometry checks or format requirements."}
               </p>
 
               {/* Step-by-step guidance card */}

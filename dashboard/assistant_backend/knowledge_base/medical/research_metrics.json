@@ -1,0 +1,86 @@
+[
+  {
+    "topic_id": "metric_dice",
+    "topic_name": "Dice Similarity Coefficient (Dice Score)",
+    "category": "research_metrics",
+    "alternative_names": ["dice", "dice score", "dice similarity coefficient", "dsc", "f1 score"],
+    "abbreviations": ["DSC", "Dice"],
+    "question_variations": ["what is dice score", "what is dice", "define dice similarity coefficient", "what is f1 score"],
+    "concise_answer": "The Dice Similarity Coefficient (Dice score) measures the spatial overlap between a predicted segmentation mask and the ground truth mask, ranging from 0 (no overlap) to 1 (perfect overlap).",
+    "standard_explanation": "Mathematically, Dice = 2 × |A ∩ B| / (|A| + |B|). It is equivalent to the voxel-wise F1 score and is the primary accuracy metric in brain tumor segmentation benchmarks like BraTS.",
+    "technical_explanation": "Dice = 2TP / (2TP + FP + FN). Higher Dice indicates stronger volumetric agreement between predicted and reference masks across WT, TC, and ET.",
+    "related_topics": ["metric_hd95", "metric_precision_recall", "metric_brats"],
+    "medical_limitations": "Cohort-level benchmark Dice scores do not guarantee exact overlap on an individual clinical scan.",
+    "verified_sources": [{"name": "BraTS Challenge Evaluation Metrics", "url": "https://www.med.upenn.edu/cbica/brats2021/"}],
+    "translations": {
+      "en": "The Dice Similarity Coefficient (Dice score) measures overlap between two segmentation masks on a scale from 0 (no overlap) to 1 (exact match).",
+      "kn": "ಡೈಸ್ ಸ್ಕೋರ್ (Dice Similarity Coefficient) ಊಹಿಸಿದ ಮಾಸ್ಕ್ ಮತ್ತು ಮೂಲ ಸತ್ಯ (ground truth) ಮಾಸ್ಕ್ ನಡುವಿನ ಅತಿಕ್ರಮಣವನ್ನು 0 ರಿಂದ 1 ರವರೆಗೆ ಅಳೆಯುತ್ತದೆ.",
+      "ta": "டைஸ் மதிப்பெண் (Dice Similarity Coefficient) கணிக்கப்பட்ட மாஸ்க் மற்றும் உண்மையான மாஸ்க் ஆகியவற்றுக்கு இடையிலான பொருத்தத்தை 0 முதல் 1 வரை அளவிடுகிறது.",
+      "te": "డైస్ స్కోర్ (Dice Similarity Coefficient) అంచనా వేసిన మాస్క్ మరియు గ్రౌండ్ ట్రూత్ మాస్క్ మధ్య సరిపోలికను 0 నుండి 1 వరకు కొలుస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "metric_hd95",
+    "topic_name": "HD95 (95th Percentile Hausdorff Distance)",
+    "category": "research_metrics",
+    "alternative_names": ["hd95", "hausdorff distance", "95th percentile hausdorff distance"],
+    "abbreviations": ["HD95"],
+    "question_variations": ["what is hd95", "define hd95", "what is hausdorff distance"],
+    "concise_answer": "HD95 (95th Percentile Hausdorff Distance) measures the surface boundary distance in millimeters between a predicted segmentation and the ground truth, ignoring the top 5% most extreme outlier points.",
+    "standard_explanation": "While Dice measures overall volume overlap, HD95 evaluates how close the predicted tumor edge is to the true boundary. Lower HD95 values (closer to 0 mm) indicate sharper boundary accuracy.",
+    "technical_explanation": "Computed as the 95th percentile of directed surface-to-surface Euclidean distances between predicted and reference mask contours in mm.",
+    "related_topics": ["metric_dice", "metric_brats"],
+    "medical_limitations": "Research benchmark metric only; not a standalone clinical quality guarantee.",
+    "verified_sources": [{"name": "BraTS Challenge Evaluation Metrics", "url": "https://www.med.upenn.edu/cbica/brats2021/"}],
+    "translations": {
+      "en": "HD95 (95th Percentile Hausdorff Distance) measures the boundary error in millimeters between predicted and ground-truth tumor surfaces; lower values mean closer boundary alignment.",
+      "kn": "HD95 (95th Percentile Hausdorff Distance) ಊಹಿಸಿದ ಮತ್ತು ನಿಜವಾದ ಗಡ್ಡೆಯ ಗಡಿಗಳ ನಡುವಿನ ಅಂತರವನ್ನು ಮಿಲಿಮೀಟರ್‌ಗಳಲ್ಲಿ ಅಳೆಯುತ್ತದೆ; ಕಡಿಮೆ ಮೌಲ್ಯವು ಉತ್ತಮ ಗಡಿ ನಿಖರತೆಯನ್ನು ಸೂಚಿಸುತ್ತದೆ.",
+      "ta": "HD95 என்பது கணிக்கப்பட்ட மற்றும் உண்மையான கட்டி எல்லைகளுக்கு இடையிலான தூரத்தை மில்லிமீட்டரில் அளவிடுகிறது; குறைந்த மதிப்பு சிறந்த துல்லியத்தைக் குறிக்கிறது.",
+      "te": "HD95 అనేది అంచనా వేసిన మరియు నిజమైన కణితి సరిహద్దుల మధ్య దూరాన్ని మిల్లీమీటర్లలో కొలుస్తుంది; తక్కువ విలువ మెరుగైన సరిహద్దు ఖచ్చితత్వాన్ని సూచిస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "metric_precision_recall",
+    "topic_name": "Precision, Recall, Sensitivity & Specificity",
+    "category": "research_metrics",
+    "alternative_names": ["precision", "recall", "sensitivity", "specificity"],
+    "abbreviations": [],
+    "question_variations": ["what is precision and recall", "what is sensitivity and specificity", "difference between sensitivity and specificity"],
+    "concise_answer": "Precision measures how many predicted tumor voxels are truly tumor; Recall (Sensitivity) measures how much of the true tumor was detected; Specificity measures how accurately healthy non-tumor tissue is kept negative.",
+    "standard_explanation": "High sensitivity minimizes missed tumor tissue (false negatives), while high specificity/precision minimizes false alarms (false positives).",
+    "technical_explanation": "Precision = TP/(TP+FP); Sensitivity/Recall = TP/(TP+FN); Specificity = TN/(TN+FP); F1 = 2·Precision·Recall/(Precision+Recall).",
+    "related_topics": ["metric_dice", "metric_hd95"],
+    "medical_limitations": "Benchmark metrics depend on dataset prevalence and evaluation protocol.",
+    "verified_sources": [{"name": "NIH / Medical AI Evaluation Guidelines", "url": "https://www.ncbi.nlm.nih.gov/"}],
+    "translations": {
+      "en": "Precision measures true positives among predicted tumor voxels, Recall (Sensitivity) measures how much true tumor is captured, and Specificity measures correct identification of healthy tissue.",
+      "kn": "ಪ್ರಿಸಿಶನ್ (Precision), ರೀಕಾಲ್/ಸೆನ್ಸಿಟಿವಿಟಿ (Sensitivity) ಮತ್ತು ಸ್ಪೆಸಿಫಿಸಿಟಿ (Specificity) ಮಾದರಿಯು ಗಡ್ಡೆ ಮತ್ತು ಆರೋಗ್ಯಕರ ಅಂಗಾಂಶವನ್ನು ಎಷ್ಟು ನಿಖರವಾಗಿ ಗುರುತಿಸುತ್ತದೆ ಎಂಬುದನ್ನು ಅಳೆಯುತ್ತವೆ.",
+      "ta": "Precision, Recall (Sensitivity) மற்றும் Specificity ஆகியவை கட்டி மற்றும் ஆரோக்கியமான திசுக்களை மாதிரி எவ்வளவு துல்லியமாக அடையாளம் காண்கிறது என்பதை அளவிடுகின்றன.",
+      "te": "Precision, Recall (Sensitivity) మరియు Specificity అనేవి కణితి మరియు ఆరోగ్యకరమైన కణజాలాన్ని మోడల్ ఎంత ఖచ్చితంగా గుర్తిస్తుందో కొలుస్తాయి."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "metric_brats",
+    "topic_name": "BraTS, Ground Truth, Dataset Splits & Clinical Validation",
+    "category": "research_metrics",
+    "alternative_names": ["brats", "ground truth", "training dataset", "validation dataset", "independent test dataset", "model generalization", "reproducibility", "clinical validation"],
+    "abbreviations": ["BraTS"],
+    "question_variations": ["what is brats", "what is ground truth", "difference between training validation and test datasets", "what is clinical validation", "what is model generalization"],
+    "concise_answer": "BraTS (Brain Tumor Segmentation) is the international benchmark dataset of multimodal brain MRI scans with expert-annotated ground truth masks. Models are trained on a training split, tuned on a validation split, and evaluated on an independent test split to verify generalization before clinical validation.",
+    "standard_explanation": "Strict separation between training, validation, and test datasets prevents data leakage and ensures reproducible research benchmarks. Clinical validation additionally tests safety, regulatory compliance, and real-world hospital performance.",
+    "technical_explanation": "Disjoint subject-level splits ensure zero patient overlap; Neuro Resonence AI enforces SHA-256 checkpoint integrity and strict split separation.",
+    "related_topics": ["metric_dice", "metric_hd95", "seg_mask"],
+    "medical_limitations": "Research benchmark validation is not equivalent to regulatory clinical approval.",
+    "verified_sources": [{"name": "BraTS Challenge Documentation", "url": "https://www.med.upenn.edu/cbica/brats2021/"}],
+    "translations": {
+      "en": "BraTS is the international brain tumor MRI benchmark with expert ground-truth labels; disjoint training, validation, and test splits measure generalization and reproducibility.",
+      "kn": "BraTS ಎಂಬುದು ತಜ್ಞರಿಂದ ಗುರುತಿಸಲ್ಪಟ್ಟ (ground truth) ಮೆದುಳಿನ ಗಡ್ಡೆಯ MRI ಮಾನದಂಡ ಡೇಟಾಸೆಟ್ ಆಗಿದೆ.",
+      "ta": "BraTS என்பது நிபுணர்களால் குறிக்கப்பட்ட மூளைக் கட்டி MRI தரவுத்தொகுப்பு மற்றும் சர்வதேச மதிப்பீட்டு அளவுகோலாகும்.",
+      "te": "BraTS అనేది నిపుణుల గ్రౌండ్-ట్రూత్ లేబుల్‌లతో కూడిన అంతర్జాతీయ మెదడు కణితి MRI బెంచ్‌మార్క్ డేటాసెట్."
+    },
+    "last_verified": "2026-12-06"
+  }
+]

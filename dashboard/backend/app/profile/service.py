@@ -7,7 +7,7 @@ import hashlib
 import io
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 import httpx
 from fastapi import HTTPException, UploadFile, status
 from PIL import Image, UnidentifiedImageError
@@ -15,7 +15,16 @@ from PIL import Image, UnidentifiedImageError
 from app.authentication.config import get_clerk_api_base, get_clerk_secret_key
 from app.authentication.jwt_verifier import AuthenticatedClerkUser
 from app.config.storage import get_runtime_root_dir
-from app.profile.schemas import ClinicalProfileResponse, ClinicalProfileUpdateRequest
+from app.database.db import (
+    delete_account_profile_row,
+    get_account_profile_row,
+    upsert_account_profile_row,
+)
+from app.profile.schemas import (
+    CLINICAL_PRACTITIONER_ROLES,
+    ClinicalProfileResponse,
+    ClinicalProfileUpdateRequest,
+)
 
 
 REQUIRED_PROFILE_FIELDS = (
@@ -50,9 +59,27 @@ def _compose_location(
     return explicit_location
 
 
+def _compute_completion(values: Dict[str, str], role: str) -> Tuple[bool, int]:
+    req_fields = [
+        "full_name",
+        "role",
+        "institution_name",
+        "institution_type",
+        "institution_location",
+    ]
+    if role in CLINICAL_PRACTITIONER_ROLES:
+        req_fields.extend(["designation", "specialization"])
+    filled = sum(1 for key in req_fields if len((values.get(key) or "").strip()) >= 2)
+    is_complete = filled == len(req_fields)
+    pct = int(round((filled / len(req_fields)) * 100))
+    return is_complete, pct
+
+
 def extract_profile_from_clerk_user(user: AuthenticatedClerkUser) -> ClinicalProfileResponse:
+    db_row = get_account_profile_row(user.user_id)
     public_meta = user.raw_user.get("public_metadata") or {}
-    stored = public_meta.get("clinical_profile") or {}
+    clerk_stored = public_meta.get("clinical_profile") or {}
+    stored: Dict[str, Any] = db_row if db_row is not None else clerk_stored
 
     title = str(stored.get("title") or "").strip()
     full_name = str(stored.get("full_name") or user.full_name or "").strip()
@@ -60,7 +87,6 @@ def extract_profile_from_clerk_user(user: AuthenticatedClerkUser) -> ClinicalPro
 
     role = str(stored.get("role") or "").strip()
     designation = str(stored.get("designation") or "").strip()
-    # Backward compatibility: if legacy profile had designation without role, infer role cleanly as designation
     if not role and designation:
         role = designation
 
@@ -106,9 +132,35 @@ def extract_profile_from_clerk_user(user: AuthenticatedClerkUser) -> ClinicalPro
         "institution_type": institution_type,
         "institution_location": institution_location,
     }
-    filled = sum(1 for key in REQUIRED_PROFILE_FIELDS if len(values[key]) >= 2)
-    is_complete = filled == len(REQUIRED_PROFILE_FIELDS)
-    completion_percent = int(round((filled / len(REQUIRED_PROFILE_FIELDS)) * 100))
+    is_complete, completion_percent = _compute_completion(values, role)
+
+    # One-time automatic migration from legacy Clerk metadata to SQLite
+    if db_row is None and clerk_stored:
+        upsert_account_profile_row(
+            {
+                "user_id": user.user_id,
+                "email": user.email or "",
+                "title": title,
+                "full_name": full_name,
+                "role": role,
+                "designation": designation,
+                "specialization": specialization,
+                "department": department,
+                "qualifications": qualifications,
+                "years_of_experience": years_of_experience,
+                "medical_registration_number": medical_registration_number,
+                "institution_name": institution_name,
+                "institution_type": institution_type,
+                "institution_address": institution_address,
+                "city": city,
+                "state": state,
+                "country": country,
+                "postal_code": postal_code,
+                "institution_location": institution_location,
+                "official_website": official_website,
+                "is_complete": is_complete,
+            }
+        )
 
     return ClinicalProfileResponse(
         user_id=user.user_id,
@@ -147,13 +199,6 @@ def update_clerk_clinical_profile(
     user: AuthenticatedClerkUser,
     payload: ClinicalProfileUpdateRequest,
 ) -> ClinicalProfileResponse:
-    secret_key = get_clerk_secret_key()
-    if not secret_key:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Clerk backend secret key is not configured.",
-        )
-
     composed_location = _compose_location(
         payload.institution_location,
         payload.city,
@@ -166,66 +211,92 @@ def update_clerk_clinical_profile(
             detail="Please provide a city/country or institution location.",
         )
 
-    logo_exists = get_hospital_logo_path(user.user_id).exists()
-    existing_public = dict(user.raw_user.get("public_metadata") or {})
-    existing_public["clinical_profile"] = {
-        "title": payload.title,
+    values = {
         "full_name": payload.full_name,
         "role": payload.role,
         "designation": payload.designation,
         "specialization": payload.specialization,
-        "department": payload.department,
-        "qualifications": payload.qualifications,
-        "years_of_experience": payload.years_of_experience,
-        "medical_registration_number": payload.medical_registration_number,
         "institution_name": payload.institution_name,
         "institution_type": payload.institution_type,
-        "institution_address": payload.institution_address,
-        "city": payload.city,
-        "state": payload.state,
-        "country": payload.country,
-        "postal_code": payload.postal_code,
         "institution_location": composed_location,
-        "official_website": payload.official_website,
-        "has_hospital_logo": logo_exists,
-        "self_reported": True,
-        "updated_at": datetime.now(timezone.utc).isoformat(),
     }
+    is_complete, _ = _compute_completion(values, payload.role)
 
-    url = f"{get_clerk_api_base()}/users/{user.user_id}/metadata"
-    try:
-        resp = httpx.patch(
-            url,
-            headers={
-                "Authorization": f"Bearer {secret_key}",
-                "Content-Type": "application/json",
-            },
-            json={"public_metadata": existing_public},
-            timeout=10.0,
-        )
-    except httpx.HTTPError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Unable to persist profile update to Clerk.",
-        ) from exc
-
-    if resp.status_code >= 400:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Failed to save professional profile to Clerk.",
-        )
-
-    updated_raw: Dict[str, Any] = resp.json()
-    refreshed_user = AuthenticatedClerkUser(
-        user_id=user.user_id,
-        session_id=user.session_id,
-        email=user.email,
-        email_verified=user.email_verified,
-        full_name=user.full_name,
-        image_url=user.image_url,
-        raw_user=updated_raw,
+    # Primary permanent database persistence (SQLite keyed by immutable Clerk user_id)
+    upsert_account_profile_row(
+        {
+            "user_id": user.user_id,
+            "email": user.email or "",
+            "title": payload.title,
+            "full_name": payload.full_name,
+            "role": payload.role,
+            "designation": payload.designation,
+            "specialization": payload.specialization,
+            "department": payload.department,
+            "qualifications": payload.qualifications,
+            "years_of_experience": payload.years_of_experience,
+            "medical_registration_number": payload.medical_registration_number,
+            "institution_name": payload.institution_name,
+            "institution_type": payload.institution_type,
+            "institution_address": payload.institution_address,
+            "city": payload.city,
+            "state": payload.state,
+            "country": payload.country,
+            "postal_code": payload.postal_code,
+            "institution_location": composed_location,
+            "official_website": payload.official_website,
+            "is_complete": is_complete,
+        }
     )
-    return extract_profile_from_clerk_user(refreshed_user)
+
+    # Best-effort sync to Clerk public_metadata if configured
+    secret_key = get_clerk_secret_key()
+    if secret_key:
+        logo_exists = get_hospital_logo_path(user.user_id).exists()
+        existing_public = dict(user.raw_user.get("public_metadata") or {})
+        existing_public["clinical_profile"] = {
+            "title": payload.title,
+            "full_name": payload.full_name,
+            "role": payload.role,
+            "designation": payload.designation,
+            "specialization": payload.specialization,
+            "department": payload.department,
+            "qualifications": payload.qualifications,
+            "years_of_experience": payload.years_of_experience,
+            "medical_registration_number": payload.medical_registration_number,
+            "institution_name": payload.institution_name,
+            "institution_type": payload.institution_type,
+            "institution_address": payload.institution_address,
+            "city": payload.city,
+            "state": payload.state,
+            "country": payload.country,
+            "postal_code": payload.postal_code,
+            "institution_location": composed_location,
+            "official_website": payload.official_website,
+            "has_hospital_logo": logo_exists,
+            "self_reported": True,
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        }
+        try:
+            httpx.patch(
+                f"{get_clerk_api_base()}/users/{user.user_id}/metadata",
+                headers={
+                    "Authorization": f"Bearer {secret_key}",
+                    "Content-Type": "application/json",
+                },
+                json={"public_metadata": existing_public},
+                timeout=8.0,
+            )
+        except Exception:
+            pass
+
+    return extract_profile_from_clerk_user(user)
+
+
+def delete_profile_for_user(user: AuthenticatedClerkUser) -> Dict[str, Any]:
+    deleted = delete_account_profile_row(user.user_id)
+    delete_hospital_logo_file(user)
+    return {"deleted": deleted, "user_id": user.user_id}
 
 
 async def save_hospital_logo_file(user: AuthenticatedClerkUser, upload: UploadFile) -> Dict[str, Any]:

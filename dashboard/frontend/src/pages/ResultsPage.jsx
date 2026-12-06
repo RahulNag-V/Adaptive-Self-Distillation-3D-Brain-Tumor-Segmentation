@@ -23,10 +23,41 @@ import { getSessionFileUrl } from '../api/segmentation';
 export default function ResultsPage({ currentResult, onNavigate, onClearLiveResult }) {
   const [caseType, setCaseType] = useState('benchmark'); // 'benchmark' | 'unlabeled'
 
-  // If liveResult exists, prioritize live results
-  const isLive = Boolean(currentResult);
+  // If liveResult exists, prioritize live results; otherwise render clean production empty state
+  const isLive = Boolean(currentResult?.session_id);
 
-  // Compute metrics depending on whether live or mock
+  if (!isLive) {
+    return (
+      <div className="max-w-4xl mx-auto p-6 sm:p-10 animate-fadeIn text-[#111827]">
+        <div className="card-transparent rounded-2xl p-8 sm:p-10 text-center space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-xl bg-[#EBF8F6] border border-[#98D9CE] flex items-center justify-center text-[#103B5C]">
+            <BarChart3 className="w-6 h-6" />
+          </div>
+          <div className="space-y-1.5">
+            <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[#EBF8F6] text-[#103B5C] border border-[#98D9CE]/60 uppercase">
+              Analysis Results
+            </span>
+            <h1 className="text-xl sm:text-2xl font-bold text-[#111827]">
+              No Segmentation Results Available
+            </h1>
+            <p className="text-sm text-[#475569] max-w-xl mx-auto">
+              Please upload MRI sequences and run UNETR segmentation to generate volumetric metrics, subregion analysis, and clinical reports.
+            </p>
+          </div>
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={() => onNavigate && onNavigate('upload')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#399DBA] hover:bg-[#103B5C] text-white text-xs font-bold transition-colors shadow-sm cursor-pointer"
+            >
+              <span>Upload MRI Sequences</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   let displayData = {};
 
   if (isLive) {

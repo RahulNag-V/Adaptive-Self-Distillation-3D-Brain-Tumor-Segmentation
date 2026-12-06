@@ -30,7 +30,7 @@ export default function ProfessionalInformationForm({ values, errors, onChange }
 
         <div>
           <label htmlFor="nrai-edit-designation" className="block text-xs font-bold text-[#103B5C] mb-1">
-            Designation *
+            Designation {showMedicalReg ? '*' : '(Optional)'}
           </label>
           <input
             id="nrai-edit-designation"
@@ -40,10 +40,10 @@ export default function ProfessionalInformationForm({ values, errors, onChange }
             placeholder={
               showMedicalReg
                 ? 'e.g., Consultant Neuroradiologist'
-                : 'e.g., Graduate Researcher / Student'
+                : 'e.g., Graduate Researcher / Student / Analyst'
             }
             className="nrai-profile-input"
-            required
+            required={showMedicalReg}
           />
           {errors.designation && <p className="text-xs text-red-700 mt-1">{errors.designation}</p>}
         </div>
@@ -52,7 +52,7 @@ export default function ProfessionalInformationForm({ values, errors, onChange }
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label htmlFor="nrai-edit-spec" className="block text-xs font-bold text-[#103B5C] mb-1">
-            Medical Specialization / Field of Study *
+            Medical Specialization / Field of Study {showMedicalReg ? '*' : '(Optional)'}
           </label>
           <input
             id="nrai-edit-spec"
@@ -61,7 +61,7 @@ export default function ProfessionalInformationForm({ values, errors, onChange }
             onChange={(e) => onChange('specialization', e.target.value)}
             placeholder="e.g., Neuroradiology / Medical AI"
             className="nrai-profile-input"
-            required
+            required={showMedicalReg}
           />
           {errors.specialization && <p className="text-xs text-red-700 mt-1">{errors.specialization}</p>}
         </div>

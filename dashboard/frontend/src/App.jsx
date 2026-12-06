@@ -9,6 +9,7 @@ import { ClinicalProfileProvider } from './profile/ProfileContext';
 import DoctorHospitalProfileModal from './profile/DoctorHospitalProfileModal';
 import EditDoctorHospitalProfileModal from './profile/EditDoctorHospitalProfileModal';
 import AccountSecurityModal from './profile/AccountSecurityModal';
+import NeuroAssistantBridge from './components/chatbot/NeuroAssistantBridge';
 
 // Route-level code splitting: heavy visualization and secondary pages are lazy-loaded
 const UploadPage = lazy(() => import('./pages/UploadPage'));
@@ -96,6 +97,7 @@ export default function App() {
     return 'overview';
   });
   const [liveResult, setLiveResult] = useState(null);
+  const [activePatientCaseId, setActivePatientCaseId] = useState(null);
 
   // Normalize invalid ?tab= query params on mount and sync with browser back/forward buttons
   useEffect(() => {
@@ -152,6 +154,12 @@ export default function App() {
           <UploadPage 
             onNavigate={handleTabChange} 
             onSegmentationComplete={handleSegmentationComplete}
+            onPatientCaseChange={(caseId) => {
+              setActivePatientCaseId(caseId || null);
+              if (!caseId) {
+                setLiveResult(null);
+              }
+            }}
             onOpenViewer={(sessionData) => {
               setLiveResult(sessionData);
               handleTabChange('viewer');
@@ -189,7 +197,10 @@ export default function App() {
           <ResultsPage 
             currentResult={liveResult} 
             onNavigate={handleTabChange} 
-            onClearLiveResult={() => setLiveResult(null)}
+            onClearLiveResult={() => {
+              setLiveResult(null);
+              setActivePatientCaseId(null);
+            }}
           />
         );
       case 'about':
@@ -207,21 +218,27 @@ export default function App() {
     <ErrorBoundary>
       <AuthenticationProvider>
         <ClinicalProfileProvider>
-          <AppLayout 
-            activeTab={activeTab} 
-            onTabChange={handleTabChange}
+          <NeuroAssistantBridge
+            activeTab={activeTab}
+            activeCaseId={liveResult?.session_id || activePatientCaseId || null}
+            onNavigateTab={handleTabChange}
           >
-            <ErrorBoundary>
-              <Suspense fallback={<ClinicalLoadingFallback activeTab={activeTab} />}>
-                <PageTransition pageKey={activeTab}>
-                  {renderActivePage()}
-                </PageTransition>
-              </Suspense>
-            </ErrorBoundary>
-          </AppLayout>
-          <DoctorHospitalProfileModal />
-          <EditDoctorHospitalProfileModal />
-          <AccountSecurityModal />
+            <AppLayout 
+              activeTab={activeTab} 
+              onTabChange={handleTabChange}
+            >
+              <ErrorBoundary>
+                <Suspense fallback={<ClinicalLoadingFallback activeTab={activeTab} />}>
+                  <PageTransition pageKey={activeTab}>
+                    {renderActivePage()}
+                  </PageTransition>
+                </Suspense>
+              </ErrorBoundary>
+            </AppLayout>
+            <DoctorHospitalProfileModal />
+            <EditDoctorHospitalProfileModal />
+            <AccountSecurityModal />
+          </NeuroAssistantBridge>
         </ClinicalProfileProvider>
       </AuthenticationProvider>
     </ErrorBoundary>

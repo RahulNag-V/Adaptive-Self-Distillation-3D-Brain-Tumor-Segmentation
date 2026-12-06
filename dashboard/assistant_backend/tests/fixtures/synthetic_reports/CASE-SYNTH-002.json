@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "RPT-SYNTH-2026-002",
+  "case_id": "CASE-SYNTH-002",
+  "authorized_user_ids": ["dev_user_1"],
+  "is_synthetic": true,
+  "provenance_label": "SYNTHETIC_DEMONSTRATION_REPORT",
+  "patient_name": "Meera Nair (Synthetic)",
+  "patient_age": null,
+  "patient_sex": "Female",
+  "analysis_date": "2026-11-24",
+  "modality": "Multimodal MRI (T1, T1ce, FLAIR)",
+  "total_tumor_volume": {
+    "value": 12.6,
+    "unit": "cm³",
+    "status": "available",
+    "notes": "Whole-region volume from provisional mask."
+  },
+  "tumor_dimensions": {
+    "length_mm": 26.0,
+    "width_mm": 22.4,
+    "height_mm": null,
+    "unit": "mm",
+    "status": "uncertain"
+  },
+  "subregions": {
+    "whole_tumor": {
+      "value": 12.6,
+      "unit": "cm³",
+      "status": "available"
+    },
+    "tumor_core": {
+      "value": null,
+      "unit": "cm³",
+      "status": "missing",
+      "notes": "Tumor core subregion was not separately quantified in this scan."
+    },
+    "enhancing_tumor": {
+      "value": null,
+      "unit": "cm³",
+      "status": "missing",
+      "notes": "Enhancing subregion measurement unavailable."
+    }
+  },
+  "anatomical_localization": {
+    "primary_location": "Left Frontal Convexity",
+    "hemisphere": "Left",
+    "affected_regions": [
+      "Left Superior Frontal Gyrus"
+    ],
+    "localization_confidence": "Moderate (0.71 atlas overlap)",
+    "status": "available"
+  },
+  "classification": {
+    "predicted_label": "Extra-axial Mass Pattern (Uncertain)",
+    "confidence_score": 0.61,
+    "model_name": "EfficientNet-B0 (Provisional)",
+    "limitations": "Low-to-moderate confidence classification; requires neuroradiologist correlation.",
+    "status": "uncertain"
+  },
+  "segmentation_metrics": {
+    "dice_estimate": null,
+    "uncertainty_score": 0.32,
+    "uncertainty_notes": "Elevated uncertainty due to missing T2 sequence.",
+    "model_name": "UNETR (Provisional)"
+  },
+  "existing_summary": "Synthetic partial report with a 12.6 cm³ left frontal lesion; several subregion and height metrics are unavailable.",
+  "missing_fields": [
+    "patient_age",
+    "tumor_dimensions.height_mm",
+    "subregions.tumor_core",
+    "subregions.enhancing_tumor",
+    "segmentation_metrics.dice_estimate"
+  ],
+  "metadata": {
+    "dataset_origin": "Synthetic Partial Fixture for Missing-Value Testing",
+    "disclaimer": "Fictional data only. Not a real patient record."
+  }
+}

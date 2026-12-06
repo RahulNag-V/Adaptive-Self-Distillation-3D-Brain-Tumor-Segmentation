@@ -14,12 +14,14 @@ from app.config.storage import (
     validate_split_configuration,
 )
 from app.api.routes import router
+from app.api.patient_case_routes import router as patient_case_router
 from app.api.adaptive_routes import router as adaptive_router
 from app.authentication.routes import router as auth_router
 from app.profile.routes import router as profile_router
 from app.clinical_report_export.routes import router as report_export_router
 from app.api.security_policy_pdf import router as security_policy_router
 from app.anatomical_localization.routes import router as localization_router
+from app.database.db import cleanup_expired_patient_cases, init_db
 from app.services.inference_service import InferenceService
 from app.utils.nifti_utils import cleanup_expired_runtime_sessions
 
@@ -41,6 +43,11 @@ async def lifespan(app: FastAPI):
     # Startup: Ensure C: runtime dirs, configure C: logging, check split integrity, and load Stage 3 model from N:
     ensure_runtime_directories()
     _configure_logging()
+    init_db()
+    try:
+        cleanup_expired_patient_cases()
+    except Exception as exc:
+        logging.getLogger("neuroseg3d").warning("Expired case cleanup skipped: %s", type(exc).__name__)
     split_status = validate_split_configuration()
     if not split_status.get("splits_disjoint"):
         logging.getLogger("neuroseg3d").error("Dataset split overlap detected: %s", split_status)
@@ -53,12 +60,13 @@ async def lifespan(app: FastAPI):
     # Shutdown logic if needed
 
 
+_is_prod = os.getenv("APP_ENV", "development").strip().lower() == "production"
 app = FastAPI(
     title="NeuroSeg 3D API",
     description="Backend API for NeuroSeg 3D - Adaptive Self-Distillation 3D Brain Tumor Segmentation",
     version="1.0.0",
-    docs_url="/docs",
-    redoc_url="/redoc",
+    docs_url=None if _is_prod else "/docs",
+    redoc_url=None if _is_prod else "/redoc",
     lifespan=lifespan
 )
 
@@ -88,6 +96,7 @@ app.add_middleware(
 
 # Register API routes
 app.include_router(router)
+app.include_router(patient_case_router)
 app.include_router(adaptive_router)
 app.include_router(auth_router)
 app.include_router(profile_router)

@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "nrai-project-features",
+  "title": "Neuro Resonence AI (NRAI) — Application Features",
+  "organization": "Neuro Resonence AI Project Documentation",
+  "url": "https://neuro-resonence-ai.local/docs/features",
+  "publication_date": "2026-12-06",
+  "last_updated": "2026-12-06",
+  "verification_status": "partially_verified_pending_main_app_sync",
+  "topic": "project_features",
+  "structured_facts": {
+    "features": [
+      "MRI Upload (multimodal T1, T1ce, T2, FLAIR; NIfTI .nii/.nii.gz)",
+      "Analysis Results",
+      "3D Workspace",
+      "Axial, coronal, and sagittal orthogonal 2D views",
+      "Anatomical Localization",
+      "Volumetric Analysis (WT, TC, ET volumes and bounding dimensions)",
+      "2D Pathology Classification (EfficientNet-B0)",
+      "Model Lab",
+      "Training Dynamics",
+      "Adaptive Learning",
+      "Clinical Reports with PDF downloading and printing",
+      "Doctor & Hospital Profile",
+      "Account Security",
+      "Privacy and Security",
+      "Workstation Settings",
+      "Neuro AI Assistant (multilingual, voice-to-text, RAG-grounded)"
+    ]
+  },
+  "sections": [
+    {
+      "section_id": "features-imaging-workspace",
+      "title": "MRI Upload, 3D Workspace & Quantitative Analysis",
+      "verification_status": "partially_verified_pending_main_app_sync",
+      "content": "Neuro Resonence AI features include MRI Upload for multimodal brain MRI scans (T1, T1ce, T2, FLAIR in NIfTI .nii/.nii.gz format), Analysis Results, an interactive 3D Workspace with axial, coronal, and sagittal slice views, Anatomical Localization mapping tumor regions to brain structures, Volumetric Analysis (Whole Tumor, Tumor Core, Enhancing Tumor volumes and dimensions), and 2D Pathology Classification."
+    },
+    {
+      "section_id": "features-lab-reports-settings",
+      "title": "Model Lab, Clinical Reports, Profiles & Neuro AI Assistant",
+      "verification_status": "partially_verified_pending_main_app_sync",
+      "content": "Additional platform features include Model Lab, Training Dynamics, and Adaptive Learning views for inspecting model behavior; structured Clinical Reports with PDF downloading and printing; Doctor & Hospital Profile; Account Security and Privacy and Security controls; Workstation Settings; and the Neuro AI Assistant for grounded educational, project, and authorized report explanations."
+    }
+  ]
+}

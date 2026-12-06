@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "nrai-project-limitations",
+  "title": "Neuro Resonence AI (NRAI) — Project & Research Limitations",
+  "organization": "Neuro Resonence AI Project Documentation",
+  "url": "https://neuro-resonence-ai.local/docs/limitations",
+  "publication_date": "2026-12-06",
+  "last_updated": "2026-12-06",
+  "verification_status": "confirmed_project_scope",
+  "topic": "project_limitations",
+  "structured_facts": {
+    "limitations": [
+      "Research and educational aid only—not a substitute for clinical diagnosis or radiological evaluation",
+      "AI segmentation and classification outputs can have boundary uncertainty and depend on input MRI quality and sequences",
+      "Not clinically approved or validated for standalone diagnostic decision-making",
+      "Real patient report explanations require strict authentication, case authorization, and completed analysis",
+      "Exact main-application route names, model hyperparameters, and final benchmark scores require synchronization during main-app integration"
+    ]
+  },
+  "sections": [
+    {
+      "section_id": "limitations-overview",
+      "title": "Research, Clinical & Integration Limitations",
+      "verification_status": "confirmed_project_scope",
+      "content": "Neuro Resonence AI (NRAI) is an AI-powered medical imaging research and educational software application, not a clinically approved diagnostic device. AI-generated segmentation boundaries and pathology classifications may exhibit uncertainty depending on scan quality and sequence availability, and must always be interpreted by qualified medical specialists. Additionally, exact benchmark scores, training configurations, and UI routes from the main application remain pending verification until full integration."
+    }
+  ]
+}

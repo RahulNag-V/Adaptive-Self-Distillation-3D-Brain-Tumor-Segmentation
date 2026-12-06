@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "nrai-developer-profile",
+  "title": "Neuro Resonence AI (NRAI) — Developer Profile",
+  "organization": "Neuro Resonence AI Project Documentation",
+  "url": "https://neuro-resonence-ai.local/docs/developer-profile",
+  "publication_date": "2026-12-06",
+  "last_updated": "2026-12-06",
+  "verification_status": "proposed_pending_final_confirmation",
+  "attribution_confirmed": true,
+  "topic": "developer_profile",
+  "structured_facts": {
+    "developer_name": "Rahul Nag V.",
+    "education": "Bachelor of Engineering",
+    "department": "Computer Science and Engineering",
+    "institution": "Bangalore Technological Institute",
+    "interests": [
+      "Software engineering",
+      "Artificial intelligence",
+      "Medical imaging",
+      "Deep learning",
+      "Research-oriented application development"
+    ],
+    "project": "Neuro Resonence AI",
+    "optional_fields_pending_approval": {
+      "professional_biography": null,
+      "technical_skills": [],
+      "other_projects": [],
+      "github_profile": null,
+      "linkedin_profile": null,
+      "research_interests": [],
+      "project_development_journey": null,
+      "project_motivation": null,
+      "contributions_and_responsibilities": [],
+      "future_research_objectives": [],
+      "team_members_and_project_guides": []
+    }
+  },
+  "sections": [
+    {
+      "section_id": "developer-attribution",
+      "title": "Developer Attribution",
+      "verification_status": "proposed_pending_final_confirmation",
+      "content": "Neuro Resonence AI (NRAI) was developed by Rahul Nag V."
+    },
+    {
+      "section_id": "developer-biography",
+      "title": "Developer Academic & Professional Profile",
+      "verification_status": "proposed_pending_final_confirmation",
+      "content": "Rahul Nag V. is the developer of Neuro Resonence AI (NRAI). He is pursuing/holds a Bachelor of Engineering in the Department of Computer Science and Engineering at Bangalore Technological Institute. His areas of interest include software engineering, artificial intelligence, medical imaging, deep learning, and research-oriented application development. Additional details such as GitHub, LinkedIn, other projects, and project guides can be added once approved."
+    }
+  ]
+}

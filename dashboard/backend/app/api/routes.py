@@ -6,9 +6,10 @@ from pathlib import Path
 from typing import Dict, List, Optional, Any
 import json
 import uuid
-from fastapi import APIRouter, Depends, File, UploadFile, HTTPException, status
+from fastapi import APIRouter, Depends, File, Form, UploadFile, HTTPException, status
 from fastapi.responses import FileResponse
 
+from app.authentication.config import is_research_dataset_browsing_enabled
 from app.authentication.dependencies import (
     get_optional_authenticated_user,
     require_authenticated_user,
@@ -19,6 +20,7 @@ from app.authentication.ownership import (
     record_session_owner,
     verify_case_ownership,
 )
+from app.database.db import get_patient_case_row, update_patient_case_status
 
 from app.config.storage import (
     VERIFIED_STAGE3_STATS,
@@ -141,6 +143,7 @@ async def upload_modalities(
     t2: UploadFile = File(None),
     seg: UploadFile = File(None),
     ct: UploadFile = File(None),
+    patient_case_id: Optional[str] = Form(default=None),
     user: AuthenticatedClerkUser = Depends(require_authenticated_user),
 ):
     """
@@ -154,7 +157,18 @@ async def upload_modalities(
             detail="Duplicate T1ce/T1c modality uploaded. Provide only one T1ce/T1c scan.",
         )
 
-    session_id = str(uuid.uuid4())
+    clean_case_id = (patient_case_id or "").strip()
+    if clean_case_id:
+        if ".." in clean_case_id or "/" in clean_case_id or "\\" in clean_case_id:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid patient case ID.")
+        case_row = get_patient_case_row(clean_case_id)
+        if not case_row:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patient case record not found. Save patient information before uploading MRI scans.")
+        if case_row["owner_user_id"] != user.user_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You are not authorized to upload scans for this patient case.")
+        session_id = clean_case_id
+    else:
+        session_id = str(uuid.uuid4())
     received: Dict[str, UploadFile] = {}
     if flair and flair.filename: received["flair"] = flair
     if t1 and t1.filename: received["t1"] = t1
@@ -175,6 +189,8 @@ async def upload_modalities(
     try:
         saved = await UploadService.save_session_modalities(session_id, received)
         record_session_owner(session_id, user.user_id, source_type="upload")
+        if clean_case_id:
+            update_patient_case_status(session_id, "uploaded")
         return UploadResponse(
             session_id=session_id,
             message=f"Received {len(saved)} sequences into session.",
@@ -199,9 +215,14 @@ async def load_validation_subject(
     user: AuthenticatedClerkUser = Depends(require_authenticated_user),
 ):
     """
-    Copies a raw validation subject (e.g. BraTS2021_01069) from repository data
-    into a fresh ephemeral session on C: storage for instant validation and inference.
+    Copies a raw validation subject from repository data into a fresh ephemeral session
+    (disabled in production unless ENABLE_RESEARCH_DATASET_BROWSING=true).
     """
+    if not is_research_dataset_browsing_enabled():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Preloaded research datasets are disabled in production. Please upload your own MRI scan.",
+        )
     clean_sub = sanitize_filename(subject_id)
     subject_dir = get_data_dir() / clean_sub
 
@@ -319,6 +340,8 @@ async def run_segmentation(
 
     try:
         result = InferenceService.run_segmentation(session_id)
+        if get_patient_case_row(session_id):
+            update_patient_case_status(session_id, "completed")
         return SegmentationResponse(**result)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
@@ -439,15 +462,18 @@ from app.services.volume_service import VolumeService
 @router.get("/patients")
 async def get_patients():
     """
-    Discovers and lists all BraTS 2021 subjects with available modalities and validation split tags.
+    Lists research subjects only when ENABLE_RESEARCH_DATASET_BROWSING=true.
+    In production mode, returns an empty list so training/validation datasets are never exposed.
     """
+    if not is_research_dataset_browsing_enabled():
+        return {"patients": [], "total": 0, "research_datasets_disabled": True}
     patients = VolumeService.list_patients()
     return {"patients": patients, "total": len(patients)}
 
 
 def _enforce_private_case_access(clean_id: str, user: Optional[AuthenticatedClerkUser]) -> None:
-    """Shared BraTS benchmark subjects are public; private sessions require authentication and ownership."""
-    if is_brats_benchmark_case(clean_id):
+    """Private sessions require authentication and ownership; BraTS cases are only public if research browsing is enabled."""
+    if is_research_dataset_browsing_enabled() and is_brats_benchmark_case(clean_id):
         return
     if user is None:
         raise HTTPException(

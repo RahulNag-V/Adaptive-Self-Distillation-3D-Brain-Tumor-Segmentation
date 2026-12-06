@@ -35,6 +35,59 @@ const ReportExportController = forwardRef(function ReportExportController(
     }
   }, [isSignedIn, clearWorkflow]);
 
+  const executeExport = useCallback(
+    async (mode, detailsOrNull = null) => {
+      setExporting(true);
+      setError('');
+      try {
+        const token = await getToken();
+        if (!token) {
+          throw new Error('Authentication session expired. Please sign in again.');
+        }
+        const payload = {
+          patient_id: patientId,
+          seg_source: segSource || 'prediction',
+          modality: (modality || 'flair').toLowerCase(),
+          patient_details: detailsOrNull,
+        };
+
+        if (mode === 'pdf') {
+          const blob = await downloadAuthorizedReportPdf(token, payload);
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'neuro-resonence-clinical-report.pdf';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.URL.revokeObjectURL(url);
+          clearWorkflow();
+        } else {
+          const authRes = await authorizeReportPrint(token, payload);
+          if (typeof onAuthorizedPrint === 'function') {
+            onAuthorizedPrint(authRes);
+          }
+          clearWorkflow();
+          setTimeout(() => {
+            window.print();
+          }, 120);
+        }
+      } catch (err) {
+        const status = err?.response?.status || err?.status;
+        const detail = err?.response?.data?.detail || err?.message || 'Authorized export failed.';
+        if (!detailsOrNull && status === 400 && detail.toLowerCase().includes('patient information')) {
+          setExporting(false);
+          setExportMode(mode);
+          setStep('patient');
+          return;
+        }
+        setError(detail);
+        setExporting(false);
+      }
+    },
+    [getToken, patientId, segSource, modality, onAuthorizedPrint, clearWorkflow]
+  );
+
   const proceedAfterAuth = useCallback(
     async (mode) => {
       let currentProfile = profile;
@@ -43,15 +96,13 @@ const ReportExportController = forwardRef(function ReportExportController(
       }
       if (!currentProfile || !currentProfile.is_complete) {
         openSetupModal(() => {
-          setExportMode(mode);
-          setStep('patient');
+          executeExport(mode, null);
         });
         return;
       }
-      setExportMode(mode);
-      setStep('patient');
+      await executeExport(mode, null);
     },
-    [profile, refreshProfile, openSetupModal]
+    [profile, refreshProfile, openSetupModal, executeExport]
   );
 
   const startProtectedExport = useCallback(
@@ -75,45 +126,7 @@ const ReportExportController = forwardRef(function ReportExportController(
 
   const handleConfirmExport = async () => {
     if (!patientDetails || !exportMode) return;
-    setExporting(true);
-    setError('');
-    try {
-      const token = await getToken();
-      if (!token) {
-        throw new Error('Authentication session expired. Please sign in again.');
-      }
-      const payload = {
-        patient_id: patientId,
-        seg_source: segSource || 'prediction',
-        modality: (modality || 'flair').toLowerCase(),
-        patient_details: patientDetails,
-      };
-
-      if (exportMode === 'pdf') {
-        const blob = await downloadAuthorizedReportPdf(token, payload);
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'neuro-resonence-clinical-report.pdf';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        window.URL.revokeObjectURL(url);
-        clearWorkflow();
-      } else {
-        const authRes = await authorizeReportPrint(token, payload);
-        if (typeof onAuthorizedPrint === 'function') {
-          onAuthorizedPrint(authRes);
-        }
-        clearWorkflow();
-        setTimeout(() => {
-          window.print();
-        }, 120);
-      }
-    } catch (err) {
-      setError(err?.response?.data?.detail || err?.message || 'Authorized export failed.');
-      setExporting(false);
-    }
+    await executeExport(exportMode, patientDetails);
   };
 
   return (

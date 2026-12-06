@@ -1,0 +1,89 @@
+[
+  {
+    "topic_id": "tumor_overview",
+    "topic_name": "Brain Tumors (Primary vs Metastatic, Benign vs Malignant)",
+    "category": "brain_tumors",
+    "alternative_names": ["brain tumor", "primary brain tumor", "metastatic brain tumor", "benign tumor", "malignant tumor"],
+    "abbreviations": [],
+    "question_variations": ["what is a brain tumor", "difference between primary and metastatic brain tumor", "difference between benign and malignant brain tumor"],
+    "concise_answer": "A brain tumor is an abnormal growth of cells inside the brain or surrounding cranial tissues. Primary tumors originate in the brain, whereas metastatic (secondary) tumors spread to the brain from cancer elsewhere in the body.",
+    "standard_explanation": "Benign brain tumors grow slowly and rarely spread to distant organs, though they can still press on sensitive brain structures. Malignant tumors tend to grow faster and invade nearby tissue. MRI helps visualize tumor location and size, while biopsy confirms the exact type.",
+    "technical_explanation": "Primary CNS tumors arise from glial, meningeal, pituitary, or neural cells; secondary brain metastases most commonly originate from lung, breast, melanoma, renal, or colorectal primaries.",
+    "related_topics": ["tumor_glioma", "tumor_meningioma", "tumor_who_grading"],
+    "medical_limitations": "AI MRI analysis cannot determine whether an individual tumor is benign or malignant; clinical diagnosis requires specialist and pathology evaluation.",
+    "verified_sources": [{"name": "NCI Adult Central Nervous System Tumors (PDQ)", "url": "https://www.cancer.gov/types/brain"}],
+    "translations": {
+      "en": "A brain tumor is an abnormal growth of cells in the brain. Primary tumors start in the brain, while metastatic tumors spread from elsewhere; benign tumors grow slowly, whereas malignant tumors invade nearby tissue.",
+      "kn": "ಮೆದುಳಿನ ಗಡ್ಡೆಯು ಮೆದುಳಿನಲ್ಲಿನ ಜೀವಕೋಶಗಳ ಅಸಹಜ ಬೆಳವಣಿಗೆಯಾಗಿದೆ. ಪ್ರಾಥಮಿಕ ಗಡ್ಡೆಗಳು ಮೆದುಳಿನಲ್ಲಿಯೇ ಪ್ರಾರಂಭವಾಗುತ್ತವೆ, ಆದರೆ ಮೆಟಾಸ್ಟಾಟಿಕ್ ಗಡ್ಡೆಗಳು ದೇಹದ ಇತರ ಭಾಗಗಳಿಂದ ಹರಡುತ್ತವೆ.",
+      "ta": "மூளைக் கட்டி என்பது மூளையில் செல்கள் அசாதாரணமாக வளர்வதாகும். முதன்மைக் கட்டிகள் மூளையிலேயே உருவாகின்றன; மெட்டாஸ்டேடிக் கட்டிகள் உடலின் பிற பகுதிகளிலிருந்து பரவுகின்றன.",
+      "te": "మెదడు కణితి అనేది మెదడులో కణాల అసాధారణ పెరుగుదల. ప్రాథమిక కణితులు మెదడులోనే మొదలవుతాయి, మెటాస్టాటిక్ కణితులు శరీరంలోని ఇతర భాగాల నుండి వ్యాపిస్తాయి."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "tumor_glioma",
+    "topic_name": "Glioma (Astrocytoma, Oligodendroglioma, Ependymoma, Glioblastoma)",
+    "category": "brain_tumors",
+    "alternative_names": ["glioma", "glioblastoma", "gbm", "astrocytoma", "oligodendroglioma", "ependymoma"],
+    "abbreviations": ["GBM"],
+    "question_variations": ["what is glioma", "what is glioblastoma", "what is astrocytoma", "what is oligodendroglioma", "what is ependymoma"],
+    "concise_answer": "Gliomas are primary brain tumors that arise from glial support cells in the brain, including astrocytomas, oligodendrogliomas, ependymomas, and glioblastomas (GBM).",
+    "standard_explanation": "Astrocytomas develop from astrocytes (with Grade 4 IDH-wildtype glioblastoma being the most aggressive adult form), oligodendrogliomas from myelin-forming oligodendrocytes, and ependymomas from ependymal cells lining the ventricles.",
+    "technical_explanation": "Under WHO CNS5 classification, adult-type diffuse gliomas are categorized by histology and molecular markers (such as IDH mutation and 1p/19q codeletion) into astrocytoma, oligodendroglioma, and glioblastoma.",
+    "related_topics": ["tumor_overview", "tumor_who_grading"],
+    "medical_limitations": "MRI features alone cannot replace histopathology and molecular testing to establish glioma subtype.",
+    "verified_sources": [
+      {"name": "NCI Adult CNS Tumors", "url": "https://www.cancer.gov/types/brain"},
+      {"name": "WHO Classification of Tumours", "url": "https://www.who.int/"}
+    ],
+    "translations": {
+      "en": "Gliomas are primary brain tumors arising from glial support cells, encompassing astrocytomas, oligodendrogliomas, ependymomas, and glioblastomas (GBM).",
+      "kn": "ಗ್ಲಿಯೋಮಾ (Glioma) ಮೆದುಳಿನ ಗ್ಲಿಯಲ್ ಕೋಶಗಳಿಂದ ಹುಟ್ಟುವ ಪ್ರಾಥಮಿಕ ಗಡ್ಡೆಗಳಾಗಿವೆ; ಇದರಲ್ಲಿ ಆಸ್ಟ್ರೋಸೈಟೋಮಾ, ಒಲಿಗೋಡೆಂಡ್ರೋಗ್ಲಿಯೋಮಾ, ಎಪೆಂಡೈಮೋಮಾ ಮತ್ತು ಗ್ಲಿಯೋಬ್ಲಾಸ್ಟೋಮಾ ಸೇರಿವೆ.",
+      "ta": "கிளியோமா (Glioma) என்பது மூளையின் கிளியல் செல்களிலிருந்து உருவாகும் முதன்மைக் கட்டியாகும்; இதில் ஆஸ்ட்ரோசைட்டோமா, ஒலிகோடென்ட்ரோகிளியோமா, எபெண்டிமோமா மற்றும் கிளியோபிளாஸ்டோமா அடங்கும்.",
+      "te": "గ్లియోమా (Glioma) అనేది మెదడులోని గ్లియల్ కణాల నుండి ఉద్భవించే ప్రాథమిక కణితులు; వీటిలో ఆస్ట్రోసైటోమా, ఒలిగోడెండ్రోగ్లియోమా, ఎపెండిమోమా మరియు గ్లియోబ్లాస్టోమా ఉంటాయి."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "tumor_meningioma",
+    "topic_name": "Meningioma & Pituitary Tumors",
+    "category": "brain_tumors",
+    "alternative_names": ["meningioma", "pituitary tumor", "pituitary adenoma"],
+    "abbreviations": [],
+    "question_variations": ["what is meningioma", "what is a pituitary tumor"],
+    "concise_answer": "A meningioma is a tumor arising from the meninges (protective membranes covering the brain and spinal cord), while a pituitary tumor develops in the pituitary gland at the base of the brain.",
+    "standard_explanation": "Most meningiomas and pituitary adenomas are slow-growing and often benign, though they can cause symptoms by compressing adjacent brain tissue, optic nerves, or altering hormone levels.",
+    "technical_explanation": "Meningiomas are extra-axial dural-based lesions; pituitary neuroendocrine tumors (PitNETs) arise in the sella turcica and may be functioning (hormone-secreting) or non-functioning.",
+    "related_topics": ["tumor_overview", "anat_thalamus"],
+    "medical_limitations": "Only clinical pathology and endocrinology/neurosurgery evaluation confirm tumor type.",
+    "verified_sources": [{"name": "NCI / MedlinePlus Brain Tumors", "url": "https://medlineplus.gov/braintumors.html"}],
+    "translations": {
+      "en": "A meningioma arises from the protective membranes covering the brain, while a pituitary tumor develops in the hormone-regulating pituitary gland at the skull base.",
+      "kn": "ಮೆನಿಂಜಿಯೋಮಾ ಮೆದುಳಿನ ರಕ್ಷಣಾ ಪೊರೆಗಳಿಂದ (meninges) ಹುಟ್ಟುತ್ತದೆ, ಮತ್ತು ಪಿಟ್ಯುಟರಿ ಗಡ್ಡೆಯು ಮೆದುಳಿನ ತಳದಲ್ಲಿರುವ ಪಿಟ್ಯುಟರಿ ಗ್ರಂಥಿಯಲ್ಲಿ ಬೆಳೆಯುತ್ತದೆ.",
+      "ta": "மெனிஞ்சியோமா மூளையைச் சுற்றியுள்ள உறைகளிலிருந்து உருவாகிறது; பிட்யூட்டரி கட்டி மூளையின் அடிப்பகுதியில் உள்ள பிட்யூட்டரி சுரப்பியில் உருவாகிறது.",
+      "te": "మెనింజియోమా మెదడును కప్పే పొరల నుండి పుడుతుంది, పిట్యూటరీ కణితి మెదడు అడుగుభాగంలోని పిట్యూటరీ గ్రంథిలో పెరుగుతుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "tumor_necrosis",
+    "topic_name": "Tumor Necrosis, Infiltration, Progression & Recurrence",
+    "category": "brain_tumors",
+    "alternative_names": ["necrosis", "necrotic core", "tumor infiltration", "tumor progression", "recurrence"],
+    "abbreviations": ["NCR"],
+    "question_variations": ["what is necrosis", "what is tumor infiltration", "what is tumor progression", "what is tumor recurrence"],
+    "concise_answer": "Necrosis (NCR) refers to dead or non-viable tissue inside a tumor core. Tumor infiltration is microscopic spread into nearby brain tissue, progression means growth over time, and recurrence is return after treatment.",
+    "standard_explanation": "On T1ce MRI, necrotic cores typically appear dark inside a bright enhancing rim. Serial follow-up MRI scans are used by clinicians to monitor stability, progression, or recurrence.",
+    "technical_explanation": "Central hypoxia and ischemia within rapidly proliferating tumors lead to coagulative/liquefactive necrosis (BraTS Label 1). Radiologic progression is evaluated clinically using standardized criteria such as RANO.",
+    "related_topics": ["seg_tc", "seg_et", "med_followup_mri"],
+    "medical_limitations": "A single AI segmentation snapshot cannot determine tumor growth, progression, or recurrence.",
+    "verified_sources": [{"name": "NCI Dictionary of Cancer Terms", "url": "https://www.cancer.gov/publications/dictionaries/cancer-terms"}],
+    "translations": {
+      "en": "Necrosis (NCR) is dead tissue inside a tumor core; infiltration is spread into nearby tissue; progression means growth over time; and recurrence means return after treatment.",
+      "kn": "ನೆಕ್ರೋಸಿಸ್ (Necrosis) ಎಂದರೆ ಗಡ್ಡೆಯ ಕೇಂದ್ರದಲ್ಲಿರುವ ನಿರ್ಜೀವ ಅಂಗಾಂಶ. ಇನ್‌ಫಿಲ್ಟ್ರೇಶನ್ ಎಂದರೆ ಪಕ್ಕದ ಅಂಗಾಂಶಕ್ಕೆ ಹರಡುವುದು.",
+      "ta": "நெக்ரோசிஸ் (Necrosis) என்பது கட்டியின் மையத்தில் உள்ள இறந்த திசு ஆகும். ஊடுருவல் என்பது அருகிலுள்ள திசுக்களில் பரவுவதைக் குறிக்கிறது.",
+      "te": "నెక్రోసిస్ (Necrosis) అంటే కణితి మధ్యలో ఉన్న నిర్జీవ కణజాలం. ఇన్ఫిల్ట్రేషన్ అంటే సమీప కణజాలంలోకి వ్యాపించడం."
+    },
+    "last_verified": "2026-12-06"
+  }
+]

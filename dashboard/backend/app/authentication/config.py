@@ -46,3 +46,13 @@ def is_clerk_configured() -> bool:
 
 def get_clerk_api_base() -> str:
     return os.getenv("CLERK_API_BASE_URL", "https://api.clerk.com/v1").strip().rstrip("/")
+
+
+def is_research_dataset_browsing_enabled() -> bool:
+    """Returns True only when research dataset browsing is explicitly enabled."""
+    return os.getenv("ENABLE_RESEARCH_DATASET_BROWSING", "false").strip().lower() in {"1", "true", "yes"}
+
+
+def is_demo_cases_enabled() -> bool:
+    """Returns True only when demonstration cases are explicitly enabled."""
+    return os.getenv("ENABLE_DEMO_CASES", "false").strip().lower() in {"1", "true", "yes"}

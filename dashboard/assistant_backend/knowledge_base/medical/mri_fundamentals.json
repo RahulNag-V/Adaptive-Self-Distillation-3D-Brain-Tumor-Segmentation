@@ -1,0 +1,86 @@
+[
+  {
+    "topic_id": "mri_principles",
+    "topic_name": "MRI (Magnetic Resonance Imaging)",
+    "category": "mri_fundamentals",
+    "alternative_names": ["mri", "magnetic resonance imaging", "mri principles"],
+    "abbreviations": ["MRI"],
+    "question_variations": ["what is mri", "define mri", "how does mri work"],
+    "concise_answer": "MRI (Magnetic Resonance Imaging) is a non-invasive medical imaging technique that uses strong magnetic fields and radiofrequency pulses to create detailed 3D images of soft tissues like the brain without ionizing radiation.",
+    "standard_explanation": "By varying pulse timings, MRI produces complementary sequences (T1, T1ce, T2, FLAIR) that highlight anatomy, fluid, edema, and contrast enhancement.",
+    "technical_explanation": "MRI measures nuclear magnetic resonance relaxation (T1 spin-lattice and T2 spin-spin) of hydrogen protons in tissue water and fat.",
+    "related_topics": ["seq_flair", "seq_t1", "seq_t1ce", "seq_t2"],
+    "medical_limitations": "MRI findings must be interpreted by a qualified radiologist or clinician.",
+    "verified_sources": [{"name": "RadiologyInfo (RSNA/ACR)", "url": "https://www.radiologyinfo.org/"}],
+    "translations": {
+      "en": "MRI (Magnetic Resonance Imaging) uses strong magnetic fields and radio waves—without X-ray radiation—to produce detailed 3D images of the brain.",
+      "kn": "MRI (Magnetic Resonance Imaging) ಎಕ್ಸ್-ರೇ ವಿಕಿರಣವಿಲ್ಲದೆ ಬಲವಾದ ಕಾಂತಕ್ಷೇತ್ರ ಮತ್ತು ರೇಡಿಯೋ ತರಂಗಗಳನ್ನು ಬಳಸಿ ಮೆದುಳಿನ ವಿವರವಾದ 3D ಚಿತ್ರಗಳನ್ನು ರಚಿಸುತ್ತದೆ.",
+      "ta": "MRI (Magnetic Resonance Imaging) கதிர்வீச்சு இல்லாமல் வலுவான காந்தப்புலம் மற்றும் ரேடியோ அலைகளைப் பயன்படுத்தி மூளையின் விரிவான 3D படங்களை உருவாக்குகிறது.",
+      "te": "MRI (Magnetic Resonance Imaging) ఎక్స్-రే రేడియేషన్ లేకుండా బలమైన అయస్కాంత క్షేత్రం మరియు రేడియో తరంగాలను ఉపయోగించి మెదడు యొక్క 3D చిత్రాలను రూపొందిస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "mri_nifti_dicom",
+    "topic_name": "NIfTI (.nii / .nii.gz) & DICOM Formats",
+    "category": "mri_fundamentals",
+    "alternative_names": ["nifti", "nii", "nii.gz", "dicom", "dcm"],
+    "abbreviations": ["NIfTI", "DICOM"],
+    "question_variations": ["what is nifti", "what is nii.gz", "what is dicom", "difference between nifti and dicom"],
+    "concise_answer": "NIfTI (.nii or gzip-compressed .nii.gz) is a 3D/4D neuroimaging volume format storing a full scan with affine spatial orientation, whereas DICOM (.dcm) is the hospital clinical standard storing individual 2D slices with patient and scanner metadata.",
+    "standard_explanation": "Neuro Resonence AI accepts co-registered 3D MRI sequences in NIfTI (.nii / .nii.gz) format and also supports de-identified DICOM handling with strict PHI stripping.",
+    "technical_explanation": "NIfTI-1 stores a 348-byte header with voxel spacing (pixdim) and RAS affine transform matrix; DICOM stores SOP instances with patient/study tags.",
+    "related_topics": ["mri_voxel", "mri_registration"],
+    "medical_limitations": "File format conversion must preserve spatial orientation and voxel spacing.",
+    "verified_sources": [{"name": "NIfTI-1 Data Format Specification", "url": "https://nifti.nimh.nih.gov/"}],
+    "translations": {
+      "en": "NIfTI (.nii/.nii.gz) stores 3D neuroimaging volumes with spatial orientation, while DICOM (.dcm) is the clinical hospital format for individual scan slices and metadata.",
+      "kn": "NIfTI (.nii/.nii.gz) 3D ಮೆದುಳಿನ ಸ್ಕ್ಯಾನ್ ಪರಿಮಾಣಗಳನ್ನು ಸಂಗ್ರಹಿಸುತ್ತದೆ, ಆದರೆ DICOM (.dcm) ಆಸ್ಪತ್ರೆಯ ಕ್ಲಿನಿಕಲ್ ಸ್ಕ್ಯಾನ್ ಮಾನದಂಡವಾಗಿದೆ.",
+      "ta": "NIfTI (.nii/.nii.gz) 3D மூளை ஸ்கேன் தொகுதிகளைச் சேமிக்கிறது; DICOM (.dcm) மருத்துவமனைகளின் நிலையான ஸ்கேன் வடிவமாகும்.",
+      "te": "NIfTI (.nii/.nii.gz) 3D మెదడు స్కాన్ వాల్యూమ్‌లను నిల్వ చేస్తుంది; DICOM (.dcm) ఆసుపత్రులలో ఉపయోగించే క్లినికల్ స్కాన్ ఫార్మాట్."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "mri_voxel",
+    "topic_name": "Voxels, Pixels, Voxel Spacing & Resolution",
+    "category": "mri_fundamentals",
+    "alternative_names": ["voxel", "voxels", "pixel", "pixels", "voxel spacing", "image resolution", "mri volume dimensions"],
+    "abbreviations": [],
+    "question_variations": ["what is voxel", "difference between voxel and pixel", "what is voxel spacing", "what is image resolution"],
+    "concise_answer": "A pixel is a 2D picture element in a flat image slice, whereas a voxel (volume element) is a 3D cube representing tissue in a 3D MRI volume. Voxel spacing defines the physical size of each voxel in millimeters (e.g., 1.0 × 1.0 × 1.0 mm).",
+    "standard_explanation": "Volume dimensions (such as 240 × 240 × 155) count how many voxels exist along X, Y, and Z, while voxel spacing converts voxel counts into real physical tumor volumes in cm³.",
+    "technical_explanation": "Single voxel volume = dx * dy * dz mm³. Higher spatial resolution (smaller voxel spacing) captures finer anatomical boundaries at higher memory cost.",
+    "related_topics": ["vol_tumor_volume", "mri_nifti_dicom"],
+    "medical_limitations": "Volumetric accuracy depends on accurate header voxel spacing.",
+    "verified_sources": [{"name": "RadiologyInfo (RSNA/ACR)", "url": "https://www.radiologyinfo.org/"}],
+    "translations": {
+      "en": "A voxel (volume element) is the 3D equivalent of a 2D pixel, representing a tiny 3D cube of brain tissue whose physical size in millimeters is given by voxel spacing.",
+      "kn": "ವಾಕ್ಸೆಲ್ (Voxel) ಎಂದರೆ 3D MRI ಪರಿಮಾಣದಲ್ಲಿರುವ ಒಂದು ಸಣ್ಣ 3D ಘನ ಘಟಕವಾಗಿದೆ (2D ಪಿಕ್ಸೆಲ್‌ನ 3D ರೂಪ).",
+      "ta": "வோக்சல் (Voxel) என்பது 3D MRI தொகுதியில் உள்ள ஒரு சிறிய 3D கனசதுர அலகு ஆகும் (2D பிக்சலின் 3D வடிவம்).",
+      "te": "వోక్సెల్ (Voxel) అనేది 3D MRI వాల్యూమ్‌లో ఉండే ఒక చిన్న 3D ఘన యూనిట్ (2D పిక్సెల్ యొక్క 3D రూపం)."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "mri_registration",
+    "topic_name": "Image Orientation, Registration, Atlases, Preprocessing & MPR",
+    "category": "mri_fundamentals",
+    "alternative_names": ["image registration", "anatomical atlas", "image orientation", "mri preprocessing", "mri artifacts", "multiplanar reconstruction", "mpr", "contrast agents"],
+    "abbreviations": ["MPR", "RAS"],
+    "question_variations": ["what is image registration", "what is an anatomical atlas", "what is multiplanar reconstruction", "what are mri artifacts", "what are contrast agents"],
+    "concise_answer": "Image registration aligns multiple MRI sequences or maps a patient scan onto a standard anatomical atlas (like MNI/Harvard-Oxford). Multiplanar reconstruction (MPR) displays a 3D volume simultaneously in axial, coronal, and sagittal views.",
+    "standard_explanation": "Preprocessing standardizes orientation (canonical RAS), intensity normalization, and co-registration before AI segmentation. Contrast agents (gadolinium) highlight active vascular tumor regions, while MRI artifacts (motion, susceptibility) can reduce image clarity.",
+    "technical_explanation": "Affine/deformable registration aligns patient space to atlas space; Neuro Resonence AI uses canonical RAS orientation and z-score intensity normalization prior to sliding-window UNETR inference.",
+    "related_topics": ["plane_axial", "plane_coronal", "plane_sagittal", "seq_t1ce"],
+    "medical_limitations": "Registration accuracy depends on image quality and absence of severe anatomical distortion.",
+    "verified_sources": [{"name": "RadiologyInfo (RSNA/ACR)", "url": "https://www.radiologyinfo.org/"}],
+    "translations": {
+      "en": "Image registration aligns MRI scans to each other or to a standard anatomical atlas, while multiplanar reconstruction (MPR) visualizes the 3D brain in axial, coronal, and sagittal views.",
+      "kn": "ಇಮೇಜ್ ರಿಜಿಸ್ಟ್ರೇಶನ್ MRI ಸ್ಕ್ಯಾನ್‌ಗಳನ್ನು ಪರಸ್ಪರ ಅಥವಾ ಅಂಗರಚನಾ ಅಟ್ಲಾಸ್‌ಗೆ ಜೋಡಿಸುತ್ತದೆ; MPR 3D ಮೆದುಳನ್ನು ಆಕ್ಸಿಯಲ್, ಕರೋನಲ್ ಮತ್ತು ಸಜಿಟ್ಟಲ್ ವೀಕ್ಷಣೆಗಳಲ್ಲಿ ತೋರಿಸುತ್ತದೆ.",
+      "ta": "படப் பதிவு (Image registration) MRI ஸ்கேன்களை அட்லஸுடன் சீரமைக்கிறது; MPR 3D மூளையை ஆக்சியல், கொரோனல் மற்றும் சஜிட்டல் தளங்களில் காட்டுகிறது.",
+      "te": "ఇమేజ్ రిజిస్ట్రేషన్ MRI స్కాన్‌లను శరీర నిర్మాణ అట్లాస్‌తో సమలేఖనం చేస్తుంది; MPR 3D మెదడును యాక్సియల్, కొరోனల్ మరియు సాజిటల్ విభాగాలలో చూపిస్తుంది."
+    },
+    "last_verified": "2026-12-06"
+  }
+]

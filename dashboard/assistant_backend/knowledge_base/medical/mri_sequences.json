@@ -1,0 +1,92 @@
+[
+  {
+    "topic_id": "seq_flair",
+    "topic_name": "FLAIR (Fluid-Attenuated Inversion Recovery)",
+    "category": "mri_sequences",
+    "alternative_names": ["flair", "flair mri", "flair sequence", "fluid attenuated inversion recovery"],
+    "abbreviations": ["FLAIR"],
+    "question_variations": ["what is flair", "define flair", "flair meaning", "what does flair show"],
+    "concise_answer": "FLAIR (Fluid-Attenuated Inversion Recovery) is an MRI sequence that suppresses normal cerebrospinal fluid (CSF) signal so abnormal fluid, swelling (peritumoral edema), and lesions near ventricles stand out brightly.",
+    "standard_explanation": "In standard T2 MRI, both normal CSF and tumor-related edema appear bright. FLAIR darkens normal CSF while keeping abnormal tissue fluid bright, making it essential for outlining the Whole Tumor (WT) boundary.",
+    "technical_explanation": "FLAIR applies an inversion recovery pulse timed to null the longitudinal magnetization of free water/CSF (TI ~ 2000–2500 ms at 1.5T/3T), enhancing T2-weighted contrast of parenchymal edema and periventricular lesions.",
+    "related_topics": ["seq_t2", "seg_wt", "seg_edema"],
+    "medical_limitations": "Hyperintensity on FLAIR indicates increased tissue water/edema or gliosis, not a specific histological tumor type.",
+    "verified_sources": [
+      {"name": "RadiologyInfo (RSNA/ACR)", "url": "https://www.radiologyinfo.org/"},
+      {"name": "BraTS Challenge Documentation", "url": "https://www.med.upenn.edu/cbica/brats2021/"}
+    ],
+    "translations": {
+      "en": "FLAIR (Fluid-Attenuated Inversion Recovery) is an MRI sequence that suppresses normal cerebrospinal fluid (CSF) signal so abnormal fluid, swelling (edema), and lesions stand out brightly.",
+      "kn": "FLAIR (Fluid-Attenuated Inversion Recovery) ಒಂದು MRI ಸೀಕ್ವೆನ್ಸ್ ಆಗಿದ್ದು, ಸಾಮಾನ್ಯ ಮೆದುಳಿನ ದ್ರವವನ್ನು (CSF) ಮಂದಗೊಳಿಸಿ ಗಡ್ಡೆಯ ಸುತ್ತಲಿನ ಊತ (edema) ಮತ್ತು ಅಸಹಜ ಗಾಯಗಳನ್ನು ಪ್ರಕಾಶಮಾನವಾಗಿ ತೋರಿಸುತ್ತದೆ.",
+      "ta": "FLAIR (Fluid-Attenuated Inversion Recovery) என்பது சாதாரண மூளைத் தண்டுவட திரவத்தை (CSF) மங்கச் செய்து, கட்டி வீக்கம் (edema) மற்றும் அசாதாரண திசுக்களைத் தெளிவாகக் காட்டும் MRI வரிசையாகும்.",
+      "te": "FLAIR (Fluid-Attenuated Inversion Recovery) అనేది సాధారణ సెరెబ్రోస్పాైనల్ ద్రవం (CSF) సిగ్నల్‌ను తగ్గించి, కణితి వాపు (edema) మరియు అసాధారణ ప్రాంతాలను ప్రకాశవంతంగా చూపే MRI సీక్వెన్స్."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "seq_t1",
+    "topic_name": "T1-Weighted Imaging (T1)",
+    "category": "mri_sequences",
+    "alternative_names": ["t1", "t1 mri", "t1 weighted", "t1-weighted"],
+    "abbreviations": ["T1", "T1W"],
+    "question_variations": ["what is t1", "define t1 mri", "t1 weighted imaging", "what does t1 show"],
+    "concise_answer": "T1-weighted imaging is a standard MRI sequence that highlights normal anatomical structure, clearly distinguishing gray matter, white matter, and dark cerebrospinal fluid (CSF).",
+    "standard_explanation": "T1 MRI provides crisp anatomical detail where white matter appears lighter than gray matter and CSF appears dark. It serves as the baseline structural reference before contrast injection.",
+    "technical_explanation": "Acquired with short repetition time (TR) and short echo time (TE) to emphasize longitudinal relaxation (T1) differences across brain tissues.",
+    "related_topics": ["seq_t1ce", "seq_t2", "seq_flair"],
+    "medical_limitations": "Native T1 alone may not clearly separate active enhancing tumor from non-enhancing components.",
+    "verified_sources": [{"name": "RadiologyInfo (RSNA/ACR)", "url": "https://www.radiologyinfo.org/"}],
+    "translations": {
+      "en": "T1-weighted imaging is a standard MRI sequence that highlights normal anatomical structure, clearly distinguishing gray matter, white matter, and dark cerebrospinal fluid (CSF).",
+      "kn": "T1-ವೈಟೆಡ್ MRI ಸಾಮಾನ್ಯ ಮೆದುಳಿನ ಅಂಗರಚನೆಯನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ತೋರಿಸುವ ಸೀಕ್ವೆನ್ಸ್ ಆಗಿದ್ದು, ಬೂದು ದ್ರವ್ಯ, ಬಿಳಿ ದ್ರವ್ಯ ಮತ್ತು ಕಪ್ಪು ಬಣ್ಣದ CSF ಅನ್ನು ಪ್ರತ್ಯೇಕಿಸುತ್ತದೆ.",
+      "ta": "T1-எடையுள்ள MRI என்பது மூளையின் இயல்பான உடற்கூறியல் அமைப்பைத் தெளிவாகக் காட்டும் வரிசையாகும்; இதில் சாம்பல் நிறப் பொருள், வெள்ளைப் பொருள் மற்றும் கருமையான CSF வேறுபடுத்திக் காட்டப்படுகின்றன.",
+      "te": "T1-వెయిటెడ్ MRI అనేది మెదడు యొక్క సాధారణ శరీర నిర్మాణాన్ని స్పష్టంగా చూపే సీక్వెన్స్, ఇది బూడిద పదార్థం, తెలుపు పదార్థం మరియు ముదురు CSF ను వేరుగా చూపుతుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "seq_t1ce",
+    "topic_name": "T1ce (T1-Weighted Contrast-Enhanced Imaging)",
+    "category": "mri_sequences",
+    "alternative_names": ["t1ce", "t1c", "t1 contrast", "t1 gadolinium", "contrast-enhanced t1"],
+    "abbreviations": ["T1ce", "T1c", "T1-Gd"],
+    "question_variations": ["what is t1ce", "define t1ce", "what is t1c", "what does t1ce show"],
+    "concise_answer": "T1ce (T1-weighted Contrast-Enhanced) is a T1 MRI scan acquired after intravenous gadolinium contrast injection to highlight active tumor regions with disrupted blood-brain barrier.",
+    "standard_explanation": "Gadolinium leaks into areas where the blood-brain barrier is compromised, causing active Enhancing Tumor (ET) tissue to appear bright while necrotic cores remain dark.",
+    "technical_explanation": "Paramagnetic gadolinium chelate shortens local T1 relaxation times, producing hyperintense enhancement in angiogenic/vascularized tumor regions used to delineate ET and Tumor Core (TC).",
+    "related_topics": ["seq_t1", "seg_et", "seg_tc", "mri_contrast_agents"],
+    "medical_limitations": "Contrast enhancement reflects blood-brain barrier permeability and does not replace histopathology.",
+    "verified_sources": [
+      {"name": "RadiologyInfo (RSNA/ACR)", "url": "https://www.radiologyinfo.org/"},
+      {"name": "BraTS Challenge Documentation", "url": "https://www.med.upenn.edu/cbica/brats2021/"}
+    ],
+    "translations": {
+      "en": "T1ce (T1-weighted Contrast-Enhanced) is a T1 MRI scan taken after gadolinium contrast injection to highlight active Enhancing Tumor regions where the blood-brain barrier is disrupted.",
+      "kn": "T1ce (T1 Contrast-Enhanced) ಎಂದರೆ ಗ್ಯಾಡೋಲಿನಿಯಮ್ ಕಾಂಟ್ರಾಸ್ಟ್ ಇಂಜೆಕ್ಷನ್ ನಂತರ ತೆಗೆದ T1 MRI ಸ್ಕ್ಯಾನ್ ಆಗಿದ್ದು, ಸಕ್ರಿಯ Enhancing Tumor (ET) ಪ್ರದೇಶಗಳನ್ನು ಪ್ರಕಾಶಮಾನವಾಗಿ ತೋರಿಸುತ್ತದೆ.",
+      "ta": "T1ce (T1 Contrast-Enhanced) என்பது காடோலினியம் கான்ட்ராஸ்ட் ஊசிக்குப் பிறகு எடுக்கப்படும் T1 MRI ஸ்கேன் ஆகும்; இது செயலில் உள்ள Enhancing Tumor (ET) பகுதிகளைத் தெளிவாகக் காட்டுகிறது.",
+      "te": "T1ce (T1 Contrast-Enhanced) అనేది గాడోలినియం కాంట్రాస్ట్ ఇంజెక్షన్ తర్వాత తీసిన T1 MRI స్ಕ్యాన్, ఇది చురుకైన Enhancing Tumor (ET) ప్రాంతాలను ప్రకాశవంతంగా చూపుతుంది."
+    },
+    "last_verified": "2026-12-06"
+  },
+  {
+    "topic_id": "seq_t2",
+    "topic_name": "T2-Weighted Imaging (T2)",
+    "category": "mri_sequences",
+    "alternative_names": ["t2", "t2 mri", "t2 weighted", "t2-weighted"],
+    "abbreviations": ["T2", "T2W"],
+    "question_variations": ["what is t2", "define t2 mri", "t2 weighted imaging", "what does t2 show"],
+    "concise_answer": "T2-weighted imaging is an MRI sequence sensitive to water and fluid content, making cerebrospinal fluid (CSF), swelling (edema), and many lesions appear bright.",
+    "standard_explanation": "Because tumors and surrounding edema contain elevated water content, T2 MRI clearly shows the gross extent of tissue abnormality alongside bright CSF spaces.",
+    "technical_explanation": "Acquired with long repetition time (TR) and long echo time (TE) to highlight transverse relaxation (T2) differences; free water exhibits long T2 and high signal intensity.",
+    "related_topics": ["seq_flair", "seq_t1", "seg_wt"],
+    "medical_limitations": "T2 hyperintensity is nonspecific and can represent edema, tumor infiltration, inflammation, or ischemia.",
+    "verified_sources": [{"name": "RadiologyInfo (RSNA/ACR)", "url": "https://www.radiologyinfo.org/"}],
+    "translations": {
+      "en": "T2-weighted imaging is an MRI sequence sensitive to water and fluid content, making cerebrospinal fluid (CSF), edema, and many brain lesions appear bright.",
+      "kn": "T2-ವೈಟೆಡ್ MRI ದ್ರವ ಮತ್ತು ನೀರಿನ ಅಂಶಕ್ಕೆ ಸೂಕ್ಷ್ಮವಾಗಿದ್ದು, ಮೆದುಳಿನ ದ್ರವ (CSF), ಊತ (edema) ಮತ್ತು ಅನೇಕ ಗಾಯಗಳನ್ನು ಪ್ರಕಾಶಮಾನವಾಗಿ ತೋರಿಸುತ್ತದೆ.",
+      "ta": "T2-எடையுள்ள MRI நீர்ச்சத்து மற்றும் திரவத்திற்கு உணர்திறன் கொண்டது; இது CSF, வீக்கம் (edema) மற்றும் பல மூளை பாதிப்புகளைப் பிரகாசமாகக் காட்டுகிறது.",
+      "te": "T2-వెయిటెడ్ MRI నీరు మరియు ద్రవ కంటెంట్‌కు సున్నితంగా ఉంటుంది, ఇది CSF, వాపు (edema) మరియు అనేక గాయాలను ప్రకాశవంతంగా చూపుతుంది."
+    },
+    "last_verified": "2026-12-06"
+  }
+]
