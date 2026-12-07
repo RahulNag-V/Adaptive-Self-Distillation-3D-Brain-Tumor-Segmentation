@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import WorkspaceMenu from './WorkspaceMenu';
 import { MenuToggleButton } from '../ui/curved-menu';
+import { useNeuroAssistant } from '../../context/NeuroAssistantContext';
 
 const PAGE_CONFIG = {
   viewer: {
@@ -71,8 +72,14 @@ const PAGE_CONFIG = {
 };
 
 export default function WorkspaceNavbar({ activeTab = 'viewer', onNavigate }) {
+  const { setIsMenuOpen } = useNeuroAssistant();
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    setIsMenuOpen(isWorkspaceMenuOpen);
+    return () => setIsMenuOpen(false);
+  }, [isWorkspaceMenuOpen, setIsMenuOpen]);
   const [isWorkspaceFullscreen, setIsWorkspaceFullscreen] = useState(() => {
     if (typeof document !== 'undefined') {
       return document.body.classList.contains('workspace-fullscreen-active');

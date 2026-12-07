@@ -34,6 +34,8 @@ interface NeuroAssistantContextValue {
   setViewMode: (mode: WidgetViewMode) => void;
   currentRoute: string;
   isRouteExcluded: boolean;
+  isMenuOpen: boolean;
+  setIsMenuOpen: (open: boolean) => void;
   operatingMode: OperatingMode;
   activeCaseId: string | null;
   messages: ChatMessage[];
@@ -91,6 +93,7 @@ export const NeuroAssistantProvider: React.FC<ProviderProps> = ({
   const [responseLanguage, setResponseLanguage] =
     useState<ResponseLanguageCode>("en");
   const [audienceLevel, setAudienceLevel] = useState<AudienceLevel>("auto");
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
   const initializedKeyRef = useRef<string>("");
@@ -402,6 +405,8 @@ export const NeuroAssistantProvider: React.FC<ProviderProps> = ({
     setViewMode,
     currentRoute,
     isRouteExcluded,
+    isMenuOpen,
+    setIsMenuOpen,
     operatingMode,
     activeCaseId,
     messages,

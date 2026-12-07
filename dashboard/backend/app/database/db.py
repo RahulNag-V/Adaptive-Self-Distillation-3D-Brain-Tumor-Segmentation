@@ -88,6 +88,7 @@ def init_db() -> None:
                 owner_user_id TEXT NOT NULL,
                 patient_name TEXT NOT NULL,
                 patient_ref_id TEXT NOT NULL DEFAULT '',
+                patient_dob TEXT NOT NULL DEFAULT '',
                 patient_age INTEGER,
                 patient_gender TEXT NOT NULL DEFAULT 'Not disclosed',
                 exam_date TEXT NOT NULL DEFAULT '',
@@ -108,6 +109,14 @@ def init_db() -> None:
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_patient_cases_expires ON patient_cases(expires_at)"
         )
+        cols = {
+            r["name"]
+            for r in conn.execute("PRAGMA table_info(patient_cases)").fetchall()
+        }
+        if "patient_dob" not in cols:
+            conn.execute(
+                "ALTER TABLE patient_cases ADD COLUMN patient_dob TEXT NOT NULL DEFAULT ''"
+            )
 
 
 def get_account_profile_row(user_id: str) -> Optional[Dict[str, Any]]:
@@ -203,12 +212,12 @@ def upsert_patient_case_row(data: Dict[str, Any]) -> Dict[str, Any]:
         conn.execute(
             """
             INSERT INTO patient_cases (
-                case_id, owner_user_id, patient_name, patient_ref_id,
+                case_id, owner_user_id, patient_name, patient_ref_id, patient_dob,
                 patient_age, patient_gender, exam_date, clinical_indication,
                 referring_physician, clinical_notes, consent_acknowledged,
                 analysis_status, expires_at, created_at, updated_at
             ) VALUES (
-                :case_id, :owner_user_id, :patient_name, :patient_ref_id,
+                :case_id, :owner_user_id, :patient_name, :patient_ref_id, :patient_dob,
                 :patient_age, :patient_gender, :exam_date, :clinical_indication,
                 :referring_physician, :clinical_notes, :consent_acknowledged,
                 :analysis_status, :expires_at, :created_at, :updated_at
@@ -216,6 +225,7 @@ def upsert_patient_case_row(data: Dict[str, Any]) -> Dict[str, Any]:
             ON CONFLICT(case_id) DO UPDATE SET
                 patient_name = excluded.patient_name,
                 patient_ref_id = excluded.patient_ref_id,
+                patient_dob = excluded.patient_dob,
                 patient_age = excluded.patient_age,
                 patient_gender = excluded.patient_gender,
                 exam_date = excluded.exam_date,
@@ -228,6 +238,7 @@ def upsert_patient_case_row(data: Dict[str, Any]) -> Dict[str, Any]:
                 updated_at = excluded.updated_at
             """,
             {
+                "patient_dob": "",
                 **data,
                 "consent_acknowledged": 1 if data.get("consent_acknowledged", True) else 0,
                 "expires_at": expires_at,

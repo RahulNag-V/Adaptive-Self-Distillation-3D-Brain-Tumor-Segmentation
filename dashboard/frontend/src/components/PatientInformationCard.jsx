@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   UserCheck,
   Edit3,
@@ -9,15 +9,70 @@ import {
   X,
   ArrowRight,
   RotateCcw,
+  Calendar,
 } from 'lucide-react';
 import { savePatientCaseInfo, updatePatientCaseInfo } from '../api/segmentation';
 
 const GENDER_OPTIONS = ['Female', 'Male', 'Other', 'Not disclosed'];
 
+function getTodayLocal() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function parseStrictIsoDate(raw) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((raw || '').trim());
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const d = new Date(year, month - 1, day);
+  if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) {
+    return null;
+  }
+  return d;
+}
+
+function parseStrictDdMmYyyy(raw) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((raw || '').trim());
+  if (!m) return null;
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  const year = Number(m[3]);
+  const d = new Date(year, month - 1, day);
+  if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) {
+    return null;
+  }
+  return d;
+}
+
+function formatDdMmYyyy(d) {
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = String(d.getFullYear());
+  return `${dd}/${mm}/${yyyy}`;
+}
+
+function formatIsoDate(d) {
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = String(d.getFullYear());
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function calculateCompletedAge(dobDate, referenceDate) {
+  let age = referenceDate.getFullYear() - dobDate.getFullYear();
+  const mDiff = referenceDate.getMonth() - dobDate.getMonth();
+  if (mDiff < 0 || (mDiff === 0 && referenceDate.getDate() < dobDate.getDate())) {
+    age -= 1;
+  }
+  return age;
+}
+
 const INITIAL_FORM = {
   patient_name: '',
   patient_ref_id: '',
-  patient_age: '',
+  patient_dob: '',
   patient_gender: '',
   exam_date: '',
   referring_physician: '',
@@ -38,6 +93,53 @@ export default function PatientInformationCard({
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [serverError, setServerError] = useState('');
+  const dobPickerRef = useRef(null);
+
+  const todayLocal = useMemo(() => getTodayLocal(), []);
+  const maxDobIso = useMemo(() => formatIsoDate(todayLocal), [todayLocal]);
+
+  const { computedAgeDisplay, dobErrorLive, dobIsoValue } = useMemo(() => {
+    const rawDob = (form.patient_dob || '').trim();
+    if (!rawDob) {
+      return { computedAgeDisplay: '', dobErrorLive: '', dobIsoValue: '' };
+    }
+    const dobDate = parseStrictDdMmYyyy(rawDob) || parseStrictIsoDate(rawDob);
+    if (!dobDate) {
+      return { computedAgeDisplay: '', dobErrorLive: '', dobIsoValue: '' };
+    }
+    const isoVal = formatIsoDate(dobDate);
+    if (dobDate > todayLocal) {
+      return {
+        computedAgeDisplay: '',
+        dobErrorLive: 'Date of Birth cannot be in the future.',
+        dobIsoValue: isoVal,
+      };
+    }
+    let refDate = todayLocal;
+    const rawExam = (form.exam_date || '').trim();
+    if (rawExam) {
+      const parsedExam = parseStrictIsoDate(rawExam) || parseStrictDdMmYyyy(rawExam);
+      if (parsedExam) {
+        if (dobDate > parsedExam) {
+          return {
+            computedAgeDisplay: '',
+            dobErrorLive: 'Date of Birth cannot be after the Examination Date.',
+            dobIsoValue: isoVal,
+          };
+        }
+        refDate = parsedExam;
+      }
+    }
+    const age = calculateCompletedAge(dobDate, refDate);
+    if (age < 0 || age > 130) {
+      return {
+        computedAgeDisplay: '',
+        dobErrorLive: 'Calculated age must be between 0 and 130 years.',
+        dobIsoValue: isoVal,
+      };
+    }
+    return { computedAgeDisplay: String(age), dobErrorLive: '', dobIsoValue: isoVal };
+  }, [form.patient_dob, form.exam_date, todayLocal]);
 
   useEffect(() => {
     if (!patientCase) {
@@ -49,10 +151,7 @@ export default function PatientInformationCard({
       setForm({
         patient_name: patientCase.patient_name || '',
         patient_ref_id: patientCase.patient_ref_id || '',
-        patient_age:
-          patientCase.patient_age !== undefined && patientCase.patient_age !== null
-            ? String(patientCase.patient_age)
-            : '',
+        patient_dob: patientCase.patient_dob || '',
         patient_gender: patientCase.patient_gender || '',
         exam_date: patientCase.exam_date || '',
         referring_physician: patientCase.referring_physician || '',
@@ -81,7 +180,7 @@ export default function PatientInformationCard({
       setForm({
         patient_name: patientCase.patient_name || '',
         patient_ref_id: patientCase.patient_ref_id || '',
-        patient_age: String(patientCase.patient_age ?? ''),
+        patient_dob: patientCase.patient_dob || '',
         patient_gender: patientCase.patient_gender || '',
         exam_date: patientCase.exam_date || '',
         referring_physician: patientCase.referring_physician || '',
@@ -102,16 +201,19 @@ export default function PatientInformationCard({
     if (!cleanName) {
       nextErrors.patient_name = 'Patient full name is required.';
     }
-    const ageNum = Number(form.patient_age);
-    if (
-      String(form.patient_age).trim() === '' ||
-      Number.isNaN(ageNum) ||
-      !Number.isInteger(ageNum) ||
-      ageNum < 0 ||
-      ageNum > 130
-    ) {
-      nextErrors.patient_age = 'Enter a valid whole age between 0 and 130 years.';
+
+    const rawDob = (form.patient_dob || '').trim();
+    const parsedDob = parseStrictDdMmYyyy(rawDob) || parseStrictIsoDate(rawDob);
+    if (!rawDob) {
+      nextErrors.patient_dob = 'Date of Birth (DD/MM/YYYY) is required.';
+    } else if (!parsedDob) {
+      nextErrors.patient_dob = 'Enter a valid Date of Birth in DD/MM/YYYY format.';
+    } else if (dobErrorLive) {
+      nextErrors.patient_dob = dobErrorLive;
+    } else if (computedAgeDisplay === '') {
+      nextErrors.patient_dob = 'Unable to calculate age from the selected Date of Birth.';
     }
+
     if (!GENDER_OPTIONS.includes(form.patient_gender)) {
       nextErrors.patient_gender = 'Please select a gender option.';
     }
@@ -131,7 +233,7 @@ export default function PatientInformationCard({
         case_id: patientCase?.case_id || undefined,
         patient_name: cleanName,
         patient_ref_id: form.patient_ref_id.trim(),
-        patient_age: ageNum,
+        patient_dob: formatDdMmYyyy(parsedDob),
         patient_gender: form.patient_gender,
         exam_date: form.exam_date.trim(),
         referring_physician: form.referring_physician.trim(),
@@ -207,6 +309,7 @@ export default function PatientInformationCard({
               <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>{patientCase.patient_name}</span>
               <span className="text-xs font-mono font-normal px-2 py-0.5 rounded bg-white/80 border border-emerald-300 text-emerald-900">
+                {patientCase.patient_dob ? `DOB: ${patientCase.patient_dob} • ` : ''}
                 {patientCase.patient_age} yrs • {patientCase.patient_gender}
               </span>
             </div>
@@ -247,7 +350,7 @@ export default function PatientInformationCard({
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="sm:col-span-2">
+            <div>
               <label htmlFor="nrai-case-patient-name" className="block text-xs font-bold text-[#103B5C] mb-1">
                 Patient Name *
               </label>
@@ -265,22 +368,72 @@ export default function PatientInformationCard({
             </div>
 
             <div>
+              <label htmlFor="nrai-case-patient-dob" className="block text-xs font-bold text-[#103B5C] mb-1">
+                Date of Birth (DD/MM/YYYY) *
+              </label>
+              <div className="relative flex items-center">
+                <input
+                  id="nrai-case-patient-dob"
+                  type="text"
+                  inputMode="numeric"
+                  value={form.patient_dob}
+                  onChange={(e) => handleChange('patient_dob', e.target.value)}
+                  placeholder="DD/MM/YYYY"
+                  className="w-full pl-3 pr-9 py-2 rounded-lg bg-white/85 border border-[#103B5C]/30 text-sm text-[#111827] focus:outline-none focus:border-[#399DBA]"
+                  maxLength={10}
+                  required
+                />
+                <input
+                  ref={dobPickerRef}
+                  type="date"
+                  max={maxDobIso}
+                  value={dobIsoValue}
+                  onChange={(e) => {
+                    const picked = parseStrictIsoDate(e.target.value);
+                    if (picked) {
+                      handleChange('patient_dob', formatDdMmYyyy(picked));
+                    }
+                  }}
+                  className="sr-only"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (dobPickerRef.current?.showPicker) {
+                      dobPickerRef.current.showPicker();
+                    } else {
+                      dobPickerRef.current?.focus();
+                      dobPickerRef.current?.click();
+                    }
+                  }}
+                  className="absolute right-2 p-1 rounded text-[#103B5C] hover:bg-[#EBF8F6] cursor-pointer"
+                  title="Select Date of Birth from calendar"
+                  aria-label="Open Date of Birth calendar picker"
+                >
+                  <Calendar className="w-4 h-4" />
+                </button>
+              </div>
+              {(errors.patient_dob || dobErrorLive) && (
+                <p className="text-xs text-red-700 mt-1">{errors.patient_dob || dobErrorLive}</p>
+              )}
+            </div>
+
+            <div>
               <label htmlFor="nrai-case-patient-age" className="block text-xs font-bold text-[#103B5C] mb-1">
-                Age (Years) *
+                Age (Auto-calculated)
               </label>
               <input
                 id="nrai-case-patient-age"
-                type="number"
-                min={0}
-                max={130}
-                step={1}
-                value={form.patient_age}
-                onChange={(e) => handleChange('patient_age', e.target.value)}
-                placeholder="e.g., 52"
-                className="w-full px-3 py-2 rounded-lg bg-white/85 border border-[#103B5C]/30 text-sm text-[#111827] focus:outline-none focus:border-[#399DBA]"
-                required
+                type="text"
+                readOnly
+                aria-readonly="true"
+                tabIndex={-1}
+                value={computedAgeDisplay ? `${computedAgeDisplay} years` : ''}
+                placeholder="Calculated from DOB"
+                className="w-full px-3 py-2 rounded-lg bg-slate-100/90 border border-slate-300 text-sm text-slate-600 cursor-not-allowed select-none focus:outline-none"
               />
-              {errors.patient_age && <p className="text-xs text-red-700 mt-1">{errors.patient_age}</p>}
             </div>
 
             <div>

@@ -60,6 +60,16 @@ export default function InteractiveBrainHero({ className = '', isDark = false })
       return;
     }
 
+    const onContextLost = (e) => {
+      e.preventDefault();
+      cancelAnimationFrame(animationFrameId);
+    };
+    const onContextRestored = () => {
+      animationFrameId = requestAnimationFrame(animate);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored, false);
+
     container.style.touchAction = 'none';
 
     // 2. High-Precision Studio Lighting for Realistic Biological Tissue
@@ -490,6 +500,9 @@ export default function InteractiveBrainHero({ className = '', isDark = false })
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerCancel);
 
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost, false);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored, false);
+
       if (renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
@@ -504,6 +517,7 @@ export default function InteractiveBrainHero({ className = '', isDark = false })
       normalMap.dispose();
       roughnessMap.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
     };
   }, []);
 

@@ -33,6 +33,7 @@ export const NeuroChatbot: React.FC = () => {
     viewMode,
     setViewMode,
     isRouteExcluded,
+    isMenuOpen,
     operatingMode,
     activeCaseId,
     messages,
@@ -203,10 +204,10 @@ export const NeuroChatbot: React.FC = () => {
   }, [viewMode, setViewMode, voice.isListening, voice.stopListening]);
 
   useEffect(() => {
-    if (isRouteExcluded && voice.isListening) {
+    if ((isRouteExcluded || isMenuOpen) && voice.isListening) {
       voice.stopListening();
     }
-  }, [isRouteExcluded]);
+  }, [isRouteExcluded, isMenuOpen]);
 
   // Auto-resize textarea cleanly without showing vertical scrollbar arrows on single-line input
   useEffect(() => {
@@ -238,7 +239,7 @@ export const NeuroChatbot: React.FC = () => {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [viewMode, setViewMode]);
 
-  if (!enabled || isRouteExcluded) {
+  if (!enabled || isRouteExcluded || isMenuOpen) {
     return null;
   }
 
